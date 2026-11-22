@@ -10,6 +10,7 @@ require(root + "_lib/siswa-sync").ambilSiswa = async () => ({
   sumber: "kesiswaan",
   list: [{ nis: "17813", nama: "GILANG ALVIANO PUTRA", kelas: "XI-4" }, { nis: "99999", nama: "BUKAN ANGGOTA", kelas: "X-1" }]
 });
+require(root + "admin-auth").verifyAdmin = () => ({ configured: true, ok: true }); // sesi admin sah
 const handler = require(root + "absensi-students.js");
 (async () => {
   let out;
