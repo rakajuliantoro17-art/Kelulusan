@@ -122,5 +122,6 @@ module.exports = async (req, res) => {
     }
 };
 
+module.exports._muatAnggota = muatAnggota;
 module.exports._rekap = rekap;
 module.exports._statusKunci = statusKunci;

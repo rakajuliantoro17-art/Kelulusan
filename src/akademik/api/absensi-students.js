@@ -51,9 +51,16 @@ module.exports = async (req, res) => {
 
         const { list, sumber } = await ambilSiswa(spreadsheetId);
 
+        // Penanda kelas digital (untuk filter cetak kartu). Gagal baca = tanpa penanda.
+        let digital = new Set();
+        try {
+            const { list: anggota } = await require("./kelas-digital-rekap")._muatAnggota(spreadsheetId);
+            digital = new Set(anggota.map((a) => a.nis));
+        } catch (e) { /* abaikan */ }
+
         const students = list
             .filter((x) => x.nis && x.nama)
-            .map((x) => ({ nis: x.nis, nama: x.nama, kelas: x.kelas, foto: x.foto || "", kode: kodeUntuk(x.nis) }));
+            .map((x) => ({ nis: x.nis, nama: x.nama, kelas: x.kelas, foto: x.foto || "", kode: kodeUntuk(x.nis), digital: digital.has(x.nis) }));
 
         res.status(200).json({
             success: true,

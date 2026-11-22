@@ -49,6 +49,7 @@ CHANGELOG (v1.1.0):
     const printBtnLabel = printBtn ? printBtn.textContent : "";
 
     let allStudents = [];
+    let hanyaDigital = false;
     let visibleStudents = [];
     let renderToken = 0;
     let rendering = false;
@@ -262,10 +263,11 @@ CHANGELOG (v1.1.0):
     function applyFilter() {
 
         const keyword = (searchInput && searchInput.value || "").trim().toLowerCase();
+        const dasar = hanyaDigital ? allStudents.filter((s) => s.digital) : allStudents;
 
         const filtered = !keyword
-            ? allStudents
-            : allStudents.filter((s) =>
+            ? dasar
+            : dasar.filter((s) =>
                 s.nama.toLowerCase().includes(keyword)
                 || s.nis.toLowerCase().includes(keyword)
                 || s.kelas.toLowerCase().includes(keyword)
@@ -667,7 +669,8 @@ CHANGELOG (v1.1.0):
             nama: String(s.nama == null ? "" : s.nama),
             kelas: String(s.kelas == null ? "" : s.kelas),
             foto: String(s.foto == null ? "" : s.foto),
-            kode: String(s.kode == null ? "" : s.kode)
+            kode: String(s.kode == null ? "" : s.kode),
+            digital: s.digital === true
         })).filter((s) => s.nis);
 
     }
@@ -714,6 +717,16 @@ CHANGELOG (v1.1.0):
 
         }
 
+    }
+
+    const digitalBtn = document.getElementById("absensiAdminDigitalBtn");
+    if (digitalBtn) {
+        digitalBtn.addEventListener("click", () => {
+            hanyaDigital = !hanyaDigital;
+            digitalBtn.setAttribute("aria-pressed", hanyaDigital ? "true" : "false");
+            digitalBtn.textContent = hanyaDigital ? "Kelas Digital: ON" : "Kelas Digital";
+            applyFilter();
+        });
     }
 
     if (searchInput) {

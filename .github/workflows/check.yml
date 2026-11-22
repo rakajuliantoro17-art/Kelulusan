@@ -214,6 +214,9 @@ jobs:
       - name: Run Akademik kelas digital rekap test
         run: node src/akademik/tests/kelas-digital-rekap.test.js
 
+      - name: Run Akademik students digital flag test
+        run: node src/akademik/tests/absensi-students-digital.test.js
+
       - name: Run TU authentication security tests
         run: node --test src/TU/tests/tu-auth-static.test.js
 
