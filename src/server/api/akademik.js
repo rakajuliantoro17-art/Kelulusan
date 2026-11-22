@@ -13,7 +13,8 @@ const HANDLERS = {
   announcements: () => require("../../akademik/api/announcements"),
   absensi: () => require("../../akademik/api/absensi"),
   "absensi-rekap": () => require("../../akademik/api/absensi-rekap"),
-  "absensi-students": () => require("../../akademik/api/absensi-students")
+  "absensi-students": () => require("../../akademik/api/absensi-students"),
+  "kelas-digital-rekap": () => require("../../akademik/api/kelas-digital-rekap")
 };
 
 module.exports = async function akademikDispatcher(req, res) {

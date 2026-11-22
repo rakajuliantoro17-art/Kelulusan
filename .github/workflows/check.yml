@@ -143,7 +143,7 @@ jobs:
           const routes = [
             'kenaikan', 'kelulusan', 'nilai', 'kelas-list', 'kelas-summary',
             'stats', 'admin-auth', 'announcements', 'absensi',
-            'absensi-rekap', 'absensi-students'
+            'absensi-rekap', 'absensi-students', 'kelas-digital-rekap'
           ];
           for (const op of routes) {
             if (!dispatcher.includes(op)) throw new Error('Handler missing: ' + op);
@@ -210,6 +210,9 @@ jobs:
 
       - name: Run Akademik nilai photo (NIS+NISN) test
         run: node src/akademik/tests/nilai-foto-nisn.test.js
+
+      - name: Run Akademik kelas digital rekap test
+        run: node src/akademik/tests/kelas-digital-rekap.test.js
 
       - name: Run TU authentication security tests
         run: node --test src/TU/tests/tu-auth-static.test.js
