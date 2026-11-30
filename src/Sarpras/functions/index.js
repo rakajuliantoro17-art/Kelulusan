@@ -93,7 +93,7 @@ exports.scheduledSarprasBackup = onSchedule({
     retryConfig: { retryCount: 2 }
 }, async () => {
     try {
-        const backup = await backupService.runFullBackup({ uid: "scheduled" });
+        const backup = await backupService.runFullBackup({ uid: "scheduled", idempotencyKey: "scheduled" });
         const retention = await backupService.pruneOldBackups({ retentionDays: 30 });
         logger.info("Backup Sarpras terjadwal selesai.", {
             backupId: backup.backupId,
