@@ -54,10 +54,7 @@ function validateDatabase() {
 
     saveValidationReport(ss, report);
 
-    SpreadsheetApp.getUi().alert(
-      "Validasi selesai.\n\n" +
-      "Temuan : " + report.length
-    );
+    try { SpreadsheetApp.getUi().alert("Validasi selesai.\\n\\nTemuan : " + report.length); } catch (_) {}
 
     logSuccess(
       "Validation",

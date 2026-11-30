@@ -97,9 +97,7 @@ function generateSummaryReport() {
       "Summary berhasil dibuat."
     );
 
-    SpreadsheetApp.getUi().alert(
-      "Summary Report berhasil dibuat."
-    );
+    try { SpreadsheetApp.getUi().alert("Summary Report berhasil dibuat."); } catch (_) {}
 
   }
 
