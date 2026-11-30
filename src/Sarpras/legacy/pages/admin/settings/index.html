@@ -42,6 +42,12 @@
             <p>Ekspor 10 koleksi Sarpras ke satu file JSON untuk arsip pemulihan. File mencakup profil pengguna dan riwayat aktivitas; simpan di lokasi dengan akses terbatas. Backup lokal diunduh ke perangkat ini.</p>
             <button type="button" class="btn-ghost" id="backupBtn">⬇️ Unduh backup JSON</button>
             <p class="hint" id="backupMsg" role="status"></p>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+                <label class="btn-ghost" for="restoreFile" style="cursor:pointer">Pilih file backup JSON</label>
+                <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+                <button type="button" class="btn-ghost" id="restoreBtn" disabled>↩️ Pulihkan JSON</button>
+            </div>
+            <p class="hint" id="restoreMsg" role="status"></p>
             <hr>
             <p>Backup cloud manual membuat arsip NDJSON terkompresi di Firebase Storage privat sekolah. Fungsi terjadwal juga membuat backup otomatis setiap hari pukul 02.00 WIB dan menghapus arsip yang lebih lama dari 30 hari. Backup mencakup profil dan log. Gunakan Firebase Admin SDK untuk mengunduh arsip; pemulihan otomatis belum tersedia.</p>
             <button type="button" class="btn-ghost" id="cloudBackupBtn">☁️ Buat backup cloud</button>

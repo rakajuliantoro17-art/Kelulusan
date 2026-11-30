@@ -5,7 +5,8 @@ SARPRASIN v2.0 - Settings (khusus admin)
 */
 
 import {
-    createWithId, getById, getAll, create, getCurrentUser, COLLECTION, callFunction
+    createWithId, getById, getAll, create, getCurrentUser, COLLECTION, callFunction,
+    summarizeBackup, restoreBackupData
 } from "../../../services/firebase/index.js";
 import { initAdminPage, setText } from "../shared/admin-shell.js";
 
@@ -25,6 +26,8 @@ initAdminPage({
         document.getElementById("importBtn").addEventListener("click", () => runImport(seed));
         document.getElementById("backupBtn").addEventListener("click", () => exportBackup());
         document.getElementById("cloudBackupBtn").addEventListener("click", () => createCloudBackup());
+        document.getElementById("restoreFile").addEventListener("change", (event) => loadRestoreFile(event));
+        document.getElementById("restoreBtn").addEventListener("click", () => restoreLocalBackup());
 
         const bld = (await import("../../data/seed-bangunan.json")).default;
         setText("impBld", bld.buildings.length);
@@ -138,6 +141,83 @@ async function exportBackup() {
         msg.textContent = "Backup gagal. Pastikan hak akses Firestore memadai dan coba lagi.";
     } finally {
         btn.disabled = false;
+    }
+}
+
+let restoreDraft = null;
+
+async function loadRestoreFile(event) {
+    const file = event.target.files && event.target.files[0];
+    const msg = document.getElementById("restoreMsg");
+    const button = document.getElementById("restoreBtn");
+    restoreDraft = null;
+    button.disabled = true;
+    if (!file) return;
+    if (file.size > 50 * 1024 * 1024) {
+        msg.textContent = "Ukuran file melebihi batas 50 MB.";
+        event.target.value = "";
+        return;
+    }
+
+    try {
+        const parsed = JSON.parse(await file.text());
+        const summary = summarizeBackup(parsed);
+        restoreDraft = parsed;
+        const details = Object.entries(summary.counts).map(([name, count]) => `${name}: ${count}`).join(", ");
+        msg.textContent = `File valid (${summary.totalDocuments} dokumen). ${details}. File akan digabungkan ke data saat ini.`;
+        button.disabled = false;
+    } catch (error) {
+        msg.textContent = error.message || "File backup tidak valid.";
+        event.target.value = "";
+    }
+}
+
+async function restoreLocalBackup() {
+    const button = document.getElementById("restoreBtn");
+    const msg = document.getElementById("restoreMsg");
+    if (!restoreDraft) {
+        msg.textContent = "Pilih dan periksa file backup JSON terlebih dahulu.";
+        return;
+    }
+    const summary = summarizeBackup(restoreDraft);
+    const accepted = window.confirm(
+        `Pulihkan ${summary.totalDocuments} dokumen dari ${summary.collectionCount} koleksi? Dokumen dengan ID sama akan ditimpa; dokumen baru yang tidak ada di file tetap disimpan. Riwayat log yang sudah ada tidak ditimpa. Proses beberapa batch tidak atomik. Unduh backup data saat ini sebelum melanjutkan.`
+    );
+    if (!accepted) return;
+
+    const actor = getCurrentUser()?.uid;
+    if (!actor) {
+        msg.textContent = "Sesi login berakhir. Masuk kembali sebelum memulihkan data.";
+        return;
+    }
+    button.disabled = true;
+    document.getElementById("backupBtn").disabled = true;
+    msg.textContent = "Memulihkan dokumen...";
+    try {
+        const result = await restoreBackupData(restoreDraft, (progress) => {
+            msg.textContent = `Memulihkan ${progress.collection}: ${progress.restoredDocuments}/${progress.totalDocuments} dokumen...`;
+        });
+        await create(COLLECTION.LOGS, {
+            action: "BACKUP_JSON_RESTORE",
+            collection: "all-managed",
+            documentId: null,
+            user: actor,
+            timestamp: new Date().toISOString(),
+            changes: {
+                restoredDocuments: result.restoredDocuments,
+                skippedExistingLogs: result.skippedExistingLogs,
+                totalDocuments: result.totalDocuments
+            }
+        });
+        msg.textContent = `Pemulihan selesai: ${result.restoredDocuments} dokumen ditulis. ${result.skippedExistingLogs} log yang sudah ada dilewati.`;
+        restoreDraft = null;
+        document.getElementById("restoreFile").value = "";
+    } catch (error) {
+        console.error("Gagal memulihkan backup JSON:", error);
+        msg.textContent = `Pemulihan terhenti setelah sebagian batch mungkin sudah tersimpan: ${error.message || "gagal"}.`;
+    } finally {
+        button.disabled = !restoreDraft;
+        document.getElementById("backupBtn").disabled = false;
     }
 }
 

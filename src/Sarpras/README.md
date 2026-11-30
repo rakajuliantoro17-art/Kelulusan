@@ -10,7 +10,8 @@ Aplikasi manajemen sarana dan prasarana sekolah untuk inventaris, kondisi aset, 
 - Pelaporan kondisi dan kerusakan dari pengguna ruang, dengan pemisahan hak akses per ruangan.
 - Pengarsipan data yang dapat dipulihkan dan mencatat aktivitas; penghapusan permanen ditolak oleh Firestore Rules.
 - Laporan inventaris, ruang, pemeliharaan, dan pengadaan dalam CSV/cetak-PDF.
-- Backup lokal JSON serta backup cloud manual dan terjadwal terkompresi. Backup cloud menyimpan arsip privat setiap hari pukul 02.00 WIB dan menghapus file yang berumur lebih dari 30 hari. Arsip mencakup profil pengguna dan log aktivitas; akses harus dibatasi.
+- Backup lokal JSON dapat dipulihkan dengan menimpa dokumen yang ID-nya sama. Dokumen yang tidak ada di arsip tetap dipertahankan dan log lama tidak ditimpa; proses beberapa batch tidak atomik.
+- Backup cloud manual dan terjadwal terkompresi. Backup cloud menyimpan arsip privat setiap hari pukul 02.00 WIB dan menghapus file yang berumur lebih dari 30 hari. Arsip mencakup profil pengguna dan log aktivitas; akses harus dibatasi.
 
 ## Teknologi
 
@@ -33,6 +34,6 @@ Aplikasi legacy Sarprasin dibangun ke rute `/sarprasin`. Pengaturan Firebase dis
 
 Google Apps Script/Spreadsheet memiliki service dan template workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Menu Apps Script lama menyatakan sinkronisasi/migrasi/restore belum tersedia sampai endpoint dan otorisasi Firebase dikonfigurasi; menu tidak lagi menampilkan sukses palsu. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
 
-Backup cloud manual memakai callable `createSarprasBackup`, hanya menerima admin aktif, dan menyimpan arsip privat pada `sarprasin/backups/`. Function `scheduledSarprasBackup` berjalan setiap hari pukul 02.00 WIB dan menghapus file yang berumur lebih dari 30 hari. Keduanya memerlukan Cloud Functions, Cloud Scheduler, dan default Firebase Storage bucket yang telah dikonfigurasi. Scheduler dapat menimbulkan biaya sesuai paket Firebase/Google Cloud. Pemulihan arsip belum tersedia. Uji unduh dan proses pemulihan di project Firebase non-produksi sebelum mengandalkan backup untuk pemulihan bencana. Backup lokal JSON bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan.
+Backup cloud manual memakai callable `createSarprasBackup`, hanya menerima admin aktif, dan menyimpan arsip privat pada `sarprasin/backups/`. Function `scheduledSarprasBackup` berjalan setiap hari pukul 02.00 WIB dan menghapus file yang berumur lebih dari 30 hari. Keduanya memerlukan Cloud Functions, Cloud Scheduler, dan default Firebase Storage bucket yang telah dikonfigurasi. Scheduler dapat menimbulkan biaya sesuai paket Firebase/Google Cloud. Pemulihan cloud belum tersedia. Uji pemulihan JSON lokal, unduh arsip cloud, dan proses pemulihan non-produksi sebelum mengandalkan backup untuk pemulihan bencana. Backup lokal JSON bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan.
 
 Pemindaian QR memerlukan izin kamera pada perangkat pengguna.
