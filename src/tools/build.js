@@ -73,6 +73,8 @@ const REQUIRED = [
   "src/pintuku/assets/js/sarpras-auth.js",
   "src/pintuku/assets/js/sarpras-login.js",
   "src/pintuku/assets/js/sarpras-data.js",
+  "src/pintuku/assets/js/sarpras-admin.js",
+  "src/pintuku/assets/css/sarpras-admin.css",
   "src/pintuku/assets/js/sarpras-shell.js",
   "src/pintuku/assets/js/sarpras-i18n.js",
   "src/pintuku/assets/css/sarpras-workspace.css",
