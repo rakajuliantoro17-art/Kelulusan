@@ -246,6 +246,7 @@ jobs:
           test -f dist/sarprasin/index.html
           test -f dist/sarprasin/legacy/pages/login/index.html
           test -f dist/sarprasin/legacy/pages/admin/index.html
+          test -f dist/sarprasin/legacy/pages/admin/arsip/index.html
           test -f dist/sarprasin/legacy/pages/user/index.html
           test -f dist/sarprasin/legacy/pages/executive/index.html
 

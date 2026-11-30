@@ -118,6 +118,7 @@ const REQUIRED = [
   "sarprasin/index.html",
   "sarprasin/legacy/pages/login/index.html",
   "sarprasin/legacy/pages/admin/index.html",
+  "sarprasin/legacy/pages/admin/arsip/index.html",
   "sarprasin/legacy/pages/user/index.html",
   "sarprasin/legacy/pages/executive/index.html"
 ];

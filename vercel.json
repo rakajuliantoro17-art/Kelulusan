@@ -60,6 +60,22 @@
   ],
   "rewrites": [
     {
+      "source": "/admin/arsip/",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
+      "source": "/admin/arsip",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/arsip/",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/arsip",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
       "source": "/eksekutif/",
       "destination": "/sarprasin/legacy/pages/executive/index.html"
     },

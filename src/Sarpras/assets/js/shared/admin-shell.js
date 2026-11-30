@@ -38,6 +38,7 @@ export const MENU = [
     { key: "kir",         icon: "🖨️", text: "KIR",             href: "/sarprasin/admin/kir",         roles: ALL_ADMIN, hidden: true },
     { section: "Sistem" },
     { key: "users",       icon: "👥", text: "User Management", href: "/sarprasin/admin/users",       roles: ["admin"] },
+    { key: "arsip",        icon: "🗄️", text: "Arsip Data",       href: "/sarprasin/admin/arsip",        roles: ALL_ADMIN },
     { key: "settings",    icon: "⚙️", text: "Settings",        href: "/sarprasin/admin/settings",    roles: ["admin"] }
 ];
 

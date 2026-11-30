@@ -175,6 +175,12 @@ export async function getWhere(collectionName, field, operator, value) {
     return await getDocs(q);
 }
 
+export async function getArchived(collectionName) {
+    const q = query(collection(db, collectionName), where("deleted", "==", true));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+}
+
 export async function getOrdered(collectionName, field, direction = "asc") {
     const q = query(collection(db, collectionName), orderBy(field, direction));
     return await getDocs(q);
