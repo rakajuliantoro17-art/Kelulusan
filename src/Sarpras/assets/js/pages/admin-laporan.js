@@ -26,7 +26,9 @@ async function generate(uid,role) {
   setText("reportMsg","Mengambil data...");
   try {
     const rows=toRows(await getAll(spec.collection)).filter(row=>{
-      const date=dateValue(row); return (!from || !date || date>=from) && (!to || !date || date<=to);
+      const date=dateValue(row);
+      if ((from || to) && !date) return false;
+      return (!from || date>=from) && (!to || date<=to);
     });
     currentType=type;
     currentFields=spec.fields.filter(([key])=>key!=="nilaiPerolehan" || role==="admin");

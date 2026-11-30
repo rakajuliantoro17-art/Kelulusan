@@ -116,6 +116,28 @@ export async function update(collectionName, id, data) {
     return await updateDoc(doc(db, collectionName, id), data);
 }
 
+export async function updateMaintenance(id, data) {
+    const actor = auth.currentUser?.uid;
+    if (!actor) throw new Error("Sesi login berakhir. Masuk kembali sebelum memperbarui maintenance.");
+
+    const now = new Date().toISOString();
+    const batch = writeBatch(db);
+    batch.update(doc(db, COLLECTION.MAINTENANCE, id), {
+        ...data,
+        updatedAt: now,
+        updatedBy: actor
+    });
+    batch.set(doc(collection(db, COLLECTION.LOGS)), {
+        action: "MAINTENANCE_UPDATE",
+        collection: COLLECTION.MAINTENANCE,
+        documentId: id,
+        user: actor,
+        timestamp: now,
+        changes: { status: data.status }
+    });
+    await batch.commit();
+}
+
 export async function remove(collectionName, id) {
     const actor = auth.currentUser?.uid;
     if (!actor) throw new Error("Sesi login berakhir. Masuk kembali sebelum mengarsipkan data.");

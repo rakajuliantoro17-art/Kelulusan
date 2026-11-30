@@ -1,4 +1,4 @@
-import { getAll, update, COLLECTION } from "../../../services/firebase/index.js";
+import { getAll, updateMaintenance, COLLECTION, getCurrentUser } from "../../../services/firebase/index.js";
 import { initAdminPage, setText, toRows, escapeHtml, formatTimestamp } from "../shared/admin-shell.js";
 
 let rows=[], canUpdate=false;
@@ -39,8 +39,7 @@ async function changeStatus(select){
   if(!row||!allowedStatuses.includes(next))return;
   select.disabled=true;
   try{
-    const now=new Date().toISOString();
-    await update(COLLECTION.MAINTENANCE,row.id,{status:next,updatedAt:now,updatedBy:(await import("../../../firebase/firebase.auth.js")).auth.currentUser?.uid||null});
+    await updateMaintenance(row.id,{status:next,previousStatus:row.status});
     row.status=next;row.updatedAt=now;
     setText("maintenanceMsg",`Status ${row.namaBarang||row.kodeBarang||"laporan"} disimpan sebagai ${statusLabel(next)}.`);
     render();
