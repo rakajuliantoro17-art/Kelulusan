@@ -27,25 +27,9 @@ function onOpen() {
 ===================================================== */
 
 function backupNow() {
-
-  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID);
-
-  const backup = ensureSheet(
-      sheet,
-      "Backup Log",
-      [
-        "Tanggal",
-        "Status",
-        "Keterangan"
-      ]
+  SpreadsheetApp.getUi().alert(
+    "Backup data belum dijalankan. Menu Apps Script ini hanya template log dan belum terhubung ke Firebase. Gunakan ekspor backup JSON dari Settings SARPRASIN."
   );
-
-  backup.appendRow([
-      new Date(),
-      "SUCCESS",
-      "Backup dijalankan manual."
-  ]);
-
 }
 
 /* =====================================================
@@ -67,7 +51,7 @@ function restoreData() {
 function backupStatus(){
 
   SpreadsheetApp.getUi().alert(
-    "Backup Engine aktif."
+    "Backup otomatis belum aktif. Menu Apps Script ini belum membuat salinan data Firebase."
   );
 
 }

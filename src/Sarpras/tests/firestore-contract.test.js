@@ -105,3 +105,13 @@ test("QR parser rejects malformed payload field counts", () => {
   assert.match(parser, /parts\.length !== 5/);
   assert.match(parser, /typeof text !== \"string\"/);
 });
+
+test("legacy Apps Script menu does not claim an unconfigured sync or data backup succeeded", () => {
+  const sync = read("src/Sarpras/appscript/Sync.gs");
+  const backup = read("src/Sarpras/appscript/Backup.gs");
+  assert.match(sync, /Sinkronisasi belum berjalan/);
+  assert.doesNotMatch(sync, /Sinkronisasi berhasil dijalankan/);
+  assert.match(backup, /Backup data belum dijalankan/);
+  assert.doesNotMatch(backup, /\[\s*new Date\(\),\s*\"SUCCESS\"/);
+  assert.doesNotMatch(backup, /Backup Engine aktif\./);
+});
