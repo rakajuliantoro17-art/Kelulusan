@@ -33,7 +33,10 @@ function encodeBackupValue(value) {
     }
     if (Array.isArray(value)) return value.map(encodeBackupValue);
     if (value && typeof value === "object") {
-        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
+        const encoded = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
+        return Object.hasOwn(value, "$sarprasBackupType")
+            ? { $sarprasBackupType: "object", value: encoded }
+            : encoded;
     }
     return value;
 }
@@ -77,6 +80,13 @@ function decodeBackupValue(value, schemaVersion, db) {
         throw new Error("Arsip lama berisi referensi dokumen dengan format yang tidak dapat dipulihkan dengan aman.");
     }
 
+    if (Object.hasOwn(value, "$sarprasBackupType")) {
+        if (value.$sarprasBackupType === "object" && keys.length === 2 &&
+            value.value && typeof value.value === "object" && !Array.isArray(value.value)) {
+            return decodeBackupValue(value.value, schemaVersion, db);
+        }
+        throw new Error("Nilai bertipe pada arsip backup tidak valid.");
+    }
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [
         key, decodeBackupValue(item, schemaVersion, db)
     ]));
