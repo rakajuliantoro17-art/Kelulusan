@@ -63,8 +63,8 @@ function showSystemStatus() {
       APP_NAME,
       "Versi : " + APP_VERSION +
       "\nStatus : " + APP_STATUS +
-      "\nDatabase : Firebase Firestore" +
-      "\nBackup : Google Spreadsheet",
+      "\nDatabase : Firestore (Apps Script sync belum aktif)" +
+      "\nBackup : JSON lokal dari Settings SARPRASIN; backup cloud belum aktif",
       ui.ButtonSet.OK
   );
 
@@ -89,17 +89,11 @@ function aboutSystem() {
 ===================================================== */
 
 function healthCheck() {
-
   return {
-
-      status: "OK_WITH_LIMITATIONS",\n\n      integrations: { firebaseSync: "not_configured", cloudBackup: "not_configured" },
-
-      app: APP_NAME,
-
-      version: APP_VERSION,
-
-      timestamp: new Date()
-
+    status: "OK_WITH_LIMITATIONS",
+    integrations: { firebaseSync: "not_configured", cloudBackup: "not_configured" },
+    app: APP_NAME,
+    version: APP_VERSION,
+    timestamp: new Date()
   };
-
 }
