@@ -12,12 +12,12 @@ import {
     getAll,
     getById,
     getWhere
-} from "../firebase";
+} from "../firebase/index.js";
 
 import {
     trackEvent,
     EVENTS
-} from "../firebase";
+} from "../firebase/index.js";
 
 /* ======================================================
    VALIDATION
