@@ -37,7 +37,8 @@ test("deployed Firestore rules deny permanent deletes", () => {
   const rules = read("src/Sarpras/rules/firestore.rules");
   const collections = ["users", "rooms", "assets", "maintenance", "buildings", "procurements", "reports", "master", "publicSummary"];
   for (const collection of collections) {
-    const block = rules.match(new RegExp(`match \\/${collection}\\/\\{[^}]+\\}\\s*\\{([\\s\\S]*?)\\n\\s*\\}`, "m"));
+    const block = rules.match(new RegExp(`match \\/${collection}\\/\\{[^}]+\\}\\s*\\{([\\s\\S]*?)\
+\\s*\\}`, "m"));
     assert.ok(block, "rules block exists for " + collection);
     assert.match(block[1], /allow delete: if false/);
   }
@@ -113,5 +114,6 @@ test("legacy Apps Script menu does not claim an unconfigured sync or data backup
   assert.doesNotMatch(sync, /Sinkronisasi berhasil dijalankan/);
   assert.match(backup, /Backup data belum dijalankan/);
   assert.doesNotMatch(backup, /\[\s*new Date\(\),\s*\"SUCCESS\"/);
-  assert.doesNotMatch(backup, /Backup Engine aktif\./);\n  assert.doesNotMatch(backup, /SPREADSHEET_ID/);
+  assert.doesNotMatch(backup, /Backup Engine aktif\./);
+  assert.doesNotMatch(backup, /SPREADSHEET_ID/);
 });
