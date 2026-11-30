@@ -15,7 +15,7 @@ const K = require("../kesiswaan");
 const R = require("../rekomendasi");
 const { verifyAdmin, signingSecret } = require("../../admin-auth");
 
-const PREFIX = "SSK1";
+const PREFIX = "SSK2";
 
 function tanda(nis) {
     return crypto.createHmac("sha256", String(signingSecret()) + "|qr1").update("qr1|" + nis).digest("hex").slice(0, 32).toUpperCase();
@@ -26,7 +26,7 @@ function sama(a, b) {
     return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 function urai(kode) {
-    const m = /^SSK1\.([A-Za-z0-9\-_]{1,24})\.([0-9A-F]{32})$/.exec(String(kode || "").trim());
+    const m = /^SSK2\.([A-Za-z0-9\-_]{1,24})\.([0-9A-F]{32})$/.exec(String(kode || "").trim());
     if (!m) return null;
     return sama(tanda(m[1]), m[2]) ? m[1] : null;
 }
