@@ -71,7 +71,7 @@ function decodeBackupValue(value, schemaVersion, db) {
     }
 
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [
-        key, decodeBackupValue(item, schemaVersion)
+        key, decodeBackupValue(item, schemaVersion, db)
     ]));
 }
 
@@ -247,6 +247,8 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
             }
             const ids = idsByCollection.get(record.collection);
             if (ids.has(record.id)) throw new Error("Arsip memuat ID dokumen ganda.");
+            // Decode during the validation pass so malformed typed values fail before any writes.
+            decodeBackupValue(record.data, header.schemaVersion, db);
             ids.add(record.id);
             counts[record.collection]++;
             totalDocuments++;
@@ -258,6 +260,9 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         }
 
         if (!header) throw new Error("Arsip backup kosong.");
+        if (metadata.metadata?.schemaVersion !== String(header.schemaVersion)) {
+            throw new Error("Versi skema metadata Storage dan isi arsip tidak cocok.");
+        }
         return { schemaVersion: header.schemaVersion, counts, totalDocuments, uncompressedBytes };
     }
 
