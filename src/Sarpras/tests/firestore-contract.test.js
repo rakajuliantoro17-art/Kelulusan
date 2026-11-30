@@ -69,3 +69,9 @@ test("reports export CSV, filter uncertain dates out of bounded ranges, and hide
   assert.match(html, /Buat &amp; unduh CSV/);
   assert.match(html, /Cetak \/ PDF/);
 });
+
+test("archive restore controls match Firestore data-editor roles", () => {
+  const page = read("src/Sarpras/assets/js/pages/admin-arsip.js");
+  assert.match(page, /canRestore = \["admin", "staff", "arsiparis"\]\.includes\(role\)/);
+  assert.match(page, /state\.canRestore \? .*data-act="restore"/);
+});

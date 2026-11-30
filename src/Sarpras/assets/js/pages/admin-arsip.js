@@ -12,7 +12,8 @@ initAdminPage({
   key: "arsip",
   title: "Arsip Data",
   onReady: async ({ role }) => {
-    state.role = role;\n    state.canRestore = ["admin", "staff", "arsiparis"].includes(role);
+    state.role = role;
+    state.canRestore = ["admin", "staff", "arsiparis"].includes(role);
     const select = document.getElementById("collectionSelect");
     const options = [...BASE_COLLECTIONS];
     if (role === "admin") options.push(["users", "Akun pengguna"]);
@@ -38,7 +39,8 @@ async function load() {
     render();
     message.textContent = state.rows.length
       ? "Arsip tidak tampil pada daftar operasional. Pulihkan hanya setelah memastikan data masih valid."
-      : "Tidak ada data arsip untuk jenis ini.";\n    if (!state.canRestore) message.textContent += " Peran Anda memiliki akses baca saja.";
+      : "Tidak ada data arsip untuk jenis ini.";
+    if (!state.canRestore) message.textContent += " Peran Anda memiliki akses baca saja.";
   } catch (error) {
     console.error("Gagal memuat arsip:", error);
     state.rows = [];
