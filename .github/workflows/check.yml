@@ -170,6 +170,10 @@ jobs:
           console.log('Repository root policy OK');
           NODE
 
+      # Dependency Vite dipasang sebelum skrip build root memanggil SARPRASIN.
+      - name: Install SARPRASIN build dependencies
+        run: npm install --prefix src/Sarpras --no-audit --no-fund
+
       # Harus setelah Root Policy: langkah ini membuat dist/ (di-ignore git) di root.
       - name: Build Static Output
         run: |
