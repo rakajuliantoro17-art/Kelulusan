@@ -167,7 +167,8 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                 Readable.from(records()),
                 createGzip(),
                 file.createWriteStream({
-                    resumable: false,
+                    resumable: true,
+                    chunkSize: 8 * 1024 * 1024,
                     validation: "crc32c",
                     metadata: {
                         contentType: "application/x-ndjson",
