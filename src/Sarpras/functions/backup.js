@@ -289,7 +289,13 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         if (metadata.metadata?.schemaVersion !== String(header.schemaVersion)) {
             throw new Error("Versi skema metadata Storage dan isi arsip tidak cocok.");
         }
-        return { schemaVersion: header.schemaVersion, counts, totalDocuments, uncompressedBytes };
+        return {
+            schemaVersion: header.schemaVersion,
+            counts,
+            totalDocuments,
+            uncompressedBytes,
+            generation: String(metadata.generation)
+        };
     }
 
     async function* readLines(file) {
@@ -304,8 +310,10 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
 
     async function restoreBackup({ backupId, uid }) {
         const objectPath = backupFilePath(backupId);
-        const file = bucket.file(objectPath);
-        const summary = await inspectBackup(file, backupId);
+        const latestFile = bucket.file(objectPath);
+        const summary = await inspectBackup(latestFile, backupId);
+        // Pin the second pass to the exact Storage generation validated above.
+        const file = bucket.file(objectPath, { generation: summary.generation });
         let restoredDocuments = 0;
         let skippedExistingLogs = 0;
         let batch = db.batch();
