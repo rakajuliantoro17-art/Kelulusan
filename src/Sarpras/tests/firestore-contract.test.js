@@ -113,5 +113,5 @@ test("legacy Apps Script menu does not claim an unconfigured sync or data backup
   assert.doesNotMatch(sync, /Sinkronisasi berhasil dijalankan/);
   assert.match(backup, /Backup data belum dijalankan/);
   assert.doesNotMatch(backup, /\[\s*new Date\(\),\s*\"SUCCESS\"/);
-  assert.doesNotMatch(backup, /Backup Engine aktif\./);
+  assert.doesNotMatch(backup, /Backup Engine aktif\./);\n  assert.doesNotMatch(backup, /SPREADSHEET_ID/);
 });

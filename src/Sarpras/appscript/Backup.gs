@@ -4,8 +4,6 @@
  * Firebase → Spreadsheet
  ******************************************************/
 
-const SPREADSHEET_ID = "1cxA1-pkhP772dI8pSVqWC0o8p-mPFsnLUEli5xZk8as";
-
 /* =====================================================
    MENU
 ===================================================== */
@@ -56,25 +54,3 @@ function backupStatus(){
 
 }
 
-/* =====================================================
-   UTIL
-===================================================== */
-
-function ensureSheet(ss,name,header){
-
-  let sh=ss.getSheetByName(name);
-
-  if(!sh){
-
-      sh=ss.insertSheet(name);
-
-      sh.appendRow(header);
-
-      sh.getRange(1,1,1,header.length)
-        .setFontWeight("bold");
-
-  }
-
-  return sh;
-
-}
