@@ -9,7 +9,7 @@ Tidak menimpa dokumen yang sudah ada.
 */
 
 import {
-    createWithId, getById, COLLECTION
+    createWithId, getById, getAll, create, COLLECTION
 } from "../../../services/firebase/index.js";
 import { initAdminPage, setText } from "../shared/admin-shell.js";
 
@@ -26,7 +26,7 @@ initAdminPage({
         setText("impAssets", seed.assets.length);
         document.getElementById("importPanel").hidden = false;
 
-        document.getElementById("importBtn").addEventListener("click", () => runImport(seed));
+        document.getElementById("importBtn").addEventListener("click", () => runImport(seed));\n        document.getElementById("backupBtn").addEventListener("click", () => exportBackup());
 
         const bld = (await import("../../data/seed-bangunan.json")).default;
         setText("impBld", bld.buildings.length);
@@ -97,6 +97,51 @@ async function runBuildingImport(seed) {
     } catch (error) {
         console.error(error);
         msg.textContent = `Berhenti di tengah jalan: ${error.message}. ${added} bangunan sudah masuk. Ulangi (aman).`;
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function exportBackup() {
+    const btn = document.getElementById("backupBtn");
+    const msg = document.getElementById("backupMsg");
+    const collectionNames = [
+        COLLECTION.USERS, COLLECTION.ASSETS, COLLECTION.ROOMS, COLLECTION.MAINTENANCE,
+        COLLECTION.REPORTS, COLLECTION.LOGS, COLLECTION.MASTER, COLLECTION.BUILDINGS,
+        COLLECTION.PROCUREMENTS, COLLECTION.PUBLIC_SUMMARY
+    ];
+    if (!window.confirm("Backup berisi profil pengguna dan riwayat aktivitas. File JSON akan diunduh ke perangkat ini dan tidak dikirim ke layanan lain. Simpan file di lokasi aman. Lanjutkan?")) return;
+    btn.disabled = true;
+    msg.textContent = "Membaca data Firestore untuk backup...";
+    try {
+        const collections = {};
+        let total = 0;
+        for (const name of collectionNames) {
+            const snapshot = await getAll(name);
+            collections[name] = snapshot.docs.map((item) => ({ id: item.id, data: item.data() }));
+            total += collections[name].length;
+            msg.textContent = `Membaca ${name}: ${collections[name].length} dokumen...`;
+        }
+        const backup = { schemaVersion: 1, exportedAt: new Date().toISOString(), collections };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+        await create(COLLECTION.LOGS, {
+            action: "BACKUP_EXPORT",
+            collection: "all-managed",
+            documentId: null,
+            user: getCurrentUser()?.uid || null,
+            timestamp: new Date().toISOString(),
+            changes: { totalDocuments: total, collections: collectionNames.length }
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `sarprasin-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        msg.textContent = `Backup berhasil diunduh: ${total} dokumen dari ${collectionNames.length} koleksi. Simpan di lokasi aman.`;
+    } catch (error) {
+        console.error("Gagal membuat backup Sarpras:", error);
+        msg.textContent = "Backup gagal. Pastikan hak akses Firestore memadai dan coba lagi.";
     } finally {
         btn.disabled = false;
     }

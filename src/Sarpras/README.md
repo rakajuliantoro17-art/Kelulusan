@@ -1,130 +1,35 @@
-# Sarprasin v2.0
+# Sarprasin 2.0
 
-## Smart School Asset Management System
+Aplikasi manajemen sarana dan prasarana sekolah untuk inventaris, kondisi aset, ruangan, bangunan, pengadaan, pemeliharaan, laporan, serta Kartu Inventaris Ruangan.
 
-Sarprasin adalah platform manajemen aset sekolah berbasis web yang dikembangkan untuk mendukung digitalisasi Sarana dan Prasarana di SMAN 1 Sooko Mojokerto.
+## Fitur aplikasi
 
-## Tujuan
-
-- Digitalisasi inventaris aset sekolah
-- Monitoring kondisi aset secara real-time
-- Transparansi data inventaris
-- Audit aset berbasis QR Code
-- Dashboard Executive
-- Dashboard Publik
-- Sinkronisasi otomatis ke Google Spreadsheet
-
----
+- Login Firebase dan pembatasan peran untuk admin, staf, Waka Sarpras, arsiparis, serta operator/pengguna ruang.
+- Aset dan master data dengan impor awal, impor spreadsheet, KIR cetak/PDF, dan katalog publik berbasis agregat.
+- Pelaporan kondisi dan kerusakan dari pengguna ruang, dengan pemisahan hak akses per ruangan.
+- Pengarsipan data yang dapat dipulihkan dan mencatat aktivitas; penghapusan permanen ditolak oleh Firestore Rules.
+- Laporan inventaris, ruang, pemeliharaan, dan pengadaan dalam CSV/cetak-PDF.
+- Backup JSON seluruh koleksi kelolaan Sarpras yang hanya dapat diminta admin. File memuat profil pengguna dan log aktivitas, diunduh lokal, dan harus disimpan secara terbatas.
 
 ## Teknologi
 
-### Frontend
-- HTML5
-- CSS3
-- JavaScript ES6
+- HTML, CSS, JavaScript ES modules, Vite
+- Firebase Authentication, Cloud Firestore, dan Firebase Storage
+- Vercel untuk preview dan hosting
 
-### Backend
-- Firebase Authentication
-- Cloud Firestore
-- Firebase Storage
+## Pengembangan
 
-### Integrasi
-- Google Apps Script
-- Google Spreadsheet
+Jalankan perintah dari root repository:
 
-### Deployment
-- Vercel
+```sh
+npm install
+npm run build
+```
 
----
+Aplikasi legacy Sarprasin dibangun ke rute `/sarprasin`. Pengaturan Firebase disediakan lewat konfigurasi environment yang didokumentasikan di `src/Sarpras/config/firebase.config.js`.
 
-## Struktur Sistem
+## Status integrasi eksternal
 
-Public Dashboard
+Google Apps Script/Spreadsheet memiliki service dan contoh workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
 
-↓
-
-Authentication
-
-↓
-
-Role Based Access
-
-↓
-
-Admin
-
-Executive
-
-User
-
-↓
-
-Firestore
-
-↓
-
-Spreadsheet Sync
-
----
-
-## Role
-
-### Admin
-
-- CRUD Master Data
-- CRUD Inventaris
-- Manajemen User
-- Sinkronisasi
-- Backup
-
-### Executive
-
-- Dashboard Monitoring
-- Statistik
-- Grafik
-- Laporan
-
-### User
-
-- Input Inventaris
-- Audit
-- Scan QR
-- Update Kondisi
-
-### Public
-
-- Dashboard Transparansi
-- Statistik Aset
-- Indeks Kelayakan
-
----
-
-## Struktur Database
-
-Firestore
-
-users
-
-master
-
-aset
-
-histori
-
-logAktivitas
-
-dashboardCache
-
-settings
-
----
-
-## Status
-
-Version : 2.0
-
-Status : Development
-
-Developer :
-
-SMAN 1 Sooko Mojokerto
+Backup cloud terjadwal dan pemulihan otomatis belum diaktifkan. Jangan menganggap file JSON lokal sebagai backup terjadwal; uji proses pemulihan non-produksi sebelum mengandalkan backup untuk pemulihan bencana.
