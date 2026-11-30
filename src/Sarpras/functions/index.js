@@ -12,6 +12,7 @@ const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 
 const { createHandlers, AppError } = require("./userAdmin");
@@ -78,5 +79,30 @@ exports.createSarprasBackup = onCall({
     } catch (error) {
         logger.error("createSarprasBackup gagal", { uid: request.auth.uid, error });
         throw new HttpsError("internal", "Backup cloud gagal. Periksa konfigurasi Firebase Storage dan coba lagi.");
+    }
+});
+
+
+exports.scheduledSarprasBackup = onSchedule({
+    region: "asia-southeast2",
+    schedule: "0 2 * * *",
+    timeZone: "Asia/Jakarta",
+    maxInstances: 1,
+    memory: "1GiB",
+    timeoutSeconds: 540,
+    retryConfig: { retryCount: 2 }
+}, async () => {
+    try {
+        const backup = await backupService.runFullBackup({ uid: "scheduled" });
+        const retention = await backupService.pruneOldBackups({ retentionDays: 30 });
+        logger.info("Backup Sarpras terjadwal selesai.", {
+            backupId: backup.backupId,
+            totalDocuments: backup.totalDocuments,
+            prunedFiles: retention.deletedFiles,
+            retentionCutoff: retention.cutoffDate
+        });
+    } catch (error) {
+        logger.error("Backup Sarpras terjadwal gagal.", error);
+        throw error;
     }
 });

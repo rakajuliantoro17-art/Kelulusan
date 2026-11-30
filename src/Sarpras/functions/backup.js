@@ -116,7 +116,24 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         }
     }
 
-    return { runFullBackup };
+
+    async function pruneOldBackups({ retentionDays = 30 } = {}) {
+        const days = Number(retentionDays);
+        if (!Number.isInteger(days) || days < 1 || days > 365) {
+            throw new TypeError("Masa retensi backup harus 1-365 hari.");
+        }
+        const cutoffDate = new Date(now().getTime() - days * 24 * 60 * 60 * 1000)
+            .toISOString().slice(0, 10);
+        const [files] = await bucket.getFiles({ prefix: "sarprasin/backups/" });
+        const expired = files.filter((item) => {
+            const match = /^sarprasin\/backups\/(\d{4}-\d{2}-\d{2})\//.exec(item.name);
+            return match && match[1] < cutoffDate;
+        });
+        await Promise.all(expired.map((item) => item.delete({ ignoreNotFound: true })));
+        return { deletedFiles: expired.length, cutoffDate };
+    }
+
+    return { runFullBackup, pruneOldBackups };
 }
 
 module.exports = { createBackupService, COLLECTIONS, PAGE_SIZE };
