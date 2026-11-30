@@ -35,8 +35,8 @@ function encodeBackupValue(value) {
     return value;
 }
 
-function decodeBackupValue(value, schemaVersion) {
-    if (Array.isArray(value)) return value.map((item) => decodeBackupValue(item, schemaVersion));
+function decodeBackupValue(value, schemaVersion, db) {
+    if (Array.isArray(value)) return value.map((item) => decodeBackupValue(item, schemaVersion, db));
     if (!value || typeof value !== "object") return value;
 
     const keys = Object.keys(value);
@@ -284,7 +284,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
             const record = JSON.parse(line);
             if (record.recordType === "metadata") continue;
             const reference = db.collection(record.collection).doc(record.id);
-            const data = decodeBackupValue(record.data, summary.schemaVersion);
+            const data = decodeBackupValue(record.data, summary.schemaVersion, db);
 
             if (record.collection === "logs") {
                 try {
