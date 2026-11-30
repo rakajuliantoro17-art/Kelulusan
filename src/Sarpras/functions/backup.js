@@ -28,6 +28,9 @@ function encodeBackupValue(value) {
     if (value instanceof DocumentReference) {
         return { $sarprasBackupType: "reference", path: value.path };
     }
+    if (Buffer.isBuffer(value) || value instanceof Uint8Array) {
+        return { $sarprasBackupType: "bytes", base64: Buffer.from(value).toString("base64") };
+    }
     if (Array.isArray(value)) return value.map(encodeBackupValue);
     if (value && typeof value === "object") {
         return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
@@ -56,6 +59,10 @@ function decodeBackupValue(value, schemaVersion, db) {
             throw new Error("Referensi dokumen pada arsip backup tidak valid.");
         }
         return db.doc(path);
+    }
+    if (value.$sarprasBackupType === "bytes" && keys.length === 2 &&
+        typeof value.base64 === "string" && /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value.base64)) {
+        return Buffer.from(value.base64, "base64");
     }
 
     if (schemaVersion === 1 && keys.length === 2 &&
