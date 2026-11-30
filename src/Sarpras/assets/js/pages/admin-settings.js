@@ -115,7 +115,7 @@ async function exportBackup() {
         let total = 0;
         for (const name of collectionNames) {
             const snapshot = await getAll(name);
-            collections[name] = snapshot.docs.map((item) => ({ id: item.id, data: encodeBackupDocument(item.data()) }));
+            collections[name] = snapshot.docs.map((item) => ({ id: item.id, data: encodeBackupValue(item.data) }));
             total += collections[name].length;
             msg.textContent = `Membaca ${name}: ${collections[name].length} dokumen...`;
         }
