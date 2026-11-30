@@ -40,7 +40,7 @@ async function changeStatus(select){
   select.disabled=true;
   try{
     await updateMaintenance(row.id,{status:next,previousStatus:row.status});
-    row.status=next;row.updatedAt=now;
+    row.status=next;row.updatedAt=new Date().toISOString();
     setText("maintenanceMsg",`Status ${row.namaBarang||row.kodeBarang||"laporan"} disimpan sebagai ${statusLabel(next)}.`);
     render();
   }catch(error){
