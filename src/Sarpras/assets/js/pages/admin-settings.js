@@ -119,10 +119,15 @@ async function exportBackup() {
             const snapshot = await getAll(name);
             collections[name] = snapshot.docs.map((item) => ({ id: item.id, data: encodeBackupValue(item.data()) }));
             total += collections[name].length;
+            if (total > 50000) throw new Error("Backup lokal dibatasi hingga 50.000 dokumen agar dapat dipulihkan dari browser.");
             msg.textContent = `Membaca ${name}: ${collections[name].length} dokumen...`;
         }
         const backup = { schemaVersion: 2, exportedAt: new Date().toISOString(), collections };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+        const serialized = JSON.stringify(backup, null, 2);
+        const blob = new Blob([serialized], { type: "application/json;charset=utf-8" });
+        if (blob.size > 50 * 1024 * 1024) {
+            throw new Error("File backup lokal melebihi batas 50 MB untuk restore browser.");
+        }
         await create(COLLECTION.LOGS, {
             action: "BACKUP_EXPORT",
             collection: "all-managed",
@@ -140,7 +145,7 @@ async function exportBackup() {
         msg.textContent = `Backup berhasil diunduh: ${total} dokumen dari ${collectionNames.length} koleksi. Simpan di lokasi aman.`;
     } catch (error) {
         console.error("Gagal membuat backup Sarpras:", error);
-        msg.textContent = "Backup gagal. Pastikan hak akses Firestore memadai dan coba lagi.";
+        msg.textContent = error.message || "Backup gagal. Pastikan hak akses Firestore memadai dan coba lagi.";
     } finally {
         btn.disabled = false;
     }
