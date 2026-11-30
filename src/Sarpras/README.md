@@ -11,7 +11,7 @@ Aplikasi manajemen sarana dan prasarana sekolah untuk inventaris, kondisi aset, 
 - Pengarsipan data yang dapat dipulihkan dan mencatat aktivitas; penghapusan permanen ditolak oleh Firestore Rules.
 - Laporan inventaris, ruang, pemeliharaan, dan pengadaan dalam CSV/cetak-PDF.
 - Backup lokal JSON dapat dipulihkan dengan menimpa dokumen yang ID-nya sama. Dokumen yang tidak ada di arsip tetap dipertahankan dan log lama tidak ditimpa; proses beberapa batch tidak atomik.
-- Backup cloud manual dan terjadwal terkompresi. Admin dapat melihat daftar arsip dan memulihkan snapshot yang tervalidasi; dokumen ber-ID sama ditimpa, data lain dipertahankan, dan log lama tidak ditimpa. Restore dibatch, tidak atomik, dan memerlukan pencadangan saat ini terlebih dahulu. Backup cloud menyimpan arsip privat setiap hari pukul 02.00 WIB dan menghapus file yang berumur lebih dari 30 hari.
+- Backup cloud manual dan terjadwal terkompresi. Admin dapat melihat daftar arsip dan memulihkan snapshot yang tervalidasi; dokumen ber-ID sama ditimpa, data lain dipertahankan, dan log lama tidak ditimpa. Profil serta role pengguna ikut dipulihkan dan dapat mengubah hak akses akun. Restore dibatch, tidak atomik, dan memerlukan pencadangan saat ini terlebih dahulu. Backup cloud menyimpan arsip privat setiap hari pukul 02.00 WIB dan menghapus file yang berumur lebih dari 30 hari.
 
 ## Teknologi
 
