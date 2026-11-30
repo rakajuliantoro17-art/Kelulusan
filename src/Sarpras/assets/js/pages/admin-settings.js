@@ -6,7 +6,7 @@ SARPRASIN v2.0 - Settings (khusus admin)
 
 import {
     createWithId, getById, getAll, create, getCurrentUser, COLLECTION, callFunction,
-    summarizeBackup, restoreBackupData
+    summarizeBackup, restoreBackupData, encodeBackupValue
 } from "../../../services/firebase/index.js";
 import { initAdminPage, setText } from "../shared/admin-shell.js";
 
@@ -115,11 +115,11 @@ async function exportBackup() {
         let total = 0;
         for (const name of collectionNames) {
             const snapshot = await getAll(name);
-            collections[name] = snapshot.docs.map((item) => ({ id: item.id, data: item.data() }));
+            collections[name] = snapshot.docs.map((item) => ({ id: item.id, data: encodeBackupDocument(item.data()) }));
             total += collections[name].length;
             msg.textContent = `Membaca ${name}: ${collections[name].length} dokumen...`;
         }
-        const backup = { schemaVersion: 1, exportedAt: new Date().toISOString(), collections };
+        const backup = { schemaVersion: 2, exportedAt: new Date().toISOString(), collections };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
         await create(COLLECTION.LOGS, {
             action: "BACKUP_EXPORT",
