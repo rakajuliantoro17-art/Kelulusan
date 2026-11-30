@@ -58,30 +58,62 @@ exports.updateUserAccount = guarded("updateUserAccount");
 exports.setUserPassword = guarded("setUserPassword");
 exports.deleteUserAccount = guarded("deleteUserAccount");
 
+async function requireActiveSarprasAdmin(request) {
+    if (!request.auth) {
+        throw new HttpsError("unauthenticated", "Silakan login terlebih dahulu.");
+    }
+    const profileSnapshot = await db.doc(`users/${request.auth.uid}`).get();
+    const profile = profileSnapshot.exists ? profileSnapshot.data() : null;
+    if (!profile || profile.role !== "admin" || profile.status === "nonaktif" || profile.deleted === true) {
+        throw new HttpsError("permission-denied", "Hanya Admin aktif yang boleh mengelola backup cloud.");
+    }
+    return request.auth.uid;
+}
+
 exports.createSarprasBackup = onCall({
     ...OPTIONS,
     maxInstances: 1,
     memory: "1GiB",
     timeoutSeconds: 540
 }, async (request) => {
-    if (!request.auth) {
-        throw new HttpsError("unauthenticated", "Silakan login terlebih dahulu.");
-    }
-
-    const profileSnapshot = await db.doc(`users/${request.auth.uid}`).get();
-    const profile = profileSnapshot.exists ? profileSnapshot.data() : null;
-    if (!profile || profile.role !== "admin" || profile.status === "nonaktif" || profile.deleted === true) {
-        throw new HttpsError("permission-denied", "Hanya Admin aktif yang boleh membuat backup cloud.");
-    }
-
+    const uid = await requireActiveSarprasAdmin(request);
     try {
-        return await backupService.runFullBackup({ uid: request.auth.uid });
+        return await backupService.runFullBackup({ uid });
     } catch (error) {
         logger.error("createSarprasBackup gagal", { uid: request.auth.uid, error });
         throw new HttpsError("internal", "Backup cloud gagal. Periksa konfigurasi Firebase Storage dan coba lagi.");
     }
 });
 
+
+exports.listSarprasBackups = onCall(OPTIONS, async (request) => {
+    const uid = await requireActiveSarprasAdmin(request);
+    try {
+        return { backups: await backupService.listBackups({ limit: 50 }) };
+    } catch (error) {
+        logger.error("listSarprasBackups gagal", { uid, error });
+        throw new HttpsError("internal", "Daftar backup cloud gagal dimuat.");
+    }
+});
+
+exports.restoreSarprasBackup = onCall({
+    ...OPTIONS,
+    maxInstances: 1,
+    memory: "1GiB",
+    timeoutSeconds: 540
+}, async (request) => {
+    const uid = await requireActiveSarprasAdmin(request);
+    const backupId = typeof request.data?.backupId === "string" ? request.data.backupId : "";
+    try {
+        return await backupService.restoreBackup({ backupId, uid });
+    } catch (error) {
+        logger.error("restoreSarprasBackup gagal", { uid, backupId, error });
+        if (error.code === "not-found") throw new HttpsError("not-found", error.message);
+        if (error.code === "resource-exhausted") throw new HttpsError("resource-exhausted", error.message);
+        if (error instanceof TypeError) throw new HttpsError("invalid-argument", error.message);
+        throw new HttpsError("failed-precondition", error.message || "Restore backup gagal.");
+    }
+});
 
 exports.scheduledSarprasBackup = onSchedule({
     region: "asia-southeast2",
