@@ -29,6 +29,7 @@ const ROLE_MAP = new Map([
   ["kepala sekolah", "principal"], ["principal", "principal"],
   ["operator", "operator"], ["operator ruangan", "operator"],
   ["guru", "teacher"], ["teacher", "teacher"],
+  ["siswa", "student"], ["student", "student"], ["peserta didik", "student"],
   ["wali kelas", "homeroom_teacher"], ["homeroom teacher", "homeroom_teacher"]
 ]);
 
@@ -258,12 +259,76 @@ async function assetsList(req, res, c) {
   if (!c.sheetId || !c.email || !c.key) return send(res, 503, { success: false, code: "sarpras_sheet_not_configured", message: "Spreadsheet Sarpras belum dikonfigurasi." });
   try {
     const rows = await readTab(c, "Aset", "A:O");
-    const limit = Math.min(1000, Math.max(1, Number(req.query && req.query.limit) || 500));
-    return send(res, 200, { success: true, source: "Google Sheets · tab Aset", generated_at: new Date().toISOString(), total: rows.length, items: rows.slice(0, limit) });
+    const requested = Number.parseInt(req.query && req.query.limit, 10);
+    const limit = Number.isFinite(requested) ? Math.min(1000, Math.max(1, requested)) : 500;
+    return send(res, 200, {
+      success: true,
+      source: "Google Sheets · tab Aset",
+      generated_at: new Date().toISOString(),
+      total: rows.length,
+      items: rows.slice(0, limit)
+    });
   } catch (error) {
     return send(res, 503, { success: false, code: (error && error.message) || "sarpras_assets_unavailable", message: "Daftar aset tidak dapat dibaca. Periksa tab Aset pada spreadsheet Sarpras." });
   }
 }
+
+const CATALOG_ROLES = new Set(["admin_sarpras", "staff_sarpras", "arsiparis", "wakasek_sarpras", "principal", "operator", "teacher", "homeroom_teacher", "student"]);
+function field(row, names) {
+  const keys = new Map(Object.keys(row || {}).map(key => [key.toLowerCase().replace(/[^a-z0-9]/g, ""), key]));
+  for (const name of names) {
+    const key = keys.get(name.toLowerCase().replace(/[^a-z0-9]/g, ""));
+    if (key && String(row[key] || "").trim()) return row[key];
+  }
+  return "";
+}
+async function catalog(req, res, c) {
+  if (!c.secret) return send(res, 503, { success: false, code: "sarpras_auth_not_configured", message: "Sesi Sarpras belum dikonfigurasi." });
+  const payload = verifyToken(bearer(req), c.secret);
+  if (!payload) return send(res, 401, { success: false, code: "session_invalid", message: "Sesi tidak valid atau telah kedaluwarsa." });
+  if (!CATALOG_ROLES.has(payload.r)) return send(res, 403, { success: false, code: "forbidden", message: "Peran akun tidak memiliki akses ke katalog fasilitas." });
+  if (!c.sheetId || !c.email || !c.key) return send(res, 503, { success: false, code: "sarpras_sheet_not_configured", message: "Spreadsheet Sarpras belum dikonfigurasi." });
+  try {
+    const [assetRows, roomRows] = await Promise.all([
+      readTab(c, "Aset", "A:O"),
+      readTab(c, "Ruangan", "A:E")
+    ]);
+    const rooms = roomRows.map(row => ({
+      code: String(field(row, ["Kode_Ruang", "Kode Ruang", "Kode"]) || "").trim(),
+      name: String(field(row, ["Nama_Ruangan", "Nama Ruangan", "Nama"]) || "").trim(),
+      building: String(field(row, ["Gedung", "Area", "Blok"]) || "").trim(),
+      floor: String(field(row, ["Lantai", "Tingkat"]) || "").trim(),
+      capacity: String(field(row, ["Kapasitas"]) || "").trim()
+    })).filter(room => room.code && room.name);
+    const roomNames = new Map(rooms.map(room => [room.code, room.name]));
+    const assets = assetRows
+      .filter(row => !["digabung", "dihapus", "nonaktif", "deleted", "inactive", "arsip"].includes(
+        String(field(row, ["Status"]) || "").trim().toLowerCase()
+      ))
+      .map(row => {
+        const roomCode = String(field(row, ["Kode_Ruang", "Kode Ruang", "Lokasi", "Ruangan"]) || "").trim();
+        const quantity = Number(field(row, ["Jumlah", "Qty", "Kuantitas"]));
+        return {
+          name: String(field(row, ["Nama_Barang", "Nama Barang", "Nama_Aset", "Nama Aset", "Nama"]) || "").trim(),
+          category: String(field(row, ["Jenis_Barang", "Jenis Barang", "Kategori"]) || "").trim(),
+          quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
+          condition: String(field(row, ["Kondisi", "Status Kondisi"]) || "").trim(),
+          roomCode,
+          roomName: roomNames.get(roomCode) || roomCode
+        };
+      }).filter(asset => asset.name);
+    return send(res, 200, {
+      success: true,
+      source: "Google Sheets · katalog Sarpras baca-saja",
+      generated_at: new Date().toISOString(),
+      rooms: rooms.slice(0, 500),
+      assets: assets.slice(0, 1000)
+    });
+  } catch (error) {
+    return send(res, 503, { success: false, code: (error && error.message) || "sarpras_catalog_unavailable", message: "Katalog fasilitas tidak dapat dibaca. Periksa tab Aset dan Ruangan pada spreadsheet Sarpras." });
+  }
+}
+
 const SUMMARY_ROLES = new Set(["admin_sarpras", "staff_sarpras", "arsiparis", "wakasek_sarpras", "principal"]);
 async function readTab(c, tab, range) {
   const token = await getGoogleToken(c);
@@ -300,13 +365,14 @@ async function summary(req, res, c) {
   if (!c.sheetId || !c.email || !c.key) return send(res, 503, { success: false, code: "sarpras_auth_not_configured", message: "Spreadsheet Sarpras belum dikonfigurasi." });
   try {
     const [aset, ruangan, log] = await Promise.all([
-      readTab(c, "Aset", "A:O"), readTab(c, "Ruangan", "A:E"), readTab(c, "Log_Aktivitas", "A:D")
+      readTab(c, "Aset", "A:R"), readTab(c, "Ruangan", "A:E"), readTab(c, "Log_Aktivitas", "A:D")
     ]);
     const kondisi = { Baik: 0, "Rusak Ringan": 0, "Rusak Berat": 0 };
     const dana = {}, jenis = {}, tahun = {}, ruang = {};
     const nameOf = new Map(ruangan.map(r => [String(r.Kode_Ruang), String(r.Nama_Ruangan || r.Kode_Ruang)]));
     let nilai = 0, unit = 0, tanpaRuang = 0;
-    for (const r of aset) {
+    const aktif = aset.filter(r => String(r.Status || "").trim().toLowerCase() !== "digabung");
+    for (const r of aktif) {
       const qty = Number(r.Jumlah) > 0 ? Number(r.Jumlah) : 1;
       const value = Number(r.Nilai) || 0;
       unit += qty; nilai += value;
@@ -324,7 +390,7 @@ async function summary(req, res, c) {
       source: "Google Sheets · Database Sarpras",
       generated_at: new Date().toISOString(),
       totals: {
-        records: aset.length, aset: unit, ruangan: ruangan.length, nilai,
+        records: aktif.length, digabung: aset.length - aktif.length, aset: unit, ruangan: ruangan.length, nilai,
         baik, rusak_ringan: kondisi["Rusak Ringan"] || 0, rusak_berat: kondisi["Rusak Berat"] || 0,
         perlu_penanganan: perlu, belum_dinilai: belumDinilai, indeks_kesehatan: dinilai ? Math.round((baik / dinilai) * 1000) / 10 : null,
         tanpa_ruang: tanpaRuang
@@ -340,8 +406,9 @@ async function summary(req, res, c) {
 module.exports = async function sarprasSheetAuth(req, res) {
   const c = config();
   const op = (req.query && req.query.op) || "";
-  if (op === "summary" && req.method === "GET") return summary(req, res, c);
   if (op === "assets" && req.method === "GET") return assetsList(req, res, c);
+  if (op === "catalog" && req.method === "GET") return catalog(req, res, c);
+  if (op === "summary" && req.method === "GET") return summary(req, res, c);
   if (req.method === "GET") return verify(req, res, c);
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST, OPTIONS");

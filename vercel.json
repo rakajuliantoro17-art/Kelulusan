@@ -152,6 +152,10 @@
       "destination": "/api/sarpras?op=assets"
     },
     {
+      "source": "/api/sarpras/catalog",
+      "destination": "/api/sarpras?op=catalog"
+    },
+    {
       "source": "/api/sarpras/auth",
       "destination": "/api/sarpras"
     },
@@ -458,6 +462,10 @@
     {
       "source": "/api/absensi-rekap",
       "destination": "/api/akademik?op=absensi-rekap"
+    },
+    {
+      "source": "/api/kelas-digital-rekap",
+      "destination": "/api/akademik?op=kelas-digital-rekap"
     },
     {
       "source": "/api/absensi-students",

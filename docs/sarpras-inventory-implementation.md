@@ -6,7 +6,13 @@
 - The endpoint reads the existing `Aset!A:O` range and is restricted to `admin_sarpras`, `staff_sarpras`, and `arsiparis`.
 - The endpoint returns at most 1,000 rows (default 500) and never writes to Google Sheets or Firestore.
 - Browser-side asset search and condition filter.
+- Authenticated user catalog for facilities and room inventory, returning only non-sensitive asset fields; no financial value, serial number, or internal administration fields are exposed.
 - XLSX and CSV local preview. No import commit action is enabled.
+
+## User facility catalog
+- Authenticated `GET /api/sarpras/catalog` is available to all mapped Sarpras roles.
+- The response contains only room labels and asset name, category, quantity, condition, and room; it omits values, serial numbers, and administrative fields.
+- The current adapter remains a read-only Sheets snapshot pending the Firestore-backed data service; the endpoint does not write or claim Firestore is connected.
 
 ## Existing security retained
 - Account source remains the private `Pengguna` sheet.
