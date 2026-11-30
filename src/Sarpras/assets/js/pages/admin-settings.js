@@ -236,7 +236,7 @@ async function createCloudBackup() {
     btn.disabled = true;
     msg.textContent = "Membuat backup cloud terkompresi...";
     try {
-        const result = await callFunction("createSarprasBackup");
+        const result = await callFunction("createSarprasBackup", {}, { timeout: 600000 });
         msg.textContent = `Backup cloud selesai: ${result.totalDocuments} dokumen dari ${result.collectionCount} koleksi. ID: ${result.backupId}. Lokasi privat: ${result.objectPath}.`;
     } catch (error) {
         console.error("Gagal membuat backup cloud Sarpras:", error);
@@ -289,7 +289,7 @@ async function restoreCloudBackup() {
     document.getElementById("cloudBackupListBtn").disabled = true;
     msg.textContent = `Memvalidasi arsip ${backupId}...`;
     try {
-        const result = await callFunction("restoreSarprasBackup", { backupId });
+        const result = await callFunction("restoreSarprasBackup", { backupId }, { timeout: 600000 });
         msg.textContent = result.auditLogged
             ? `Restore selesai: ${result.restoredDocuments} dokumen ditulis; ${result.skippedExistingLogs} log lama dilewati.`
             : `Restore selesai: ${result.restoredDocuments} dokumen ditulis; ${result.skippedExistingLogs} log lama dilewati. Peringatan: catatan audit gagal disimpan.`;
