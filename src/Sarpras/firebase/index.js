@@ -270,7 +270,10 @@ export function encodeBackupValue(value) {
     }
     if (Array.isArray(value)) return value.map(encodeBackupValue);
     if (value && typeof value === "object") {
-        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
+        const encoded = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
+        return Object.hasOwn(value, "$sarprasBackupType")
+            ? { $sarprasBackupType: "object", value: encoded }
+            : encoded;
     }
     return value;
 }
@@ -308,6 +311,13 @@ function decodeBackupValue(value) {
         return new Timestamp(value._seconds, value._nanoseconds);
     }
 
+    if (Object.hasOwn(value, "$sarprasBackupType")) {
+        if (value.$sarprasBackupType === "object" && markerKeys.length === 2 &&
+            value.value && typeof value.value === "object" && !Array.isArray(value.value)) {
+            return decodeBackupValue(value.value);
+        }
+        throw new Error("Nilai bertipe pada file backup tidak valid.");
+    }
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, decodeBackupValue(item)]));
 }
 
