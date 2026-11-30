@@ -284,6 +284,22 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         let skippedExistingLogs = 0;
         let batch = db.batch();
         let queued = 0;
+        let logCreates = [];
+
+        async function flushLogCreates() {
+            const results = await Promise.all(logCreates);
+            logCreates = [];
+            for (const result of results) {
+                if (result.ok) {
+                    restoredDocuments++;
+                } else if (result.error.code === 6 || result.error.code === "already-exists" ||
+                    result.error.code === "ALREADY_EXISTS") {
+                    skippedExistingLogs++;
+                } else {
+                    throw result.error;
+                }
+            }
+        }
 
         for await (const line of readLines(file)) {
             const record = JSON.parse(line);
@@ -292,16 +308,11 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
             const data = decodeBackupValue(record.data, summary.schemaVersion, db);
 
             if (record.collection === "logs") {
-                try {
-                    await reference.create(data);
-                    restoredDocuments++;
-                } catch (error) {
-                    if (error.code === 6 || error.code === "already-exists" || error.code === "ALREADY_EXISTS") {
-                        skippedExistingLogs++;
-                        continue;
-                    }
-                    throw error;
-                }
+                logCreates.push(reference.create(data).then(
+                    () => ({ ok: true }),
+                    (error) => ({ ok: false, error })
+                ));
+                if (logCreates.length >= 50) await flushLogCreates();
             } else {
                 batch.set(reference, data);
                 queued++;
@@ -314,6 +325,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
             }
         }
         if (queued) await batch.commit();
+        if (logCreates.length) await flushLogCreates();
 
         let auditLogged = true;
         try {
