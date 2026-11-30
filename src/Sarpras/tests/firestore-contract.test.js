@@ -86,3 +86,16 @@ test("administrative backup is protected, local-only, and audited", () => {
   assert.match(settings, /action: "BACKUP_EXPORT"/);
   assert.match(settings, /JSON\.stringify\(backup, null, 2\)/);
 });
+
+test("asset labels encode a validated QR that only resolves against assigned room assets", () => {
+  const admin = read("src/Sarpras/assets/js/pages/admin-asset.js");
+  const user = read("src/Sarpras/assets/js/pages/user.js");
+  const validator = read("src/Sarpras/qr/qr.validator.js");
+  assert.match(admin, /generatePayload\(\{ id: row\.id, code: row\.kodeBarang \|\| \"\", room: row\.kodeRuang \|\| \"\" \}\)/);
+  assert.match(admin, /import\(\"qrcode\"\)/);
+  assert.match(user, /import\(\"html5-qrcode\"\)/);
+  assert.match(user, /validateQR\(payload\).*item\.id === payload\.id/);
+  assert.match(user, /state\.myCodes\.includes\(item\.kodeRuang\)/);
+  assert.match(validator, /payload\.prefix === QR_PREFIX/);
+  assert.match(validator, /typeof payload\.room === \"string\"/);
+});

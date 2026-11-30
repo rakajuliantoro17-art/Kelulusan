@@ -23,9 +23,9 @@
                 <select id="roomSelect"><option value="">- pilih ruangan -</option></select>
                 <button type="button" class="btn-primary" id="addBtn">➕ Tambah Barang</button>
                 <button type="button" class="btn-ghost" id="reportBtn">⚠️ Lapor Kerusakan</button>
-                <button type="button" class="btn-ghost" id="printBtn">🖨️ Cetak KIR</button>
+                <button type="button" class="btn-ghost" id="printBtn">🖨️ Cetak KIR</button>\n                <button type="button" class="btn-ghost" id="scanBtn">📷 Scan QR Aset</button>
             </div>
-            <p class="hint">Barang baru yang Anda tambahkan akan diperiksa admin. Nilai dan sumber dana diisi oleh admin.</p>
+            <p class="hint" id="qrMessage" role="status"></p>\n            <div id="qrReader" hidden style="max-width:360px"></div>\n            <p class="hint">Barang baru yang Anda tambahkan akan diperiksa admin. Nilai dan sumber dana diisi oleh admin.</p>
             <div class="page-toolbar"><span id="rowCount"></span></div>
             <div class="table-wrap">
                 <table class="table dashboard-table">

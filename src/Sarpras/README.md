@@ -5,7 +5,7 @@ Aplikasi manajemen sarana dan prasarana sekolah untuk inventaris, kondisi aset, 
 ## Fitur aplikasi
 
 - Login Firebase dan pembatasan peran untuk admin, staf, Waka Sarpras, arsiparis, serta operator/pengguna ruang.
-- Aset dan master data dengan impor awal, impor spreadsheet, KIR cetak/PDF, dan katalog publik berbasis agregat.
+- Aset dan master data dengan impor awal, impor spreadsheet, KIR cetak/PDF, label QR untuk aset, dan katalog publik berbasis agregat.\n- QR aset dipindai dari portal pengguna dan hanya membuka pembaruan kondisi jika aset cocok dengan ID, kode, dan ruangan yang ditugaskan.
 - Pelaporan kondisi dan kerusakan dari pengguna ruang, dengan pemisahan hak akses per ruangan.
 - Pengarsipan data yang dapat dipulihkan dan mencatat aktivitas; penghapusan permanen ditolak oleh Firestore Rules.
 - Laporan inventaris, ruang, pemeliharaan, dan pengadaan dalam CSV/cetak-PDF.
@@ -32,4 +32,4 @@ Aplikasi legacy Sarprasin dibangun ke rute `/sarprasin`. Pengaturan Firebase dis
 
 Google Apps Script/Spreadsheet memiliki service dan contoh workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
 
-Backup cloud terjadwal dan pemulihan otomatis belum diaktifkan. File JSON lokal bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan. Uji proses pemulihan non-produksi sebelum mengandalkannya untuk pemulihan bencana.
+Backup cloud terjadwal dan pemulihan otomatis belum diaktifkan. Pemindaian QR memerlukan izin kamera pada perangkat pengguna. File JSON lokal bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan. Uji proses pemulihan non-produksi sebelum mengandalkannya untuk pemulihan bencana.
