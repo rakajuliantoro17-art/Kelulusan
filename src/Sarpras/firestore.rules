@@ -44,7 +44,7 @@ service cloud.firestore {
     function isWaka()       { return role() == 'waka_sarpras'; }
     function isDataEditor() { return role() in ['admin', 'staff', 'arsiparis']; }
     function isStaffView()  { return role() in ['admin', 'waka_sarpras', 'staff', 'arsiparis']; }
-    function isUserRole()   { return role() in ['operator', 'guru', 'wali_kelas', 'viewer']; }
+    function isUserRole()   { return role() in ['operator', 'guru', 'wali_kelas', 'viewer', 'student']; }
 
     function myRooms() {
       return userDoc().data.get('ruangan', []);
