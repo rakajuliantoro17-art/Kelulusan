@@ -1,5 +1,6 @@
 import { COLLECTION, getArchived, restore } from "../../../services/firebase/index.js";
 import { initAdminPage, renderTable, setText, escapeHtml } from "../shared/admin-shell.js";
+import { confirmDialog } from "../shared/form-modal.js";
 
 const state = { collection: COLLECTION.ASSETS, rows: [], role: "admin" };
 const BASE_COLLECTIONS = [
@@ -65,6 +66,11 @@ async function onTableClick(event) {
   if (!button) return;
   const row = state.rows.find((item) => item.id === button.dataset.id);
   if (!row) return;
+  const isUser = state.collection === COLLECTION.USERS;
+  const prompt = isUser
+    ? "Pulihkan akun ini? Status akses aplikasi akan diaktifkan kembali."
+    : "Pulihkan data ini ke daftar operasional?";
+  if (!confirmDialog(prompt)) return;
   button.disabled = true;
   try {
     await restore(state.collection, row.id);
