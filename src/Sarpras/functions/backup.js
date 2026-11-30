@@ -144,6 +144,9 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                     const page = await query.get();
                     if (page.empty) break;
                     for (const document of page.docs) {
+                        if (totalDocuments >= RESTORE_DOCUMENT_LIMIT) {
+                            throw new Error("Backup cloud melebihi batas 100.000 dokumen untuk pemulihan.");
+                        }
                         yield jsonLine({
                             recordType: "document",
                             collection: name,
