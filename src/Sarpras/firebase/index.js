@@ -255,17 +255,39 @@ export async function deleteFile(path) {
 
 const BACKUP_COLLECTIONS = Object.freeze(Object.values(COLLECTION));
 
+function encodeBackupValue(value) {
+    if (value instanceof Timestamp) {
+        return { $sarprasBackupType: "timestamp", seconds: value.seconds, nanoseconds: value.nanoseconds };
+    }
+    if (value instanceof GeoPoint) {
+        return { $sarprasBackupType: "geopoint", latitude: value.latitude, longitude: value.longitude };
+    }
+    if (value instanceof DocumentReference) {
+        return { $sarprasBackupType: "reference", path: value.path };
+    }
+    if (Array.isArray(value)) return value.map(encodeBackupValue);
+    if (value && typeof value === "object") {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
+    }
+    return value;
+}
+
 function decodeBackupValue(value) {
     if (Array.isArray(value)) return value.map(decodeBackupValue);
     if (!value || typeof value !== "object") return value;
 
-    if (value.$sarprasBackupType === "timestamp") {
+    const markerKeys = Object.keys(value);
+    if (value.$sarprasBackupType === "timestamp" && markerKeys.length === 3) {
+        if (!Number.isInteger(value.seconds) || !Number.isInteger(value.nanoseconds) ||
+            value.nanoseconds < 0 || value.nanoseconds >= 1_000_000_000) {
+            throw new Error("Timestamp pada file backup tidak valid.");
+        }
         return new Timestamp(value.seconds, value.nanoseconds);
     }
-    if (value.$sarprasBackupType === "geopoint") {
+    if (value.$sarprasBackupType === "geopoint" && markerKeys.length === 3) {
         return new GeoPoint(value.latitude, value.longitude);
     }
-    if (value.$sarprasBackupType === "reference") {
+    if (value.$sarprasBackupType === "reference" && markerKeys.length === 2) {
         const path = String(value.path || "");
         if (!path || path.split("/").some((part) => !part)) {
             throw new Error("Referensi dokumen pada backup tidak valid.");
