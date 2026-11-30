@@ -99,3 +99,9 @@ test("asset labels encode a validated QR that only resolves against assigned roo
   assert.match(validator, /payload\.prefix === QR_PREFIX/);
   assert.match(validator, /typeof payload\.room === \"string\"/);
 });
+
+test("QR parser rejects malformed payload field counts", () => {
+  const parser = read("src/Sarpras/qr/qr.parser.js");
+  assert.match(parser, /parts\.length !== 5/);
+  assert.match(parser, /typeof text !== \"string\"/);
+});
