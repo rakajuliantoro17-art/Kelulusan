@@ -152,6 +152,10 @@
       "destination": "/api/sarpras?op=assets"
     },
     {
+      "source": "/api/sarpras/catalog",
+      "destination": "/api/sarpras?op=catalog"
+    },
+    {
       "source": "/api/sarpras/auth",
       "destination": "/api/sarpras"
     },
