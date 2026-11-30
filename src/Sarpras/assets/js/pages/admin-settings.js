@@ -26,6 +26,8 @@ initAdminPage({
         document.getElementById("importBtn").addEventListener("click", () => runImport(seed));
         document.getElementById("backupBtn").addEventListener("click", () => exportBackup());
         document.getElementById("cloudBackupBtn").addEventListener("click", () => createCloudBackup());
+        document.getElementById("cloudBackupListBtn").addEventListener("click", () => loadCloudBackups());
+        document.getElementById("cloudRestoreBtn").addEventListener("click", () => restoreCloudBackup());
         document.getElementById("restoreFile").addEventListener("change", (event) => loadRestoreFile(event));
         document.getElementById("restoreBtn").addEventListener("click", () => restoreLocalBackup());
 
@@ -236,5 +238,60 @@ async function createCloudBackup() {
         msg.textContent = error.message || "Backup cloud gagal. Periksa konfigurasi Firebase Functions dan Storage.";
     } finally {
         btn.disabled = false;
+    }
+}
+
+async function loadCloudBackups() {
+    const button = document.getElementById("cloudBackupListBtn");
+    const select = document.getElementById("cloudBackupSelect");
+    const msg = document.getElementById("cloudRestoreMsg");
+    button.disabled = true;
+    msg.textContent = "Memuat daftar backup cloud...";
+    try {
+        const result = await callFunction("listSarprasBackups");
+        const backups = Array.isArray(result.backups) ? result.backups : [];
+        select.replaceChildren();
+        for (const backup of backups) {
+            const option = document.createElement("option");
+            option.value = backup.backupId;
+            option.textContent = `${backup.date} — ${backup.backupId}`;
+            select.append(option);
+        }
+        document.getElementById("cloudRestoreBtn").disabled = backups.length === 0;
+        msg.textContent = backups.length
+            ? `${backups.length} arsip tersedia. Arsip yang lebih lama dari 30 hari mungkin sudah dihapus oleh retensi.`
+            : "Belum ada arsip cloud yang tersedia.";
+    } catch (error) {
+        msg.textContent = error.message || "Daftar backup cloud gagal dimuat.";
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function restoreCloudBackup() {
+    const backupId = document.getElementById("cloudBackupSelect").value;
+    const button = document.getElementById("cloudRestoreBtn");
+    const msg = document.getElementById("cloudRestoreMsg");
+    if (!backupId) {
+        msg.textContent = "Pilih arsip cloud terlebih dahulu.";
+        return;
+    }
+    const accepted = window.confirm(
+        `Pulihkan arsip ${backupId}? Dokumen dengan ID sama akan ditimpa, dokumen lain tetap disimpan, dan log yang sudah ada tidak ditimpa. Operasi berjalan dalam beberapa batch dan tidak atomik; sebagian data mungkin tersimpan jika terjadi kegagalan. Unduh backup data saat ini sebelum melanjutkan.`
+    );
+    if (!accepted) return;
+    button.disabled = true;
+    document.getElementById("cloudBackupListBtn").disabled = true;
+    msg.textContent = `Memvalidasi arsip ${backupId}...`;
+    try {
+        const result = await callFunction("restoreSarprasBackup", { backupId });
+        msg.textContent = result.auditLogged
+            ? `Restore selesai: ${result.restoredDocuments} dokumen ditulis; ${result.skippedExistingLogs} log lama dilewati.`
+            : `Restore selesai: ${result.restoredDocuments} dokumen ditulis; ${result.skippedExistingLogs} log lama dilewati. Peringatan: catatan audit gagal disimpan.`;
+    } catch (error) {
+        msg.textContent = error.message || "Restore cloud gagal. Sebagian batch mungkin sudah tersimpan.";
+    } finally {
+        button.disabled = false;
+        document.getElementById("cloudBackupListBtn").disabled = false;
     }
 }
