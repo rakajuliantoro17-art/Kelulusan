@@ -29,6 +29,7 @@ const ROLE_MAP = new Map([
   ["kepala sekolah", "principal"], ["principal", "principal"],
   ["operator", "operator"], ["operator ruangan", "operator"],
   ["guru", "teacher"], ["teacher", "teacher"],
+  ["siswa", "student"], ["student", "student"], ["peserta didik", "student"],
   ["wali kelas", "homeroom_teacher"], ["homeroom teacher", "homeroom_teacher"]
 ]);
 
@@ -272,7 +273,7 @@ async function assetsList(req, res, c) {
   }
 }
 
-const CATALOG_ROLES = new Set(["admin_sarpras", "staff_sarpras", "arsiparis", "wakasek_sarpras", "principal", "operator", "teacher", "homeroom_teacher"]);
+const CATALOG_ROLES = new Set(["admin_sarpras", "staff_sarpras", "arsiparis", "wakasek_sarpras", "principal", "operator", "teacher", "homeroom_teacher", "student"]);
 function field(row, names) {
   const keys = new Map(Object.keys(row || {}).map(key => [key.toLowerCase().replace(/[^a-z0-9]/g, ""), key]));
   for (const name of names) {
