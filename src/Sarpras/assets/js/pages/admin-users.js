@@ -327,21 +327,12 @@ async function sendResetEmail(row) {
 
 async function deleteAccount(row) {
     if (!confirmDialog(
-        `Arsipkan akun "${row.name || row.email}" (${row.email}) dan nonaktifkan aksesnya?\n\n` +
-        (USE_FUNCTIONS
-            ? "Akun login dan profilnya akan dihapus dan tidak bisa dikembalikan."
-            : "Profilnya diarsipkan dan dinonaktifkan. Akun login di Firebase Authentication tetap ada untuk menjaga jejak audit.")
+        `Arsipkan akun "${row.name || row.email}" (${row.email}) dan nonaktifkan akses aplikasinya?\n\n` +
+        "Profil tetap tersimpan untuk audit. Akun login Firebase tidak dihapus."
     )) return;
 
-    if (USE_FUNCTIONS) {
-        await callFunction("deleteUserAccount", { uid: row.id });
-    } else {
-        await remove(COLLECTION.USERS, row.id);
-        window.alert(
-            "Profil dihapus, jadi akun ini tidak bisa lagi masuk ke SARPRASIN. " +
-            "Akun login-nya masih ada di Firebase Authentication (hapus manual di Firebase Console bila perlu)."
-        );
-    }
+    await remove(COLLECTION.USERS, row.id);
+    window.alert("Akun diarsipkan dan dinonaktifkan. Riwayat audit tetap tersimpan di Firestore.");
     await refresh();
 }
 
