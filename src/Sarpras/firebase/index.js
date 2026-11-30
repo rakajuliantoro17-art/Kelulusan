@@ -10,7 +10,7 @@ fungsi siap-pakai yang dibutuhkan seluruh aplikasi.
 */
 
 import { app } from "./firebase.init.js";
-import { Timestamp, GeoPoint, DocumentReference } from "firebase/firestore";
+import { Timestamp, GeoPoint, DocumentReference, Bytes } from "firebase/firestore";
 
 import {
     auth,
@@ -265,6 +265,9 @@ export function encodeBackupValue(value) {
     if (value instanceof DocumentReference) {
         return { $sarprasBackupType: "reference", path: value.path };
     }
+    if (value instanceof Bytes) {
+        return { $sarprasBackupType: "bytes", base64: value.toBase64() };
+    }
     if (Array.isArray(value)) return value.map(encodeBackupValue);
     if (value && typeof value === "object") {
         return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
@@ -293,6 +296,10 @@ function decodeBackupValue(value) {
             throw new Error("Referensi dokumen pada backup tidak valid.");
         }
         return doc(db, path);
+    }
+    if (value.$sarprasBackupType === "bytes" && markerKeys.length === 2 &&
+        typeof value.base64 === "string" && /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value.base64)) {
+        return Bytes.fromBase64String(value.base64);
     }
 
     // Mendukung file JSON v1 yang pernah menserialisasi Timestamp Firestore apa adanya.
