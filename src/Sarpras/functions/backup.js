@@ -2,26 +2,98 @@
 
 const { randomUUID } = require("node:crypto");
 const { Readable } = require("node:stream");
-const { createGzip } = require("node:zlib");
+const { createGzip, createGunzip } = require("node:zlib");
 const { pipeline } = require("node:stream/promises");
-const { FieldPath } = require("firebase-admin/firestore");
+const readline = require("node:readline");
+const {
+    FieldPath, Timestamp, GeoPoint, DocumentReference
+} = require("firebase-admin/firestore");
 
 const COLLECTIONS = Object.freeze([
     "users", "assets", "rooms", "maintenance", "reports",
     "logs", "master", "buildings", "procurements", "publicSummary"
 ]);
+const COLLECTION_SET = new Set(COLLECTIONS);
 const PAGE_SIZE = 400;
+const RESTORE_DOCUMENT_LIMIT = 100000;
+const RESTORE_UNCOMPRESSED_LIMIT = 256 * 1024 * 1024;
+
+function encodeBackupValue(value) {
+    if (value instanceof Timestamp) {
+        return { $sarprasBackupType: "timestamp", seconds: value.seconds, nanoseconds: value.nanoseconds };
+    }
+    if (value instanceof GeoPoint) {
+        return { $sarprasBackupType: "geopoint", latitude: value.latitude, longitude: value.longitude };
+    }
+    if (value instanceof DocumentReference) {
+        return { $sarprasBackupType: "reference", path: value.path };
+    }
+    if (Array.isArray(value)) return value.map(encodeBackupValue);
+    if (value && typeof value === "object") {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeBackupValue(item)]));
+    }
+    return value;
+}
+
+function decodeBackupValue(value, schemaVersion) {
+    if (Array.isArray(value)) return value.map((item) => decodeBackupValue(item, schemaVersion));
+    if (!value || typeof value !== "object") return value;
+
+    const keys = Object.keys(value);
+    if (value.$sarprasBackupType === "timestamp" && keys.length === 3) {
+        if (!Number.isInteger(value.seconds) || !Number.isInteger(value.nanoseconds) ||
+            value.nanoseconds < 0 || value.nanoseconds >= 1000000000) {
+            throw new Error("Timestamp pada arsip backup tidak valid.");
+        }
+        return new Timestamp(value.seconds, value.nanoseconds);
+    }
+    if (value.$sarprasBackupType === "geopoint" && keys.length === 3) {
+        return new GeoPoint(value.latitude, value.longitude);
+    }
+    if (value.$sarprasBackupType === "reference" && keys.length === 2) {
+        const path = String(value.path || "");
+        if (!path || path.split("/").some((part) => !part)) {
+            throw new Error("Referensi dokumen pada arsip backup tidak valid.");
+        }
+        return db.doc(path);
+    }
+
+    if (schemaVersion === 1 && keys.length === 2 &&
+        Number.isInteger(value._seconds) && Number.isInteger(value._nanoseconds)) {
+        return new Timestamp(value._seconds, value._nanoseconds);
+    }
+    if (schemaVersion === 1 && keys.length === 2 &&
+        Number.isFinite(value._latitude) && Number.isFinite(value._longitude)) {
+        return new GeoPoint(value._latitude, value._longitude);
+    }
+    if (schemaVersion === 1 && value._path && value._firestore) {
+        throw new Error("Arsip lama berisi referensi dokumen dengan format yang tidak dapat dipulihkan dengan aman.");
+    }
+
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+        key, decodeBackupValue(item, schemaVersion)
+    ]));
+}
 
 function createBackupService({ db, bucket, now = () => new Date() }) {
     if (!db || !bucket) throw new TypeError("Firestore dan Storage bucket wajib tersedia.");
+
+    function backupFilePath(backupId) {
+        const match = /^(\d{4}-\d{2}-\d{2})-([A-Za-z0-9_-]{1,40})$/.exec(String(backupId || ""));
+        if (!match) throw new TypeError("ID backup tidak valid.");
+        const date = match[1];
+        const parsedDate = new Date(date + "T00:00:00.000Z");
+        if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+            throw new TypeError("Tanggal ID backup tidak valid.");
+        }
+        return `sarprasin/backups/${date}/${backupId}.jsonl.gz`;
+    }
 
     async function runFullBackup({ uid, idempotencyKey = null }) {
         const createdAt = now();
         const date = createdAt.toISOString().slice(0, 10);
         const key = idempotencyKey == null ? randomUUID() : String(idempotencyKey);
-        if (!/^[A-Za-z0-9_-]{1,40}$/.test(key)) {
-            throw new TypeError("Kunci backup tidak valid.");
-        }
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(key)) throw new TypeError("Kunci backup tidak valid.");
         const backupId = `${date}-${key}`;
         const objectPath = `sarprasin/backups/${date}/${backupId}.jsonl.gz`;
         const file = bucket.file(objectPath);
@@ -31,7 +103,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         async function* records() {
             yield JSON.stringify({
                 recordType: "metadata",
-                schemaVersion: 1,
+                schemaVersion: 2,
                 application: "SARPRASIN",
                 createdAt: createdAt.toISOString(),
                 requestedBy: uid,
@@ -41,11 +113,8 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
             for (const name of COLLECTIONS) {
                 let cursor = null;
                 while (true) {
-                    let query = db.collection(name)
-                        .orderBy(FieldPath.documentId())
-                        .limit(PAGE_SIZE);
+                    let query = db.collection(name).orderBy(FieldPath.documentId()).limit(PAGE_SIZE);
                     if (cursor) query = query.startAfter(cursor);
-
                     const page = await query.get();
                     if (page.empty) break;
                     for (const document of page.docs) {
@@ -53,7 +122,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                             recordType: "document",
                             collection: name,
                             id: document.id,
-                            data: document.data()
+                            data: encodeBackupValue(document.data())
                         }) + "\n";
                         counts[name]++;
                         totalDocuments++;
@@ -75,11 +144,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                         contentType: "application/x-ndjson",
                         contentEncoding: "gzip",
                         cacheControl: "private, no-store",
-                        metadata: {
-                            backupId,
-                            schemaVersion: "1",
-                            createdBy: uid
-                        }
+                        metadata: { backupId, schemaVersion: "2", createdBy: uid }
                     }
                 })
             );
@@ -89,7 +154,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                 const [metadata] = await file.getMetadata();
                 compressedBytes = Number(metadata.size) || null;
             } catch {
-                // Backup is complete; byte count is informational only.
+                // Byte count is informational; the stream completed successfully.
             }
 
             try {
@@ -107,13 +172,8 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
             }
 
             return {
-                success: true,
-                backupId,
-                objectPath,
-                totalDocuments,
-                collectionCount: COLLECTIONS.length,
-                counts,
-                compressedBytes
+                success: true, backupId, objectPath, totalDocuments,
+                collectionCount: COLLECTIONS.length, counts, compressedBytes
             };
         } catch (error) {
             await file.delete({ ignoreNotFound: true }).catch(() => {});
@@ -121,6 +181,156 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         }
     }
 
+    async function listBackups({ limit = 50 } = {}) {
+        const maxItems = Math.min(100, Math.max(1, Number(limit) || 50));
+        const [files] = await bucket.getFiles({ prefix: "sarprasin/backups/" });
+        return files
+            .filter((item) => /^sarprasin\/backups\/\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}-[A-Za-z0-9_-]{1,40}\.jsonl\.gz$/.test(item.name))
+            .sort((a, b) => b.name.localeCompare(a.name))
+            .slice(0, maxItems)
+            .map((item) => {
+                const match = /\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.jsonl\.gz$/.exec(item.name);
+                return { backupId: match[2], objectPath: item.name, date: match[1] };
+            });
+    }
+
+    async function inspectBackup(file, backupId) {
+        const [exists] = await file.exists();
+        if (!exists) {
+            const error = new Error("Arsip backup tidak ditemukan.");
+            error.code = "not-found";
+            throw error;
+        }
+        const [metadata] = await file.getMetadata();
+        if (metadata.metadata?.backupId !== backupId || metadata.contentEncoding !== "gzip") {
+            throw new Error("Metadata arsip tidak cocok atau format kompresi tidak didukung.");
+        }
+
+        let header = null;
+        const idsByCollection = new Map(COLLECTIONS.map((name) => [name, new Set()]));
+        const counts = Object.fromEntries(COLLECTIONS.map((name) => [name, 0]));
+        let totalDocuments = 0;
+        let uncompressedBytes = 0;
+
+        for await (const line of readLines(file)) {
+            uncompressedBytes += Buffer.byteLength(line, "utf8") + 1;
+            if (uncompressedBytes > RESTORE_UNCOMPRESSED_LIMIT) {
+                const error = new Error("Ukuran arsip terurai melewati batas 256 MB.");
+                error.code = "resource-exhausted";
+                throw error;
+            }
+            if (!line) throw new Error("Arsip berisi baris kosong yang tidak valid.");
+            let record;
+            try {
+                record = JSON.parse(line);
+            } catch {
+                throw new Error("Arsip backup berisi JSON yang rusak.");
+            }
+
+            if (!header) {
+                if (record.recordType !== "metadata" || record.application !== "SARPRASIN" ||
+                    ![1, 2].includes(record.schemaVersion) ||
+                    !Array.isArray(record.collections) ||
+                    record.collections.length !== COLLECTIONS.length ||
+                    record.collections.some((name, index) => name !== COLLECTIONS[index])) {
+                    throw new Error("Header atau skema arsip backup tidak didukung.");
+                }
+                header = record;
+                continue;
+            }
+
+            if (record.recordType !== "document" || !COLLECTION_SET.has(record.collection) ||
+                typeof record.id !== "string" || !record.id || record.id.includes("/") ||
+                record.id.length > 1500 || !record.data || typeof record.data !== "object" ||
+                Array.isArray(record.data)) {
+                throw new Error("Dokumen di arsip backup tidak valid.");
+            }
+            const ids = idsByCollection.get(record.collection);
+            if (ids.has(record.id)) throw new Error("Arsip memuat ID dokumen ganda.");
+            ids.add(record.id);
+            counts[record.collection]++;
+            totalDocuments++;
+            if (totalDocuments > RESTORE_DOCUMENT_LIMIT) {
+                const error = new Error("Arsip melewati batas 100.000 dokumen untuk restore.");
+                error.code = "resource-exhausted";
+                throw error;
+            }
+        }
+
+        if (!header) throw new Error("Arsip backup kosong.");
+        return { schemaVersion: header.schemaVersion, counts, totalDocuments, uncompressedBytes };
+    }
+
+    async function* readLines(file) {
+        const input = file.createReadStream().pipe(createGunzip());
+        const lines = readline.createInterface({ input, crlfDelay: Infinity });
+        try {
+            for await (const line of lines) yield line;
+        } finally {
+            lines.close();
+        }
+    }
+
+    async function restoreBackup({ backupId, uid }) {
+        const objectPath = backupFilePath(backupId);
+        const file = bucket.file(objectPath);
+        const summary = await inspectBackup(file, backupId);
+        let restoredDocuments = 0;
+        let skippedExistingLogs = 0;
+        let batch = db.batch();
+        let queued = 0;
+
+        for await (const line of readLines(file)) {
+            const record = JSON.parse(line);
+            if (record.recordType === "metadata") continue;
+            const reference = db.collection(record.collection).doc(record.id);
+            const data = decodeBackupValue(record.data, summary.schemaVersion);
+
+            if (record.collection === "logs") {
+                try {
+                    await reference.create(data);
+                    restoredDocuments++;
+                } catch (error) {
+                    if (error.code === 6 || error.code === "already-exists" || error.code === "ALREADY_EXISTS") {
+                        skippedExistingLogs++;
+                        continue;
+                    }
+                    throw error;
+                }
+            } else {
+                batch.set(reference, data);
+                queued++;
+                restoredDocuments++;
+                if (queued >= PAGE_SIZE) {
+                    await batch.commit();
+                    batch = db.batch();
+                    queued = 0;
+                }
+            }
+        }
+        if (queued) await batch.commit();
+
+        let auditLogged = true;
+        try {
+            await db.collection("logs").add({
+                action: "BACKUP_CLOUD_RESTORE",
+                description: "Admin memulihkan arsip backup Sarpras dari Firebase Storage.",
+                collection: "all-managed",
+                documentId: backupId,
+                uid,
+                timestamp: now().toISOString(),
+                additionalData: { objectPath, restoredDocuments, skippedExistingLogs, counts: summary.counts }
+            });
+        } catch (error) {
+            auditLogged = false;
+            console.error("Restore selesai tetapi audit log gagal ditulis.", error);
+        }
+
+        return {
+            success: true, backupId, objectPath, totalDocuments: summary.totalDocuments,
+            restoredDocuments, skippedExistingLogs, counts: summary.counts, auditLogged
+        };
+    }
 
     async function pruneOldBackups({ retentionDays = 30 } = {}) {
         const days = Number(retentionDays);
@@ -138,7 +348,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         return { deletedFiles: expired.length, cutoffDate };
     }
 
-    return { runFullBackup, pruneOldBackups };
+    return { runFullBackup, listBackups, restoreBackup, pruneOldBackups };
 }
 
 module.exports = { createBackupService, COLLECTIONS, PAGE_SIZE };
