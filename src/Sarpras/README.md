@@ -5,7 +5,8 @@ Aplikasi manajemen sarana dan prasarana sekolah untuk inventaris, kondisi aset, 
 ## Fitur aplikasi
 
 - Login Firebase dan pembatasan peran untuk admin, staf, Waka Sarpras, arsiparis, serta operator/pengguna ruang.
-- Aset dan master data dengan impor awal, impor spreadsheet, KIR cetak/PDF, label QR untuk aset, dan katalog publik berbasis agregat.\n- QR aset dipindai dari portal pengguna dan hanya membuka pembaruan kondisi jika aset cocok dengan ID, kode, dan ruangan yang ditugaskan.
+- Aset dan master data dengan impor awal, impor spreadsheet, KIR cetak/PDF, label QR untuk aset, dan katalog publik berbasis agregat.
+- QR aset dipindai dari portal pengguna dan hanya membuka pembaruan kondisi jika aset cocok dengan ID, kode, dan ruangan yang ditugaskan.
 - Pelaporan kondisi dan kerusakan dari pengguna ruang, dengan pemisahan hak akses per ruangan.
 - Pengarsipan data yang dapat dipulihkan dan mencatat aktivitas; penghapusan permanen ditolak oleh Firestore Rules.
 - Laporan inventaris, ruang, pemeliharaan, dan pengadaan dalam CSV/cetak-PDF.

@@ -12,7 +12,8 @@ import { openFormModal, confirmDialog } from "../shared/form-modal.js";
 import {
     KONDISI, SUMBER_DANA, labelOf, normalizeKondisi, loadRooms, loadAssets
 } from "../shared/inventory-data.js";
-import { uploadPhoto } from "../shared/photo.js";\nimport { generatePayload } from "../../../qr/qr.generator.js";
+import { uploadPhoto } from "../shared/photo.js";
+import { generatePayload } from "../../../qr/qr.generator.js";
 import {
     createAsset, updateAsset, deleteAsset
 } from "../../../services/core/asset.service.js";
@@ -103,7 +104,8 @@ function onTableClick(e) {
     const row = state.rows.find((r) => r.id === btn.dataset.id);
     if (!row) return;
 
-    if (btn.dataset.act === "qr") printQr(row);\n    if (btn.dataset.act === "edit") openForm(row);
+    if (btn.dataset.act === "qr") printQr(row);
+    if (btn.dataset.act === "edit") openForm(row);
     if (btn.dataset.act === "del") removeRow(row);
 }
 

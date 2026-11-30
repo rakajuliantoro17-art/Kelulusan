@@ -21,7 +21,9 @@ import {
     KONDISI, labelOf, normalizeKondisi, loadRooms, loadAssetsForRooms, nextKodeBarang, loadSigners
 } from "../shared/inventory-data.js";
 import { kirHtml } from "../shared/kir-sheet.js";
-import { uploadPhoto } from "../shared/photo.js";\nimport { parsePayload } from "../../../qr/qr.parser.js";\nimport { validateQR } from "../../../qr/qr.validator.js";
+import { uploadPhoto } from "../shared/photo.js";
+import { parsePayload } from "../../../qr/qr.parser.js";
+import { validateQR } from "../../../qr/qr.validator.js";
 
 const state = { signers: {}, uid: null, name: "", myCodes: [], rooms: [], assets: [], reports: [], room: "" };
 
@@ -62,7 +64,8 @@ initPortalPage({
         select.addEventListener("change", () => { state.room = select.value; render(); });
         document.getElementById("addBtn").addEventListener("click", openAddForm);
         document.getElementById("reportBtn").addEventListener("click", () => openReportForm());
-        document.getElementById("printBtn").addEventListener("click", () => window.print());\n        document.getElementById("scanBtn").addEventListener("click", scanAssetQr);
+        document.getElementById("printBtn").addEventListener("click", () => window.print());
+        document.getElementById("scanBtn").addEventListener("click", scanAssetQr);
         document.getElementById("dataTable").addEventListener("click", onTableClick);
 
         await refresh();
