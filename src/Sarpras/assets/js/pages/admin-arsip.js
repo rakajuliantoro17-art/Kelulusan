@@ -2,7 +2,7 @@ import { COLLECTION, getArchived, restore } from "../../../services/firebase/ind
 import { initAdminPage, renderTable, setText, escapeHtml } from "../shared/admin-shell.js";
 import { confirmDialog } from "../shared/form-modal.js";
 
-const state = { collection: COLLECTION.ASSETS, rows: [], role: "admin" };
+const state = { collection: COLLECTION.ASSETS, rows: [], role: "admin", canRestore: false };
 const BASE_COLLECTIONS = [
   ["assets", "Aset"], ["rooms", "Ruangan"], ["buildings", "Bangunan"],
   ["procurements", "Pengadaan"], ["maintenance", "Maintenance"], ["reports", "Laporan"]
@@ -12,7 +12,7 @@ initAdminPage({
   key: "arsip",
   title: "Arsip Data",
   onReady: async ({ role }) => {
-    state.role = role;
+    state.role = role;\n    state.canRestore = ["admin", "staff", "arsiparis"].includes(role);
     const select = document.getElementById("collectionSelect");
     const options = [...BASE_COLLECTIONS];
     if (role === "admin") options.push(["users", "Akun pengguna"]);
@@ -38,7 +38,7 @@ async function load() {
     render();
     message.textContent = state.rows.length
       ? "Arsip tidak tampil pada daftar operasional. Pulihkan hanya setelah memastikan data masih valid."
-      : "Tidak ada data arsip untuk jenis ini.";
+      : "Tidak ada data arsip untuk jenis ini.";\n    if (!state.canRestore) message.textContent += " Peran Anda memiliki akses baca saja.";
   } catch (error) {
     console.error("Gagal memuat arsip:", error);
     state.rows = [];
@@ -56,7 +56,7 @@ function render() {
     { render: (row) => escapeHtml(row.id) },
     { render: (row) => escapeHtml(row.deletedAt ? new Date(row.deletedAt).toLocaleString("id-ID") : "-") },
     { render: (row) => escapeHtml(row.deletedBy || "-") },
-    { render: (row) => `<button type="button" class="btn-mini" data-act="restore" data-id="${escapeHtml(row.id)}">Pulihkan</button>` }
+    { render: (row) => state.canRestore ? `<button type="button" class="btn-mini" data-act="restore" data-id="${escapeHtml(row.id)}">Pulihkan</button>` : "—" }
   ]);
   setText("rowCount", state.rows.length + " data");
 }
