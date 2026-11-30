@@ -228,17 +228,19 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
             throw error;
         }
         const [metadata] = await file.getMetadata();
-        if (metadata.metadata?.backupId !== backupId || metadata.contentEncoding !== "gzip") {
+        if (metadata.metadata?.backupId !== backupId || metadata.contentEncoding !== "gzip" ||
+            !metadata.generation) {
             throw new Error("Metadata arsip tidak cocok atau format kompresi tidak didukung.");
         }
 
+        const generationFile = bucket.file(file.name, { generation: metadata.generation });
         let header = null;
         const idsByCollection = new Map(COLLECTIONS.map((name) => [name, new Set()]));
         const counts = Object.fromEntries(COLLECTIONS.map((name) => [name, 0]));
         let totalDocuments = 0;
         let uncompressedBytes = 0;
 
-        for await (const line of readLines(file)) {
+        for await (const line of readLines(generationFile)) {
             uncompressedBytes += Buffer.byteLength(line, "utf8") + 1;
             if (uncompressedBytes > RESTORE_UNCOMPRESSED_LIMIT) {
                 const error = new Error("Ukuran arsip terurai melewati batas 256 MB.");
