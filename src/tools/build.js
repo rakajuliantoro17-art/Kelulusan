@@ -21,6 +21,7 @@
  */
 
 const fs = require("fs");
+const { spawnSync } = require("child_process");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -113,7 +114,12 @@ const REQUIRED = [
   "src/pintuku/assets/js/portal.js",
   "src/akademik/index.html",
   "src/akademik/dashboard/index.html",
-  "src/kesiswaan/index.html"
+  "src/kesiswaan/index.html",
+  "sarprasin/index.html",
+  "sarprasin/legacy/pages/login/index.html",
+  "sarprasin/legacy/pages/admin/index.html",
+  "sarprasin/legacy/pages/user/index.html",
+  "sarprasin/legacy/pages/executive/index.html"
 ];
 
 let copied = 0;
@@ -168,6 +174,9 @@ fs.mkdirSync(OUT, { recursive: true });
 
 if (fs.existsSync(PUBLIC)) copyPublic(PUBLIC, OUT);
 copySrc(SRC, path.join(OUT, "src"), 0);
+
+const sarpras = spawnSync("npm", ["run", "build", "--prefix", path.join(ROOT, "src", "Sarpras")], { stdio: "inherit", shell: process.platform === "win32" });
+if (sarpras.status !== 0) process.exit(sarpras.status || 1);
 
 const problems = [];
 for (const rel of REQUIRED) {

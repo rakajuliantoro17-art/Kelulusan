@@ -235,6 +235,16 @@ jobs:
       - name: Run TU bootstrap security tests
         run: node --test src/TU/tests/tu-bootstrap-static.test.js
 
+      - name: Verify SARPRASIN multi-page build
+        run: |
+          npm install --prefix src/Sarpras --no-audit --no-fund
+          npm run build --prefix src/Sarpras
+          test -f dist/sarprasin/index.html
+          test -f dist/sarprasin/legacy/pages/login/index.html
+          test -f dist/sarprasin/legacy/pages/admin/index.html
+          test -f dist/sarprasin/legacy/pages/user/index.html
+          test -f dist/sarprasin/legacy/pages/executive/index.html
+
       - name: Run Sarpras read-only API security tests
         run: node --test src/server/api/sarpras-auth.test.js
 
