@@ -39,7 +39,7 @@
 
         <div class="dashboard-panel glass">
             <div class="dashboard-title"><h2 style="font-size:1.1rem">Backup Data</h2></div>
-            <p>Ekspor 10 koleksi Sarpras ke satu file JSON untuk arsip pemulihan. File mencakup profil pengguna dan riwayat aktivitas; simpan di lokasi dengan akses terbatas. Backup lokal diunduh ke perangkat ini.</p>
+            <p>Ekspor 10 koleksi Sarpras ke satu file JSON untuk arsip pemulihan. Proses tidak atomik lintas koleksi; hentikan perubahan data selama backup. File mencakup profil pengguna dan riwayat aktivitas; simpan di lokasi dengan akses terbatas. Backup lokal diunduh ke perangkat ini.</p>
             <button type="button" class="btn-ghost" id="backupBtn">⬇️ Unduh backup JSON</button>
             <p class="hint" id="backupMsg" role="status"></p>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
@@ -49,7 +49,7 @@
             </div>
             <p class="hint" id="restoreMsg" role="status"></p>
             <hr>
-            <p>Backup cloud manual membuat arsip NDJSON terkompresi di Firebase Storage sekolah. Aplikasi tidak membagikan public download URL; kebijakan IAM bucket GCS tetap harus membatasi akses publik. Fungsi terjadwal juga membuat backup otomatis setiap hari pukul 02.00 WIB dan menghapus arsip yang lebih lama dari 30 hari. Backup mencakup profil dan log. Gunakan daftar arsip dan tombol restore cloud untuk memulihkan snapshot secara manual; pemulihan otomatis tidak berjalan.</p>
+            <p>Backup cloud manual menelusuri koleksi bertahap dan membuat arsip NDJSON terkompresi di Firebase Storage sekolah; proses ini bukan snapshot atomik, jadi hentikan perubahan data saat backup. Aplikasi tidak membagikan public download URL; kebijakan IAM bucket GCS tetap harus membatasi akses publik. Fungsi terjadwal juga membuat backup otomatis setiap hari pukul 02.00 WIB dan menghapus arsip yang lebih lama dari 30 hari. Backup mencakup profil dan log. Gunakan daftar arsip dan tombol restore cloud untuk memulihkan snapshot secara manual; pemulihan otomatis tidak berjalan.</p>
             <button type="button" class="btn-ghost" id="cloudBackupBtn">☁️ Buat backup cloud</button>
             <p class="hint" id="cloudBackupMsg" role="status"></p>
             <hr>
