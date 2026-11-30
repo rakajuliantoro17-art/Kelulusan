@@ -33,7 +33,7 @@ async function generate(uid,role) {
     currentRows=rows;
     renderPreview(spec.label,from,to);
     const now=new Date().toISOString();
-    await create(COLLECTION.REPORTS,{type,label:spec.label,from:from||null,to:to||null,rowCount:rows.length,createdBy:uid,createdAt:now,format:"CSV",deleted:false});
+    if (["admin","staff","arsiparis"].includes(role)) {\n      await create(COLLECTION.REPORTS,{type,label:spec.label,from:from||null,to:to||null,rowCount:rows.length,createdBy:uid,createdAt:now,format:"CSV",deleted:false});\n    }
     downloadCsv(spec.label,rows,currentFields);
     setText("reportMsg",`${rows.length} baris ${spec.label.toLowerCase()} dibuat. File CSV diunduh; gunakan Cetak / PDF untuk salinan cetak.`);
     await loadHistory();

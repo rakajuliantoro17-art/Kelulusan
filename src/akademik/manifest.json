@@ -1,0 +1,20 @@
+{
+    "name": "SMANSASOO Academic Portal",
+    "short_name": "SMANSASOO",
+    "description": "Portal Pengumuman Akademik SMAN 1 Sooko Mojokerto",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#F7F9FB",
+    "theme_color": "#0F4C81",
+    "lang": "id",
+    "dir": "ltr",
+    "icons": [
+        {
+            "src": "/assets/shared/icons/app-icon.png",
+            "sizes": "any",
+            "type": "image/png"
+        }
+    ]
+}

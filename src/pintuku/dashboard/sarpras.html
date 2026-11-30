@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Portal publik Sarana dan Prasarana SMAN 1 Sooko Mojokerto. Informasi layanan, inventaris, dan pengelolaan fasilitas sekolah.">
+  <meta name="color-scheme" content="light dark">
+  <script>try{var t=localStorage.getItem("pintuku-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>Sarana &amp; Prasarana · PINTUKU</title>
+  <link rel="manifest" href="/src/pintuku/pwa/manifest.json">
+  <link rel="icon" href="/assets/shared/icons/favicon.ico">
+  <link rel="apple-touch-icon" href="/assets/shared/icons/app-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/pintuku/assets/css/portal-shell.css">
+  <link rel="stylesheet" href="/src/pintuku/assets/css/portal.css">
+  <link rel="stylesheet" href="/src/pintuku/assets/css/portal-settings.css">
+  <link rel="stylesheet" href="/src/pintuku/assets/css/pintuku-glass.css">
+  <link rel="stylesheet" href="/src/pintuku/assets/css/service-modules.css">
+  <link rel="stylesheet" href="/src/pintuku/assets/css/sarpras-public.css">
+<link rel="stylesheet" href="/src/pintuku/assets/css/sarpras-design-system.css">
+  <link rel="stylesheet" href="/src/pintuku/assets/css/sarpras-dashboards.css">
+  <script src="/src/shared/assets/registry.js" defer></script>
+  <script src="/src/pintuku/assets/js/portal-shell.js" defer></script>
+  <script src="/src/pintuku/assets/js/portal-settings.js" defer></script>
+</head>
+<body data-portal-module="sarpras">
+  <div data-portal-header></div>
+  <main class="portal-wrap service-page sarpras-public sarpras-dashboards">
+    <section class="service-hero" aria-labelledby="sarpras-title">
+      <div>
+        <span class="sp-hero-kicker">Module 02 · PINTUKU · SMAN 1 Sooko</span>
+        <h1 id="sarpras-title">Sarana sekolah terawat, layanan semakin bermanfaat.</h1>
+        <p>SARPRASIN merupakan portal pengelolaan sarana dan prasarana SMAN 1 Sooko untuk mendukung inventarisasi, pemantauan kondisi aset, pemeliharaan, dan tata kelola fasilitas sekolah secara tertib dan terintegrasi.</p>
+        <div class="service-actions">
+          <a class="button button-primary" href="#layanan">Jelajahi layanan <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="/">Kembali ke PINTUKU</a>
+        </div>
+      </div>
+      <div class="sp-hero-mark" aria-hidden="true">
+        <svg viewBox="0 0 180 180" fill="none">
+          <path d="M25 151V66l65-34 65 34v85M14 151h152" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M54 82h18m36 0h18M54 108h18m36 0h18M76 151v-25h28v25" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="m38 59 52-27 52 27" stroke="#71e2dc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="90" cy="18" r="5" fill="#71e2dc"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="sp-section" aria-labelledby="public-kpi-title">
+      <div class="sp-section-title"><div><span class="sp-hero-kicker">OPEN SCHOOL FACILITY DATA</span><h2 id="public-kpi-title">Ringkasan Sarana &amp; Prasarana Sekolah</h2></div><p>Ikhtisar agregat untuk warga sekolah, masyarakat, calon mitra, donatur, dan program CSR. Detail analisis dan indikator manajerial tersedia pada portal Eksekutif.</p></div>
+      <div class="sp-demo-banner" role="note" aria-label="Data simulasi">
+        <span class="sp-demo-pulse" aria-hidden="true"></span>
+        <div><strong>MODE SIMULASI · DATA DUMMY</strong><p>Angka dan visual berikut hanya contoh interaktif untuk pratinjau dashboard. Bukan data inventaris, kondisi, anggaran, atau capaian resmi sekolah.</p></div>
+      </div>
+      <div class="sp-demo-toolbar">
+        <label class="sp-demo-year">Periode simulasi
+          <select id="spDemoYear" aria-label="Pilih periode simulasi"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select>
+        </label>
+        <span class="sp-demo-status">Data resmi: <b>Belum tersedia</b></span>
+      </div>
+      <div class="sp-public-kpi-grid" id="spPublicKpis" aria-live="polite"></div>
+      <div class="sp-demo-insights">
+        <article class="sp-demo-panel sp-demo-trend">
+          <div class="sp-demo-panel-head"><div><span class="sp-demo-eyebrow">PERKEMBANGAN</span><h3>Tren indeks kondisi aset</h3></div><span class="sp-demo-tag">Ilustrasi</span></div>
+          <div id="spDemoTrend" class="sp-demo-chart" role="img" aria-label="Grafik tren simulasi indeks kondisi aset"></div>
+          <p class="sp-demo-caption">Tren ini dibuat dari data contoh dan tidak menggambarkan kondisi aktual sekolah.</p>
+        </article>
+        <article class="sp-demo-panel">
+          <div class="sp-demo-panel-head"><div><span class="sp-demo-eyebrow">KOMPOSISI</span><h3 id="spDemoBreakdownTitle">Kondisi aset</h3></div><span class="sp-demo-tag">Ilustrasi</span></div>
+          <div class="sp-demo-tabs" role="group" aria-label="Pilih jenis komposisi">
+            <button type="button" class="is-active" data-demo-view="condition" aria-pressed="true">Kondisi</button>
+            <button type="button" data-demo-view="category" aria-pressed="false">Kategori</button>
+            <button type="button" data-demo-view="rooms" aria-pressed="false">Fasilitas</button>
+          </div>
+          <div id="spDemoBreakdown" class="sp-demo-bars" aria-live="polite"></div>
+        </article>
+      </div>
+      <div class="sp-demo-detail" id="spDemoDetail" aria-live="polite">
+        <strong>Jelajahi ringkasan simulasi</strong><p>Pilih salah satu indikator atau tab komposisi untuk melihat keterangan ilustratif.</p>
+      </div>
+      <div class="sp-public-meta"><span><b>Status data resmi:</b> Belum tersedia / belum terhubung</span><span><b>Periode data resmi:</b> Belum ditetapkan</span><span><b>Pembaruan data resmi:</b> Belum tersedia</span></div>
+      <p class="sp-demo-disclaimer">Catatan keterbukaan: simulasi dipakai untuk memperlihatkan rancangan visual dan interaksi. Seluruh angka resmi akan tetap kosong sampai inventaris dan sumber data Sarpras diverifikasi serta disetujui sekolah.</p>
+    </section>
+    <section class="sp-section" aria-labelledby="support-title">
+      <div class="sp-section-title"><h2 id="support-title">Kolaborasi untuk fasilitas sekolah yang lebih baik</h2><p>Informasi ini disiapkan sebagai dasar keterbukaan dan calon kemitraan, bukan permintaan dana tanpa dokumen pendukung.</p></div>
+      <div class="sp-support-grid">
+        <article class="sp-support-card"><span>01</span><div><strong>Perawatan &amp; keselamatan fasilitas</strong><p>Prioritas perbaikan sarana yang berdampak pada keamanan dan kenyamanan kegiatan belajar.</p></div></article>
+        <article class="sp-support-card"><span>02</span><div><strong>Penguatan ruang belajar &amp; laboratorium</strong><p>Peningkatan kelayakan ruang, peralatan pembelajaran, dan dukungan praktik peserta didik.</p></div></article>
+        <article class="sp-support-card"><span>03</span><div><strong>Lingkungan sekolah berkelanjutan</strong><p>Pengembangan fasilitas sanitasi, drainase, energi, penghijauan, dan aksesibilitas.</p></div></article>
+      </div>
+      <div class="sp-public-note"><strong>Prinsip akuntabilitas:</strong> setiap peluang dukungan ke depan akan dilengkapi identifikasi kebutuhan, kondisi awal, estimasi biaya/RAB, target penerima manfaat, dokumentasi, status pendanaan, serta laporan realisasi. Prioritas dan angka baru dipublikasikan setelah verifikasi dan persetujuan sekolah.</div>
+    </section>
+    <section id="layanan" class="sp-section" aria-labelledby="services-title">
+      <div class="sp-section-title">
+        <h2 id="services-title">Ruang lingkup layanan Sarpras</h2>
+        <p>Fitur ditampilkan sebagai informasi layanan. Akses transaksi dan data operasional akan dibuka setelah integrasi tiap portal selesai diuji.</p>
+      </div>
+      <div class="sp-service-grid">
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▤</span><div><strong>Inventaris aset</strong><p>Pendataan barang, identitas aset, kategori, lokasi, dan penanggung jawab.</p></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">⌂</span><div><strong>Data ruang &amp; fasilitas</strong><p>Informasi ruang belajar, laboratorium, fasilitas umum, dan kelengkapannya.</p></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">⌁</span><div><strong>Pemeliharaan</strong><p>Pencatatan kebutuhan perawatan, kerusakan, tindak lanjut, dan riwayat pekerjaan.</p></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▦</span><div><strong>Audit QR</strong><p>Identifikasi aset melalui kode QR untuk membantu pemeriksaan dan validasi inventaris.</p></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">◫</span><div><strong>Pengadaan</strong><p>Dokumentasi usulan kebutuhan, proses pengadaan, dan persetujuan sesuai kewenangan.</p></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▥</span><div><strong>Laporan &amp; monitoring</strong><p>Ringkasan kondisi aset dan laporan pengelolaan untuk kebutuhan sekolah.</p></div></article>
+      </div>
+    </section>
+
+
+    <section class="sp-section" id="portal-akses" aria-labelledby="portal-akses-title">
+      <div class="sp-section-title"><div><span class="sp-hero-kicker">PINTU AKSES SARPRASIN</span><h2 id="portal-akses-title">Pilih portal sesuai kebutuhan</h2></div><p>Setiap portal memiliki ruang kerja dan kewenangan yang berbeda. Akses internal memerlukan akun yang telah diaktifkan oleh administrator Sarpras.</p></div>
+      <div class="sd-portal-grid">
+        <a class="sd-portal-card is-public" href="#public-kpi-title">
+          <span class="sd-portal-icon" aria-hidden="true">◉</span><h3>Publik</h3><p>Melihat ringkasan transparansi sarana, prasarana, fasilitas, dan informasi kemitraan sekolah.</p><span class="sd-portal-action">LIHAT INFORMASI PUBLIK <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="sd-portal-card" href="/sarpras/login?next=%2Fsarpras%2Fadmin">
+          <span class="sd-portal-icon" aria-hidden="true">▦</span><h3>Admin / Staff</h3><p>Pengelolaan inventaris, ruang, pembelian, mutasi, pemeliharaan, verifikasi, dan riwayat.</p><span class="sd-portal-action">MASUK WORKSPACE <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="sd-portal-card" href="/sarpras/login?next=%2Fsarpras%2Feksekutif">
+          <span class="sd-portal-icon" aria-hidden="true">◈</span><h3>Eksekutif</h3><p>Ikhtisar KPI strategis, kesehatan aset, risiko fasilitas, anggaran, dan prioritas pimpinan.</p><span class="sd-portal-action">MASUK DASHBOARD <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="sd-portal-card" href="/sarpras/login?next=%2Fsarpras%2Fpengguna">
+          <span class="sd-portal-icon" aria-hidden="true">♙</span><h3>Guru / Siswa</h3><p>Akses informasi fasilitas, inventaris ruang, pelaporan kondisi sarana, dan pemantauan tindak lanjut.</p><span class="sd-portal-action">MASUK LAYANAN <span aria-hidden="true">↗</span></span>
+        </a>
+      </div>
+      <div class="sd-access-note">Portal Publik dapat diakses tanpa login. Portal Admin/Staff, Eksekutif, dan Guru/Siswa menggunakan akun internal sesuai peran yang ditetapkan. Tampilan ini tidak mengubah hak akses atau mekanisme autentikasi yang sedang berjalan.</div>
+    </section>
+  </main>
+  <div data-portal-footer></div>
+  <script src="/src/pintuku/assets/js/sarpras-public-demo.js" defer></script>
+</body>
+</html>

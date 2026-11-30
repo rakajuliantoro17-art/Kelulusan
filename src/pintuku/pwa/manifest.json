@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "PINTUKU — Pelayanan Integrasi & Data Sekolah Terpadu",
+  "short_name": "PINTUKU",
+  "description": "PINTUKU adalah portal layanan digital terpadu SMAN 1 Sooko Mojokerto.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050c18",
+  "theme_color": "#050c18",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/assets/shared/icons/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
