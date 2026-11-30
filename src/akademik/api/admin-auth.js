@@ -48,8 +48,6 @@ const WINDOW_SECONDS = 10 * 60;
 // isi ADMIN_USERNAME / ADMIN_PASSWORD di Environment Variable
 // Vercel (nilainya akan menggantikan default ini).
 const DEFAULT_USERNAME = "admin";
-const DEFAULT_PASSWORD_HASH = "1c563926e5cd9c53dbb4449cc919ef9d346021b3a1b14e5f1f377ed30eccefe2";
-const DEFAULT_SESSION_SECRET = "108c17f07e9b9bf7e1b7de3b8c047120558cc654c0e563a405b5af129ff3c040";
 
 const memFails = new Map();
 
