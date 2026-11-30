@@ -134,7 +134,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                 createdAt: createdAt.toISOString(),
                 requestedBy: uid,
                 collections: COLLECTIONS
-            }) + "\n";
+            });
 
             for (const name of COLLECTIONS) {
                 let cursor = null;
@@ -149,7 +149,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                             collection: name,
                             id: document.id,
                             data: encodeBackupValue(document.data())
-                        }) + "\n";
+                        });
                         counts[name]++;
                         totalDocuments++;
                     }
