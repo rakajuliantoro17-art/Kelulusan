@@ -22,6 +22,8 @@ import {
 } from "../shared/inventory-data.js";
 import { kirHtml } from "../shared/kir-sheet.js";
 import { uploadPhoto } from "../shared/photo.js";
+import { parsePayload } from "../../../qr/qr.parser.js";
+import { validateQR } from "../../../qr/qr.validator.js";
 
 const state = { signers: {}, uid: null, name: "", myCodes: [], rooms: [], assets: [], reports: [], room: "" };
 
@@ -38,7 +40,7 @@ initPortalPage({
         if (!state.myCodes.length) {
             document.getElementById("dataTable").innerHTML =
                 '<tr><td colspan="8" class="page-empty">Belum ada ruangan yang ditugaskan ke akun Anda. Hubungi admin sarpras.</td></tr>';
-            ["addBtn", "reportBtn", "printBtn"].forEach((id) => { document.getElementById(id).disabled = true; });
+            ["addBtn", "reportBtn", "printBtn", "scanBtn"].forEach((id) => { document.getElementById(id).disabled = true; });
             return;
         }
 
@@ -63,6 +65,7 @@ initPortalPage({
         document.getElementById("addBtn").addEventListener("click", openAddForm);
         document.getElementById("reportBtn").addEventListener("click", () => openReportForm());
         document.getElementById("printBtn").addEventListener("click", () => window.print());
+        document.getElementById("scanBtn").addEventListener("click", scanAssetQr);
         document.getElementById("dataTable").addEventListener("click", onTableClick);
 
         await refresh();
@@ -253,4 +256,59 @@ function openReportForm(row = null) {
             await refresh();
         }
     });
+}
+
+async function scanAssetQr() {
+    const button = document.getElementById("scanBtn");
+    const reader = document.getElementById("qrReader");
+    const message = document.getElementById("qrMessage");
+    button.disabled = true;
+    reader.hidden = false;
+    message.textContent = "Mengaktifkan kamera. Izinkan akses kamera untuk memindai QR aset.";
+    let scanner;
+    let handled = false;
+    try {
+        const { Html5Qrcode } = await import("html5-qrcode");
+        scanner = new Html5Qrcode("qrReader");
+        await scanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 240, height: 240 } },
+            async (text) => {
+                if (handled) return;
+                handled = true;
+                try {
+                    const payload = parsePayload(text);
+                    const asset = state.assets.find((item) =>
+                        validateQR(payload) && item.id === payload.id &&
+                        String(item.kodeBarang || "") === payload.code &&
+                        String(item.kodeRuang || "") === payload.room &&
+                        state.myCodes.includes(item.kodeRuang)
+                    );
+                    if (!asset) throw new Error("QR tidak dikenal atau aset bukan di ruangan yang ditugaskan kepada Anda.");
+                    await scanner.stop();
+                    await scanner.clear();
+                    reader.hidden = true;
+                    const select = document.getElementById("roomSelect");
+                    state.room = asset.kodeRuang;
+                    select.value = state.room;
+                    render();
+                    setText("qrMessage", `Aset ${asset.kodeBarang} ditemukan. Perbarui kondisi dari daftar di bawah.`);
+                    openConditionForm(asset);
+                } catch (error) {
+                    setText("qrMessage", error.message || "QR aset tidak valid.");
+                    try { await scanner.stop(); await scanner.clear(); } catch {}
+                    reader.hidden = true;
+                } finally {
+                    button.disabled = false;
+                }
+            }
+        );
+        message.textContent = "Arahkan kamera ke QR aset pada ruangan yang ditugaskan kepada Anda.";
+    } catch (error) {
+        console.error("Pemindai QR gagal:", error);
+        setText("qrMessage", "Pemindai tidak tersedia. Periksa izin kamera atau masukkan data melalui daftar.");
+        try { if (scanner?.isScanning) await scanner.stop(); await scanner?.clear(); } catch {}
+        reader.hidden = true;
+        button.disabled = false;
+    }
 }

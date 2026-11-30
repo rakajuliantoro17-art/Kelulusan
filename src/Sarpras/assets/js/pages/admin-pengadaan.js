@@ -77,7 +77,7 @@ function render() {
             (r.fotoNota ? ` <a href="${escapeHtml(r.fotoNota)}" target="_blank" rel="noopener">📎</a>` : "") },
         { render: (r) => `
             <button type="button" class="btn-mini" data-act="edit" data-id="${escapeHtml(r.id)}">Edit</button>
-            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Hapus</button>` }
+            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Arsipkan</button>` }
     ]);
     setText("rowCount", `${rows.length} pencatatan`);
 }
@@ -92,7 +92,7 @@ function onTableClick(e) {
 }
 
 async function removeRow(r) {
-    if (!confirmDialog(`Hapus catatan pengadaan "${r.namaBarang}"?\n\nBarang di inventaris ruangan TIDAK ikut terhapus; hapus lewat menu Asset bila perlu.`)) return;
+    if (!confirmDialog(`Arsipkan catatan pengadaan "${r.namaBarang}"?\n\nBarang di inventaris ruangan tidak ikut diubah.`)) return;
     try {
         await remove(COLLECTION.PROCUREMENTS, r.id);
         await refresh();

@@ -11,7 +11,7 @@ const LOG_SHEET_NAME = "Log Aktivitas";
 
 function writeLog(action, status, user, detail) {
 
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const ss = getActiveSarprasSpreadsheet();
 
   const sheet = ensureSheet(
     ss,
@@ -101,7 +101,7 @@ function logError(action, error, user = "SYSTEM") {
 
 function clearLog() {
 
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const ss = getActiveSarprasSpreadsheet();
 
   const sheet = ss.getSheetByName(LOG_SHEET_NAME);
 

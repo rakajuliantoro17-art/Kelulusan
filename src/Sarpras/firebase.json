@@ -1,17 +1,13 @@
 {
   "hosting": {
     "public": "public",
-
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
     ],
-
     "cleanUrls": true,
-
     "trailingSlash": false,
-
     "rewrites": [
       {
         "source": "/dashboard/**",
@@ -30,8 +26,6 @@
         "destination": "/index.html"
       }
     ],
-
-
     "headers": [
       {
         "source": "**/*.woff2",
@@ -42,7 +36,6 @@
           }
         ]
       },
-
       {
         "source": "**/*.css",
         "headers": [
@@ -52,7 +45,6 @@
           }
         ]
       },
-
       {
         "source": "**/*.js",
         "headers": [
@@ -64,27 +56,15 @@
       }
     ]
   },
-
-
-  "database": {
-    "rules": "database.rules.json"
-  },
-
-
   "firestore": {
-    "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
+    "rules": "rules/firestore.rules",
+    "indexes": "rules/firestore.indexes.json"
   },
-
-
   "storage": {
-    "rules": "storage.rules"
+    "rules": "rules/storage.rules"
   },
-
-
   "functions": {
     "source": "functions",
-
     "runtime": "nodejs22"
   }
 }

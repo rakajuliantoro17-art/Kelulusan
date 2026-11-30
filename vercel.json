@@ -60,6 +60,254 @@
   ],
   "rewrites": [
     {
+      "source": "/admin/arsip/",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
+      "source": "/admin/arsip",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/arsip/",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/arsip",
+      "destination": "/sarprasin/legacy/pages/admin/arsip/index.html"
+    },
+    {
+      "source": "/eksekutif/",
+      "destination": "/sarprasin/legacy/pages/executive/index.html"
+    },
+    {
+      "source": "/eksekutif",
+      "destination": "/sarprasin/legacy/pages/executive/index.html"
+    },
+    {
+      "source": "/user/",
+      "destination": "/sarprasin/legacy/pages/user/index.html"
+    },
+    {
+      "source": "/user",
+      "destination": "/sarprasin/legacy/pages/user/index.html"
+    },
+    {
+      "source": "/admin/kir/",
+      "destination": "/sarprasin/legacy/pages/admin/kir/index.html"
+    },
+    {
+      "source": "/admin/kir",
+      "destination": "/sarprasin/legacy/pages/admin/kir/index.html"
+    },
+    {
+      "source": "/admin/impor/",
+      "destination": "/sarprasin/legacy/pages/admin/impor/index.html"
+    },
+    {
+      "source": "/admin/impor",
+      "destination": "/sarprasin/legacy/pages/admin/impor/index.html"
+    },
+    {
+      "source": "/admin/settings/",
+      "destination": "/sarprasin/legacy/pages/admin/settings/index.html"
+    },
+    {
+      "source": "/admin/settings",
+      "destination": "/sarprasin/legacy/pages/admin/settings/index.html"
+    },
+    {
+      "source": "/admin/users/",
+      "destination": "/sarprasin/legacy/pages/admin/users/index.html"
+    },
+    {
+      "source": "/admin/users",
+      "destination": "/sarprasin/legacy/pages/admin/users/index.html"
+    },
+    {
+      "source": "/admin/laporan/",
+      "destination": "/sarprasin/legacy/pages/admin/laporan/index.html"
+    },
+    {
+      "source": "/admin/laporan",
+      "destination": "/sarprasin/legacy/pages/admin/laporan/index.html"
+    },
+    {
+      "source": "/admin/maintenance/",
+      "destination": "/sarprasin/legacy/pages/admin/maintenance/index.html"
+    },
+    {
+      "source": "/admin/maintenance",
+      "destination": "/sarprasin/legacy/pages/admin/maintenance/index.html"
+    },
+    {
+      "source": "/admin/pengadaan/",
+      "destination": "/sarprasin/legacy/pages/admin/pengadaan/index.html"
+    },
+    {
+      "source": "/admin/pengadaan",
+      "destination": "/sarprasin/legacy/pages/admin/pengadaan/index.html"
+    },
+    {
+      "source": "/admin/bangunan/",
+      "destination": "/sarprasin/legacy/pages/admin/bangunan/index.html"
+    },
+    {
+      "source": "/admin/bangunan",
+      "destination": "/sarprasin/legacy/pages/admin/bangunan/index.html"
+    },
+    {
+      "source": "/admin/ruangan/",
+      "destination": "/sarprasin/legacy/pages/admin/ruangan/index.html"
+    },
+    {
+      "source": "/admin/ruangan",
+      "destination": "/sarprasin/legacy/pages/admin/ruangan/index.html"
+    },
+    {
+      "source": "/admin/asset/",
+      "destination": "/sarprasin/legacy/pages/admin/asset/index.html"
+    },
+    {
+      "source": "/admin/asset",
+      "destination": "/sarprasin/legacy/pages/admin/asset/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/sarprasin/legacy/pages/admin/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/sarprasin/legacy/pages/admin/index.html"
+    },
+    {
+      "source": "/login/",
+      "destination": "/sarprasin/legacy/pages/login/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/sarprasin/legacy/pages/login/index.html"
+    },
+    {
+      "source": "/sarprasin/user/",
+      "destination": "/sarprasin/legacy/pages/user/index.html"
+    },
+    {
+      "source": "/sarprasin/user",
+      "destination": "/sarprasin/legacy/pages/user/index.html"
+    },
+    {
+      "source": "/sarprasin/executive/",
+      "destination": "/sarprasin/legacy/pages/executive/index.html"
+    },
+    {
+      "source": "/sarprasin/executive",
+      "destination": "/sarprasin/legacy/pages/executive/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/kir/",
+      "destination": "/sarprasin/legacy/pages/admin/kir/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/kir",
+      "destination": "/sarprasin/legacy/pages/admin/kir/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/impor/",
+      "destination": "/sarprasin/legacy/pages/admin/impor/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/impor",
+      "destination": "/sarprasin/legacy/pages/admin/impor/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/settings/",
+      "destination": "/sarprasin/legacy/pages/admin/settings/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/settings",
+      "destination": "/sarprasin/legacy/pages/admin/settings/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/users/",
+      "destination": "/sarprasin/legacy/pages/admin/users/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/users",
+      "destination": "/sarprasin/legacy/pages/admin/users/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/laporan/",
+      "destination": "/sarprasin/legacy/pages/admin/laporan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/laporan",
+      "destination": "/sarprasin/legacy/pages/admin/laporan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/maintenance/",
+      "destination": "/sarprasin/legacy/pages/admin/maintenance/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/maintenance",
+      "destination": "/sarprasin/legacy/pages/admin/maintenance/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/pengadaan/",
+      "destination": "/sarprasin/legacy/pages/admin/pengadaan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/pengadaan",
+      "destination": "/sarprasin/legacy/pages/admin/pengadaan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/bangunan/",
+      "destination": "/sarprasin/legacy/pages/admin/bangunan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/bangunan",
+      "destination": "/sarprasin/legacy/pages/admin/bangunan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/ruangan/",
+      "destination": "/sarprasin/legacy/pages/admin/ruangan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/ruangan",
+      "destination": "/sarprasin/legacy/pages/admin/ruangan/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/asset/",
+      "destination": "/sarprasin/legacy/pages/admin/asset/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/asset",
+      "destination": "/sarprasin/legacy/pages/admin/asset/index.html"
+    },
+    {
+      "source": "/sarprasin/admin/",
+      "destination": "/sarprasin/legacy/pages/admin/index.html"
+    },
+    {
+      "source": "/sarprasin/admin",
+      "destination": "/sarprasin/legacy/pages/admin/index.html"
+    },
+    {
+      "source": "/sarprasin/login/",
+      "destination": "/sarprasin/legacy/pages/login/index.html"
+    },
+    {
+      "source": "/sarprasin/login",
+      "destination": "/sarprasin/legacy/pages/login/index.html"
+    },
+    {
+      "source": "/sarprasin/",
+      "destination": "/sarprasin/index.html"
+    },
+    {
+      "source": "/sarprasin",
+      "destination": "/sarprasin/index.html"
+    },
+    {
       "source": "/tata-usaha/akses/",
       "destination": "/src/pintuku/dashboard/tata-usaha-access.html"
     },
@@ -146,6 +394,14 @@
     {
       "source": "/api/sarpras/summary",
       "destination": "/api/sarpras?op=summary"
+    },
+    {
+      "source": "/api/sarpras/assets",
+      "destination": "/api/sarpras?op=assets"
+    },
+    {
+      "source": "/api/sarpras/catalog",
+      "destination": "/api/sarpras?op=catalog"
     },
     {
       "source": "/api/sarpras/auth",
@@ -332,10 +588,6 @@
       "destination": "/src/pintuku/dashboard/tata-usaha-visitor.html"
     },
     {
-      "source": "/",
-      "destination": "/src/pintuku/dashboard/index.html"
-    },
-    {
       "source": "/api/kesiswaan/admin-auth",
       "destination": "/api/kesiswaan?op=admin-auth"
     },
@@ -469,5 +721,6 @@
       "path": "/api/humas-notifications",
       "schedule": "0 1 * * 1"
     }
-  ]
+  ],
+  "installCommand": "npm install --prefix src/Sarpras --no-audit --no-fund"
 }

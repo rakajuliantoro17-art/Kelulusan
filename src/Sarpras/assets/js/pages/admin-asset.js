@@ -13,6 +13,7 @@ import {
     KONDISI, SUMBER_DANA, labelOf, normalizeKondisi, loadRooms, loadAssets
 } from "../shared/inventory-data.js";
 import { uploadPhoto } from "../shared/photo.js";
+import { generatePayload } from "../../../qr/qr.generator.js";
 import {
     createAsset, updateAsset, deleteAsset
 } from "../../../services/core/asset.service.js";
@@ -88,7 +89,7 @@ function render() {
             ? `<a href="${escapeHtml(r.fotoUrl || r.foto)}" target="_blank" rel="noopener">📷</a>` : "-" },
         { render: (r) => `
             <button type="button" class="btn-mini" data-act="edit" data-id="${escapeHtml(r.id)}">Edit</button>
-            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Hapus</button>` }
+            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Arsipkan</button>` }
     ]);
 
     setText("rowCount", `${rows.length} dari ${state.rows.length} data`);
@@ -103,12 +104,13 @@ function onTableClick(e) {
     const row = state.rows.find((r) => r.id === btn.dataset.id);
     if (!row) return;
 
+    if (btn.dataset.act === "qr") printQr(row);
     if (btn.dataset.act === "edit") openForm(row);
     if (btn.dataset.act === "del") removeRow(row);
 }
 
 async function removeRow(row) {
-    if (!confirmDialog(`Hapus "${row.namaBarang}" (${row.kodeBarang || row.id})? Tindakan ini tidak bisa dibatalkan.`)) return;
+    if (!confirmDialog(`Arsipkan "${row.namaBarang}" (${row.kodeBarang || row.id})? Data akan tetap bisa dipulihkan dari menu Arsip.`)) return;
     try {
         await deleteAsset(row.id);
         await refresh();
@@ -190,4 +192,20 @@ function openForm(row = null) {
             await refresh();
         }
     });
+}
+
+async function printQr(row) {
+    const popup = window.open("", "_blank");
+    if (!popup) { alert("Izinkan pop-up untuk mencetak label QR."); return; }
+    try {
+        const QRCode = (await import("qrcode")).default;
+        const payload = generatePayload({ id: row.id, code: row.kodeBarang || "", room: row.kodeRuang || "" });
+        const image = await QRCode.toDataURL(payload, { width: 360, margin: 2, errorCorrectionLevel: "M" });
+        popup.document.write(`<!doctype html><html lang="id"><meta charset="utf-8"><title>Label aset ${escapeHtml(row.kodeBarang)}</title><style>body{font:16px Arial;text-align:center;padding:24px}.label{border:1px solid #999;padding:20px;display:inline-block}img{width:240px;height:240px}button{margin:16px;padding:8px 18px}@media print{button{display:none}.label{border:0}}</style><div class="label"><h1>${escapeHtml(row.namaBarang)}</h1><p>${escapeHtml(row.kodeBarang)} · ${escapeHtml(roomName(row.kodeRuang))}</p><img alt="QR aset ${escapeHtml(row.kodeBarang)}" src="${image}"></div><br><button onclick="window.print()">Cetak label</button></html>`);
+        popup.document.close();
+    } catch (error) {
+        console.error("Gagal membuat QR aset:", error);
+        popup.close();
+        alert("Label QR tidak dapat dibuat.");
+    }
 }

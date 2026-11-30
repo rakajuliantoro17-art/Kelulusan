@@ -8,42 +8,9 @@
 ===================================================== */
 
 function syncNow() {
-
-  try {
-
-    logInfo(
-      "Sync",
-      "Sinkronisasi dimulai."
-    );
-
-    // ============================================
-    // TODO :
-    // Ambil data terbaru dari Firebase
-    // melalui Cloud Function / REST API
-    // ============================================
-
-    SpreadsheetApp.getUi().alert(
-      "Sinkronisasi berhasil dijalankan."
-    );
-
-    logSuccess(
-      "Sync",
-      "Sinkronisasi selesai."
-    );
-
-  } catch(err){
-
-    logError(
-      "Sync",
-      err
-    );
-
-    SpreadsheetApp.getUi().alert(
-      err.toString()
-    );
-
-  }
-
+  const message = "Sinkronisasi belum berjalan. Integrasi Firebase–Spreadsheet memerlukan endpoint dan otorisasi yang belum dikonfigurasi.";
+  logInfo("Sync", message);
+  SpreadsheetApp.getUi().alert(message);
 }
 
 /* =====================================================

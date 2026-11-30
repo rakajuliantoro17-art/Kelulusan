@@ -1,39 +1,9 @@
-import {
+import { QR_SEPARATOR } from "./qr.constants.js";
 
-QR_SEPARATOR
-
-}
-
-from "./qr.constants.js";
-
-export function parsePayload(text){
-
-    const [
-
-        prefix,
-
-        version,
-
-        id,
-
-        code,
-
-        room
-
-    ] = text.split(QR_SEPARATOR);
-
-    return{
-
-        prefix,
-
-        version,
-
-        id,
-
-        code,
-
-        room
-
-    };
-
+export function parsePayload(text) {
+    if (typeof text !== "string") return null;
+    const parts = text.split(QR_SEPARATOR);
+    if (parts.length !== 5) return null;
+    const [prefix, version, id, code, room] = parts;
+    return { prefix, version, id, code, room };
 }

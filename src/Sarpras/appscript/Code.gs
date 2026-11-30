@@ -22,11 +22,27 @@
 
 const APP_NAME = "Sarprasin";
 const APP_VERSION = "2.0.0";
-const APP_STATUS = "Production";
+const APP_STATUS = "Development — Apps Script integrations are not configured.";
 
 /* =====================================================
    ON OPEN
 ===================================================== */
+
+function getActiveSarprasSpreadsheet() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  if (!spreadsheet) throw new Error("Buka dari spreadsheet Sarpras yang terhubung.");
+  return spreadsheet;
+}
+
+function ensureSheet(ss, name, header) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(header);
+    sheet.getRange(1, 1, 1, header.length).setFontWeight("bold");
+  }
+  return sheet;
+}
 
 function onOpen() {
 
@@ -57,8 +73,8 @@ function showSystemStatus() {
       APP_NAME,
       "Versi : " + APP_VERSION +
       "\nStatus : " + APP_STATUS +
-      "\nDatabase : Firebase Firestore" +
-      "\nBackup : Google Spreadsheet",
+      "\nDatabase : Firestore (Apps Script sync belum aktif)" +
+      "\nBackup : JSON lokal dari Settings SARPRASIN; backup cloud belum aktif",
       ui.ButtonSet.OK
   );
 
@@ -83,17 +99,11 @@ function aboutSystem() {
 ===================================================== */
 
 function healthCheck() {
-
   return {
-
-      status: "OK",
-
-      app: APP_NAME,
-
-      version: APP_VERSION,
-
-      timestamp: new Date()
-
+    status: "OK_WITH_LIMITATIONS",
+    integrations: { firebaseSync: "not_configured", cloudBackup: "not_configured" },
+    app: APP_NAME,
+    version: APP_VERSION,
+    timestamp: new Date()
   };
-
 }

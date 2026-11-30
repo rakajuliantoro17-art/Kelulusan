@@ -9,7 +9,7 @@ Version : 2.1.0
 ==========================================================
 */
 
-import { login } from "../../services/auth/auth.service.js";
+import { login } from "../../../services/auth/auth.service.js";
 
 const form = document.getElementById("loginForm");
 const message = document.getElementById("loginMessage");

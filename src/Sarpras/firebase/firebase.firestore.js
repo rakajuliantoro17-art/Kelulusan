@@ -24,7 +24,9 @@ import {
 
     orderBy,
 
-    limit
+    limit,
+
+    writeBatch
 
 }
 
@@ -58,6 +60,7 @@ export {
 
     orderBy,
 
-    limit
+    limit,
+    writeBatch
 
 };

@@ -7,7 +7,7 @@ AUTH SERVICE
 */
 
 
-import { defaultPath, safeNext } from "../../config/portals.js";
+import { defaultPath, safeNext } from "../config/portals.js";
 import {
 
 login as firebaseLogin,
@@ -30,7 +30,7 @@ logoutUser
 
 }
 
-from "../../store/auth.store.js";
+from "../store/auth.store.js";
 
 import {
 
@@ -125,7 +125,7 @@ logoutUser();
 clearSession();
 
 
-window.location.href = "/login";
+window.location.href = "/sarprasin/login";
 
 
 }

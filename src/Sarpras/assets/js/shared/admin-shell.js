@@ -26,32 +26,33 @@ const ALL_ADMIN = ["admin", "waka_sarpras", "staff", "arsiparis"];
 
 export const MENU = [
     { section: "Menu" },
-    { key: "dashboard",   icon: "📊", text: "Dashboard",       href: "/admin",             roles: ALL_ADMIN },
-    { key: "asset",       icon: "📦", text: "Asset",           href: "/admin/asset",       roles: ALL_ADMIN },
-    { key: "ruangan",     icon: "🏫", text: "Ruangan",         href: "/admin/ruangan",     roles: ALL_ADMIN },
-    { key: "bangunan",    icon: "🏢", text: "Bangunan",        href: "/admin/bangunan",    roles: ["admin", "staff", "arsiparis"] },
-    { key: "pengadaan",   icon: "🛒", text: "Pengadaan",       href: "/admin/pengadaan",   roles: ["admin", "staff", "arsiparis"] },
-    { key: "impor",       icon: "📥", text: "Impor Data",      href: "/admin/impor",       roles: ["admin", "staff", "arsiparis"] },
-    { key: "maintenance", icon: "🔧", text: "Maintenance",     href: "/admin/maintenance", roles: ["admin", "waka_sarpras", "staff"], badge: true },
-    { key: "laporan",     icon: "📄", text: "Laporan",         href: "/admin/laporan",     roles: ["admin", "waka_sarpras", "arsiparis"] },
-    { key: "exec",        icon: "📈", text: "Portal Eksekutif", href: "/eksekutif",        roles: ["waka_sarpras"] },
-    { key: "kir",         icon: "🖨️", text: "KIR",             href: "/admin/kir",         roles: ALL_ADMIN, hidden: true },
+    { key: "dashboard",   icon: "📊", text: "Dashboard",       href: "/sarprasin/admin",             roles: ALL_ADMIN },
+    { key: "asset",       icon: "📦", text: "Asset",           href: "/sarprasin/admin/asset",       roles: ALL_ADMIN },
+    { key: "ruangan",     icon: "🏫", text: "Ruangan",         href: "/sarprasin/admin/ruangan",     roles: ALL_ADMIN },
+    { key: "bangunan",    icon: "🏢", text: "Bangunan",        href: "/sarprasin/admin/bangunan",    roles: ["admin", "staff", "arsiparis"] },
+    { key: "pengadaan",   icon: "🛒", text: "Pengadaan",       href: "/sarprasin/admin/pengadaan",   roles: ["admin", "staff", "arsiparis"] },
+    { key: "impor",       icon: "📥", text: "Impor Data",      href: "/sarprasin/admin/impor",       roles: ["admin", "staff", "arsiparis"] },
+    { key: "maintenance", icon: "🔧", text: "Maintenance",     href: "/sarprasin/admin/maintenance", roles: ["admin", "waka_sarpras", "staff"], badge: true },
+    { key: "laporan",     icon: "📄", text: "Laporan",         href: "/sarprasin/admin/laporan",     roles: ["admin", "waka_sarpras", "arsiparis"] },
+    { key: "exec",        icon: "📈", text: "Portal Eksekutif", href: "/sarprasin/eksekutif",        roles: ["waka_sarpras"] },
+    { key: "kir",         icon: "🖨️", text: "KIR",             href: "/sarprasin/admin/kir",         roles: ALL_ADMIN, hidden: true },
     { section: "Sistem" },
-    { key: "users",       icon: "👥", text: "User Management", href: "/admin/users",       roles: ["admin"] },
-    { key: "settings",    icon: "⚙️", text: "Settings",        href: "/admin/settings",    roles: ["admin"] }
+    { key: "users",       icon: "👥", text: "User Management", href: "/sarprasin/admin/users",       roles: ["admin"] },
+    { key: "arsip",        icon: "🗄️", text: "Arsip Data",       href: "/sarprasin/admin/arsip",        roles: ALL_ADMIN },
+    { key: "settings",    icon: "⚙️", text: "Settings",        href: "/sarprasin/admin/settings",    roles: ["admin"] }
 ];
 
 export const EXEC_MENU = [
     { section: "Eksekutif" },
-    { key: "dashboard", icon: "📈", text: "Ringkasan",          href: "/eksekutif" },
-    { key: "kir",       icon: "🖨️", text: "Cetak KIR",          href: "/admin/kir" },
+    { key: "dashboard", icon: "📈", text: "Ringkasan",          href: "/sarprasin/eksekutif" },
+    { key: "kir",       icon: "🖨️", text: "Cetak KIR",          href: "/sarprasin/admin/kir" },
     { section: "Portal Lain" },
-    { key: "admin",     icon: "🛠️", text: "Portal Admin",       href: "/admin" }
+    { key: "admin",     icon: "🛠️", text: "Portal Admin",       href: "/sarprasin/admin" }
 ];
 
 export const USER_MENU = [
     { section: "Menu" },
-    { key: "dashboard", icon: "🏫", text: "Inventaris Ruangan", href: "/user" }
+    { key: "dashboard", icon: "🏫", text: "Inventaris Ruangan", href: "/sarprasin/user" }
 ];
 
 const MENUS = { admin: MENU, executive: EXEC_MENU, user: USER_MENU };
@@ -78,8 +79,8 @@ export function escapeHtml(value) {
 /** Snapshot Firestore (atau array) -> array objek biasa */
 export function toRows(result) {
     if (!result) return [];
-    if (Array.isArray(result)) return result;
-    return result.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (Array.isArray(result)) return result.filter((row) => row?.deleted !== true);
+    return result.docs.map((d) => ({ id: d.id, ...d.data() })).filter((row) => row.deleted !== true);
 }
 
 export function formatTimestamp(timestamp) {
@@ -352,7 +353,7 @@ export function initPortalPage({ portal = "admin", key, title, activeKey, onRead
         if (!authUser) {
             // simpan tujuan supaya setelah login kembali ke halaman ini
             const next = encodeURIComponent(location.pathname);
-            window.location.href = `/login?next=${next}`;
+            window.location.href = `/sarprasin/login?next=${next}`;
             return;
         }
 
@@ -368,13 +369,13 @@ export function initPortalPage({ portal = "admin", key, title, activeKey, onRead
         const role = profile?.role;
 
         if (!role || profile.status === "nonaktif") {
-            window.location.href = "/login";
+            window.location.href = "/sarprasin/login";
             return;
         }
 
         // role ini tidak berhak di portal ini -> arahkan ke portalnya sendiri
         if (!cfg.roles.includes(role)) {
-            window.location.href = defaultPath(role) || "/login";
+            window.location.href = defaultPath(role) || "/sarprasin/login";
             return;
         }
 
