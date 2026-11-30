@@ -231,13 +231,13 @@ async function restoreLocalBackup() {
 async function createCloudBackup() {
     const btn = document.getElementById("cloudBackupBtn");
     const msg = document.getElementById("cloudBackupMsg");
-    if (!window.confirm("Backup cloud mencakup profil pengguna dan log aktivitas, lalu disimpan sebagai file privat di Firebase Storage sekolah. Akses file hanya tersedia bagi administrator melalui lingkungan Firebase. Lanjutkan?")) return;
+    if (!window.confirm("Backup cloud mencakup profil pengguna dan log aktivitas, lalu disimpan di Firebase Storage. Function tidak membagikan public download URL. Pastikan kebijakan IAM bucket tidak memberi akses kepada allUsers atau allAuthenticatedUsers. Lanjutkan?")) return;
 
     btn.disabled = true;
     msg.textContent = "Membuat backup cloud terkompresi...";
     try {
         const result = await callFunction("createSarprasBackup", {}, { timeout: 600000 });
-        msg.textContent = `Backup cloud selesai: ${result.totalDocuments} dokumen dari ${result.collectionCount} koleksi. ID: ${result.backupId}. Lokasi privat: ${result.objectPath}.`;
+        msg.textContent = `Backup cloud selesai: ${result.totalDocuments} dokumen dari ${result.collectionCount} koleksi. ID: ${result.backupId}. Jalur Storage: ${result.objectPath}.`;
     } catch (error) {
         console.error("Gagal membuat backup cloud Sarpras:", error);
         msg.textContent = error.message || "Backup cloud gagal. Periksa konfigurasi Firebase Functions dan Storage.";
