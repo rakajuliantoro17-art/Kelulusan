@@ -19,8 +19,10 @@ export default defineConfig({
   base: "/sarprasin/",
   plugins: [{
     name: "sarprasin-html-paths",
-    transformIndexHtml(html) {
-      return html.replaceAll("/src/assets/", "/assets/");
+    enforce: "pre",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) { return html.replaceAll("/src/assets/", "/assets/"); }
     }
   }],
   build: { outDir: resolve(root, "../../dist/sarprasin"), emptyOutDir: true, rollupOptions: { input } }
