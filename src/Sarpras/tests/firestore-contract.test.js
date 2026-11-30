@@ -75,3 +75,14 @@ test("archive restore controls match Firestore data-editor roles", () => {
   assert.match(page, /canRestore = \["admin", "staff", "arsiparis"\]\.includes\(role\)/);
   assert.match(page, /state\.canRestore \? .*data-act="restore"/);
 });
+
+test("administrative backup is protected, local-only, and audited", () => {
+  const settings = read("src/Sarpras/assets/js/pages/admin-settings.js");
+  const shell = read("src/Sarpras/assets/js/shared/admin-shell.js");
+  assert.match(shell, /key: "settings"[\s\S]*?roles: \["admin"\]/);
+  assert.match(settings, /async function exportBackup\(\)/);
+  assert.match(settings, /COLLECTION\.USERS[\s\S]*COLLECTION\.LOGS/);
+  assert.match(settings, /tidak dikirim ke layanan lain/);
+  assert.match(settings, /action: "BACKUP_EXPORT"/);
+  assert.match(settings, /JSON\.stringify\(backup, null, 2\)/);
+});

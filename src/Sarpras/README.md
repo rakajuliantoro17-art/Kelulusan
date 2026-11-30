@@ -32,4 +32,4 @@ Aplikasi legacy Sarprasin dibangun ke rute `/sarprasin`. Pengaturan Firebase dis
 
 Google Apps Script/Spreadsheet memiliki service dan contoh workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
 
-Backup cloud terjadwal dan pemulihan otomatis belum diaktifkan. Jangan menganggap file JSON lokal sebagai backup terjadwal; uji proses pemulihan non-produksi sebelum mengandalkan backup untuk pemulihan bencana.
+Backup cloud terjadwal dan pemulihan otomatis belum diaktifkan. File JSON lokal bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan. Uji proses pemulihan non-produksi sebelum mengandalkannya untuk pemulihan bencana.
