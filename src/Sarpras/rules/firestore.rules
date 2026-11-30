@@ -130,23 +130,27 @@ service cloud.firestore {
     // ---------- bangunan & pengadaan (admin) ----------
     match /buildings/{id} {
       allow read: if isStaffView();
-      allow write: if isDataEditor();
+      allow create, update: if isDataEditor();
+      allow delete: if false;
     }
 
     match /procurements/{id} {
       allow read: if isStaffView();
-      allow write: if isDataEditor();
+      allow create, update: if isDataEditor();
+      allow delete: if false;
     }
 
     // ---------- laporan & master ----------
     match /reports/{id} {
       allow read: if isStaffView();
-      allow write: if isDataEditor();
+      allow create, update: if isDataEditor();
+      allow delete: if false;
     }
 
     match /master/{document=**} {
       allow read: if hasProfile();
-      allow write: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if false;
     }
 
     // ---------- log aktivitas ----------
