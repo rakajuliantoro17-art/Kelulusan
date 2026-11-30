@@ -58,6 +58,7 @@ export {
 
     orderBy,
 
-    limit
+    limit,
+    writeBatch
 
 };

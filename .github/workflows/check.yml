@@ -249,6 +249,9 @@ jobs:
           test -f dist/sarprasin/legacy/pages/user/index.html
           test -f dist/sarprasin/legacy/pages/executive/index.html
 
+      - name: Run SARPRASIN Firestore and soft-delete contract tests
+        run: node --test src/Sarpras/tests/firestore-contract.test.js
+
       - name: Run Sarpras read-only API security tests
         run: node --test src/server/api/sarpras-auth.test.js
 

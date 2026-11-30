@@ -1,229 +1,172 @@
 rules_version = '2';
 
-service cloud.firestore {
+// ============================================================
+// SARPRASIN 2.0 - Firestore Security Rules
+//
+// Cara pasang: Firebase Console -> Firestore Database -> Rules
+// -> tempel seluruh isi file ini -> Publish.
+//
+// Ringkas hak akses (role dibaca dari dokumen users/{uid}.role):
+//   admin           : semua data, hapus data, kelola user
+//   staff, arsiparis: isi & revisi aset, ruangan, bangunan, pengadaan
+//   waka_sarpras    : baca semua + tulis publicSummary (portal Eksekutif)
+//   operator/guru/wali_kelas/viewer : HANYA ruangan yang ditugaskan admin
+//                     (users/{uid}.ruangan = ["KODE-RUANG", ...])
+//                     tambah barang dasar, ubah kondisi, lapor kerusakan
+//   publik (tanpa login): baca publicSummary/latest saja
+// ============================================================
 
+service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ======================================================
-    // AUTH HELPERS
-    // ======================================================
+    // ---------- fungsi bantu ----------
 
     function signedIn() {
       return request.auth != null;
     }
 
-    function hasRole(role) {
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // punya profil + tidak dinonaktifkan
+    function hasProfile() {
       return signedIn()
-        && request.auth.token.level == role;
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.get('status', 'aktif') != 'nonaktif';
     }
 
-    function isAdmin() {
-      return hasRole("admin");
+    function role() {
+      return hasProfile() ? userDoc().data.get('role', '') : '';
     }
 
-    function isExecutive() {
-      return hasRole("executive");
+    function isAdmin()      { return role() == 'admin'; }
+    function isWaka()       { return role() == 'waka_sarpras'; }
+    function isDataEditor() { return role() in ['admin', 'staff', 'arsiparis']; }
+    function isStaffView()  { return role() in ['admin', 'waka_sarpras', 'staff', 'arsiparis']; }
+    function isUserRole()   { return role() in ['operator', 'guru', 'wali_kelas', 'viewer']; }
+
+    function myRooms() {
+      return userDoc().data.get('ruangan', []);
     }
 
-    function isUser() {
-      return hasRole("user");
+    function inMyRooms(kode) {
+      return isUserRole() && (kode in myRooms());
     }
 
-    function isOwner(uid) {
-      return signedIn()
-        && request.auth.uid == uid;
+    // ---------- users ----------
+    // User hanya boleh membaca profilnya sendiri; hanya admin yang menulis
+    // (supaya tidak ada yang bisa menaikkan role-nya sendiri).
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isAdmin();
+      allow delete: if false;
     }
 
-    // ======================================================
-    // USERS
-    // ======================================================
-
-    match /users/{userId} {
-
-      allow read:
-        if isOwner(userId)
-        || isAdmin()
-        || isExecutive();
-
-      allow create, update, delete:
-        if isAdmin();
-
+    // ---------- ruangan ----------
+    match /rooms/{id} {
+      allow read: if hasProfile();
+      allow create, update: if isDataEditor();
+      allow delete: if false;
     }
 
-    // ======================================================
-    // MASTER DATA
-    // ======================================================
+    // ---------- aset / inventaris ----------
+    match /assets/{id} {
 
-    match /master/{collection}/{document} {
+      allow read: if isStaffView()
+        || (isUserRole() && (resource.data.kodeRuang in myRooms()));
 
-      allow read:
-        if signedIn();
+      allow create: if isDataEditor()
+        || (
+          inMyRooms(request.resource.data.kodeRuang)
+          && request.resource.data.keys().hasOnly([
+               'namaBarang', 'merk', 'kodeBarang', 'kodeRuang', 'jumlah',
+               'kodeKondisi', 'keterangan', 'fotoUrl', 'tahun',
+               'createdAt', 'updatedAt', 'diinputOleh', 'perluVerifikasi'
+             ])
+          && request.resource.data.diinputOleh == request.auth.uid
+          && request.resource.data.perluVerifikasi == true
+          && request.resource.data.namaBarang is string
+          && request.resource.data.namaBarang.size() > 0
+          && request.resource.data.namaBarang.size() <= 120
+          && request.resource.data.jumlah is int
+          && request.resource.data.jumlah >= 1
+          && request.resource.data.jumlah <= 10000
+        );
 
-      allow write:
-        if isAdmin();
+      allow update: if isDataEditor()
+        || (
+          isUserRole()
+          && (resource.data.kodeRuang in myRooms())
+          && request.resource.data.kodeRuang == resource.data.kodeRuang
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['kodeKondisi', 'keterangan', 'fotoUrl', 'updatedAt', 'diubahOleh'])
+        );
 
+      allow delete: if false;
     }
 
-    // ======================================================
-    // ASSETS
-    // ======================================================
-
-    match /assets/{assetId} {
-
-      allow read:
-        if signedIn();
-
-      allow create:
-        if (isAdmin() || isUser())
-        && request.resource.data.assetCode is string
-        && request.resource.data.assetName is string;
-
-      allow update:
-        if isAdmin() || isUser();
-
-      allow delete:
-        if isAdmin();
-
-    }
-
-    // ======================================================
-    // MAINTENANCE
-    // ======================================================
-
+    // ---------- laporan kerusakan / perawatan ----------
     match /maintenance/{id} {
 
-      allow read:
-        if signedIn();
+      allow read: if isStaffView()
+        || (isUserRole() && resource.data.diinputOleh == request.auth.uid);
 
-      allow create, update:
-        if isAdmin() || isUser();
+      allow create: if isDataEditor()
+        || (
+          inMyRooms(request.resource.data.kodeRuang)
+          && request.resource.data.keys().hasOnly([
+               'kodeRuang', 'assetId', 'namaBarang', 'keterangan', 'fotoUrl',
+               'status', 'tanggal', 'createdAt', 'diinputOleh', 'pelapor'
+             ])
+          && request.resource.data.diinputOleh == request.auth.uid
+          && request.resource.data.status == 'BARU'
+        );
 
-      allow delete:
-        if isAdmin();
-
+      allow update: if isDataEditor();
+      allow delete: if false;
     }
 
-    // ======================================================
-    // REPORTS
-    // ======================================================
+    // ---------- bangunan & pengadaan (admin) ----------
+    match /buildings/{id} {
+      allow read: if isStaffView();
+      allow write: if isDataEditor();
+    }
 
+    match /procurements/{id} {
+      allow read: if isStaffView();
+      allow write: if isDataEditor();
+    }
+
+    // ---------- laporan & master ----------
     match /reports/{id} {
-
-      allow read:
-        if signedIn();
-
-      allow write:
-        if isAdmin();
-
+      allow read: if isStaffView();
+      allow write: if isDataEditor();
     }
 
-    // ======================================================
-    // NOTIFICATIONS
-    // ======================================================
-
-    match /notifications/{id} {
-
-      allow read:
-        if signedIn();
-
-      allow create:
-        if isAdmin();
-
-      allow update:
-        if signedIn();
-
-      allow delete:
-        if isAdmin();
-
+    match /master/{document=**} {
+      allow read: if hasProfile();
+      allow write: if isAdmin();
     }
 
-    // ======================================================
-    // HISTORY
-    // ======================================================
-
-    match /history/{id} {
-
-      allow read:
-        if signedIn();
-
-      allow create:
-        if signedIn();
-
-      allow update, delete:
-        if isAdmin();
-
+    // ---------- log aktivitas ----------
+    match /logs/{id} {
+      allow create: if hasProfile();
+      allow read: if isStaffView();
+      allow update, delete: if false;
     }
 
-    // ======================================================
-    // AUDIT LOG
-    // ======================================================
-
-    match /audit_logs/{id} {
-
-      allow read:
-        if isAdmin() || isExecutive();
-
-      allow create:
-        if signedIn();
-
-      allow update, delete:
-        if false;
-
+    // ---------- ringkasan publik ----------
+    // Satu-satunya data yang boleh dibaca tanpa login. Isinya hanya angka agregat.
+    match /publicSummary/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isWaka();
+      allow delete: if false;
     }
 
-    // ======================================================
-    // BACKUP LOG
-    // ======================================================
-
-    match /backup_logs/{id} {
-
-      allow read:
-        if isAdmin();
-
-      allow write:
-        if isAdmin();
-
-    }
-
-    // ======================================================
-    // DASHBOARD CACHE
-    // ======================================================
-
-    match /dashboardCache/{id} {
-
-      allow read:
-        if true;
-
-      allow write:
-        if isAdmin();
-
-    }
-
-    // ======================================================
-    // SETTINGS
-    // ======================================================
-
-    match /settings/{id} {
-
-      allow read:
-        if signedIn();
-
-      allow write:
-        if isAdmin();
-
-    }
-
-    // ======================================================
-    // DEFAULT
-    // ======================================================
-
+    // ---------- selain itu: tutup ----------
     match /{document=**} {
-
-      allow read, write:
-        if false;
-
+      allow read, write: if false;
     }
-
   }
-
 }

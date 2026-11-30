@@ -78,8 +78,8 @@ export function escapeHtml(value) {
 /** Snapshot Firestore (atau array) -> array objek biasa */
 export function toRows(result) {
     if (!result) return [];
-    if (Array.isArray(result)) return result;
-    return result.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (Array.isArray(result)) return result.filter((row) => row?.deleted !== true);
+    return result.docs.map((d) => ({ id: d.id, ...d.data() })).filter((row) => row.deleted !== true);
 }
 
 export function formatTimestamp(timestamp) {

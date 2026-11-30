@@ -1,7 +1,7 @@
 export const PORTALS = {
   admin: { label: "Admin Sarpras", path: "/sarprasin/admin", roles: ["admin", "waka_sarpras", "staff", "arsiparis"] },
   executive: { label: "Eksekutif", path: "/sarprasin/executive", roles: ["admin", "waka_sarpras"] },
-  user: { label: "Pengguna", path: "/sarprasin/user", roles: ["guru", "wali_kelas", "viewer", "student"] }
+  user: { label: "Pengguna", path: "/sarprasin/user", roles: ["guru", "wali_kelas", "viewer"] }
 };
 export function defaultPath(role) {
   for (const portal of Object.values(PORTALS)) if (portal.roles.includes(role)) return portal.path;
@@ -13,6 +13,6 @@ export function safeNext(next, role) {
 export const ROLE_LABEL = {
   admin: "Admin Sarpras", waka_sarpras: "Wakil Kepala Sarpras", staff: "Staf Sarpras",
   arsiparis: "Arsiparis", operator: "Operator", guru: "Guru", wali_kelas: "Wali Kelas",
-  viewer: "Viewer", student: "Siswa"
+  viewer: "Viewer"
 };
 export function roleLabel(role) { return String(role || "Pengguna").replaceAll("_", " "); }

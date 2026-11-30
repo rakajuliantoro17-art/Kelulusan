@@ -133,7 +133,7 @@ function actionButtons(u) {
         `<button type="button" class="btn-mini" data-act="edit" data-id="${id}">Edit</button>`,
         USE_FUNCTIONS ? `<button type="button" class="btn-mini" data-act="password" data-id="${id}">Password</button>` : "",
         `<button type="button" class="btn-mini" data-act="reset" data-id="${id}" title="Kirim email atur ulang password">Email reset</button>`,
-        self ? "" : `<button type="button" class="btn-mini danger" data-act="delete" data-id="${id}">Hapus</button>`
+        self ? "" : `<button type="button" class="btn-mini danger" data-act="delete" data-id="${id}">Arsipkan</button>`
     ].join("");
 }
 
@@ -327,10 +327,10 @@ async function sendResetEmail(row) {
 
 async function deleteAccount(row) {
     if (!confirmDialog(
-        `Hapus akun "${row.name || row.email}" (${row.email}) secara permanen?\n\n` +
+        `Arsipkan akun "${row.name || row.email}" (${row.email}) dan nonaktifkan aksesnya?\n\n` +
         (USE_FUNCTIONS
             ? "Akun login dan profilnya akan dihapus dan tidak bisa dikembalikan."
-            : "Profilnya dihapus sehingga tidak bisa masuk lagi (akun login di Firebase Authentication tidak ikut terhapus). Alternatif: set status Nonaktif lewat Edit.")
+            : "Profilnya diarsipkan dan dinonaktifkan. Akun login di Firebase Authentication tetap ada untuk menjaga jejak audit.")
     )) return;
 
     if (USE_FUNCTIONS) {

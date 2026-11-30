@@ -23,7 +23,7 @@ import {
 import {
     db,
     collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-    query, where, orderBy, limit
+    query, where, orderBy, limit, writeBatch
 } from "./firebase.firestore.js";
 
 import {
@@ -117,7 +117,57 @@ export async function update(collectionName, id, data) {
 }
 
 export async function remove(collectionName, id) {
-    return await deleteDoc(doc(db, collectionName, id));
+    const actor = auth.currentUser?.uid;
+    if (!actor) throw new Error("Sesi login berakhir. Masuk kembali sebelum mengarsipkan data.");
+
+    const now = new Date().toISOString();
+    const changes = {
+        deleted: true,
+        deletedAt: now,
+        deletedBy: actor,
+        updatedAt: now,
+        updatedBy: actor
+    };
+    if (collectionName === COLLECTION.USERS) changes.status = "nonaktif";
+
+    const batch = writeBatch(db);
+    batch.update(doc(db, collectionName, id), changes);
+    batch.set(doc(collection(db, COLLECTION.LOGS)), {
+        action: "SOFT_DELETE",
+        collection: collectionName,
+        documentId: id,
+        user: actor,
+        timestamp: now,
+        changes: { deleted: true }
+    });
+    await batch.commit();
+}
+
+export async function restore(collectionName, id) {
+    const actor = auth.currentUser?.uid;
+    if (!actor) throw new Error("Sesi login berakhir. Masuk kembali sebelum memulihkan data.");
+
+    const now = new Date().toISOString();
+    const changes = {
+        deleted: false,
+        deletedAt: null,
+        deletedBy: null,
+        updatedAt: now,
+        updatedBy: actor
+    };
+    if (collectionName === COLLECTION.USERS) changes.status = "aktif";
+
+    const batch = writeBatch(db);
+    batch.update(doc(db, collectionName, id), changes);
+    batch.set(doc(collection(db, COLLECTION.LOGS)), {
+        action: "RESTORE",
+        collection: collectionName,
+        documentId: id,
+        user: actor,
+        timestamp: now,
+        changes: { deleted: false }
+    });
+    await batch.commit();
 }
 
 export async function getWhere(collectionName, field, operator, value) {

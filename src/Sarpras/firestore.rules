@@ -44,7 +44,7 @@ service cloud.firestore {
     function isWaka()       { return role() == 'waka_sarpras'; }
     function isDataEditor() { return role() in ['admin', 'staff', 'arsiparis']; }
     function isStaffView()  { return role() in ['admin', 'waka_sarpras', 'staff', 'arsiparis']; }
-    function isUserRole()   { return role() in ['operator', 'guru', 'wali_kelas', 'viewer', 'student']; }
+    function isUserRole()   { return role() in ['operator', 'guru', 'wali_kelas', 'viewer']; }
 
     function myRooms() {
       return userDoc().data.get('ruangan', []);
@@ -59,13 +59,15 @@ service cloud.firestore {
     // (supaya tidak ada yang bisa menaikkan role-nya sendiri).
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if false;
     }
 
     // ---------- ruangan ----------
     match /rooms/{id} {
       allow read: if hasProfile();
-      allow write: if isDataEditor();
+      allow create, update: if isDataEditor();
+      allow delete: if false;
     }
 
     // ---------- aset / inventaris ----------
@@ -101,7 +103,7 @@ service cloud.firestore {
                .hasOnly(['kodeKondisi', 'keterangan', 'fotoUrl', 'updatedAt', 'diubahOleh'])
         );
 
-      allow delete: if isAdmin();
+      allow delete: if false;
     }
 
     // ---------- laporan kerusakan / perawatan ----------
@@ -121,7 +123,8 @@ service cloud.firestore {
           && request.resource.data.status == 'BARU'
         );
 
-      allow update, delete: if isDataEditor();
+      allow update: if isDataEditor();
+      allow delete: if false;
     }
 
     // ---------- bangunan & pengadaan (admin) ----------
@@ -157,7 +160,8 @@ service cloud.firestore {
     // Satu-satunya data yang boleh dibaca tanpa login. Isinya hanya angka agregat.
     match /publicSummary/{id} {
       allow read: if true;
-      allow write: if isAdmin() || isWaka();
+      allow create, update: if isAdmin() || isWaka();
+      allow delete: if false;
     }
 
     // ---------- selain itu: tutup ----------
