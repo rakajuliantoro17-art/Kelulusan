@@ -2,7 +2,7 @@
 ==========================================================
 /api/qr  (peran: komisi, kesiswaan, walikelas)
 GET  ?kelas=X-1        -> daftar siswa kelas + kode QR untuk dicetak (kelas=semua: hanya Komisi/Kesiswaan)
-POST { kode: "SSK1.<NIS>.<tanda>" } -> identitas siswa (nama, kelas, foto) untuk verifikasi visual
+POST { kode: "SSK2.<NIS>.<tanda>" } -> identitas siswa (nama, kelas, foto) untuk verifikasi visual
 
 Isi QR hanya NIS + tanda tangan (HMAC). Nama TIDAK ada di dalam QR: siapa pun yang memindai tanpa
 akun yang berwenang hanya melihat deretan kode. Nama baru tampil setelah server memverifikasi kode dan sesi.
@@ -18,7 +18,7 @@ const { verifyAdmin, signingSecret } = require("../../admin-auth");
 const PREFIX = "SSK1";
 
 function tanda(nis) {
-    return crypto.createHmac("sha256", String(signingSecret()) + "|qr1").update("qr1|" + nis).digest("hex").slice(0, 10).toUpperCase();
+    return crypto.createHmac("sha256", String(signingSecret()) + "|qr1").update("qr1|" + nis).digest("hex").slice(0, 32).toUpperCase();
 }
 function kodeUntuk(nis) { return `${PREFIX}.${nis}.${tanda(nis)}`; }
 function sama(a, b) {
@@ -26,7 +26,7 @@ function sama(a, b) {
     return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 function urai(kode) {
-    const m = /^SSK1\.([A-Za-z0-9\-_]{1,24})\.([0-9A-F]{10})$/.exec(String(kode || "").trim());
+    const m = /^SSK1\.([A-Za-z0-9\-_]{1,24})\.([0-9A-F]{32})$/.exec(String(kode || "").trim());
     if (!m) return null;
     return sama(tanda(m[1]), m[2]) ? m[1] : null;
 }

@@ -1,8 +1,7 @@
 /*
 ==========================================================
-GET /api/cek-poin?nis=<NIS>  atau  ?kode=<isi QR kartu siswa>
-Siswa melihat poin & riwayat pelanggarannya sendiri.
-Pencarian harus cocok persis dengan NIS.
+GET /api/cek-poin?kode=<isi QR bertanda tangan pada kartu siswa>
+Akses publik hanya melalui QR bertanda tangan; NIS tidak boleh dipakai untuk mengambil riwayat publik.
 ==========================================================
 */
 const K = require("./_lib/kesiswaan");
@@ -18,14 +17,17 @@ module.exports = async (req, res) => {
         return res.status(405).json({ success: false, message: "Metode tidak diizinkan." });
     }
 
-    let key;
-    if (req.query.kode) {                       // dari pindai QR kartu: tanda tangan diperiksa, lalu sama seperti NIS
-        key = QR.urai(req.query.kode);
-        if (!key) return res.status(422).json({ success: false, message: "QR tidak dikenali. Pastikan yang dipindai adalah QR pada kartu siswa SMAN 1 Sooko." });
-    } else key = K.cleanNIS(req.query.nis);
-
-    if (key.length < 4) {
-        return res.status(400).json({ success: false, message: "Masukkan NIS minimal 4 digit." });
+    const kode = String((req.query && req.query.kode) || "");
+    if (!kode) {
+        return res.status(400).json({
+            success: false,
+            code: "QR_REQUIRED",
+            message: "Untuk menjaga privasi siswa, pencarian publik dengan NIS tidak tersedia. Gunakan QR bertanda tangan pada kartu siswa."
+        });
+    }
+    const key = QR.urai(kode);
+    if (!key) {
+        return res.status(422).json({ success: false, message: "QR tidak dikenali. Pastikan yang dipindai adalah QR terbaru pada kartu siswa SMAN 1 Sooko." });
     }
 
     try {
@@ -49,7 +51,6 @@ module.exports = async (req, res) => {
             mode: sheets.mode(),
             data: {
                 nama: found.nama,
-                nis: found.nis,
                 kelas: found.kelas,
                 periode: ay.label,
                 totalPoin: total,

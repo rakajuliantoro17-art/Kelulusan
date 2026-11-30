@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Cek Poin Siswa | SMAN 1 Sooko Mojokerto</title>
-    <meta name="description" content="Cek poin pelanggaran dan riwayat kedisiplinan siswa SMAN 1 Sooko dengan NIS.">
+    <meta name="description" content="Cek poin pelanggaran siswa dengan memindai QR bertanda tangan pada kartu siswa.">
     <meta name="theme-color" content="#0F4C81">
 
     <!-- ANTI-FLASH THEME INIT -->
@@ -52,7 +52,7 @@
             <img src="/assets/shared/logos/sman1-sooko.png" alt="Logo SMAN 1 Sooko" class="logo">
             <span class="kd-eyebrow">Gerakan Disiplin Sekolah · Transparansi</span>
             <h1>Cek <span>Poin Siswa</span></h1>
-            <p>Masukkan NIS untuk melihat poin dan riwayat pelanggaran.</p>
+            <p>Pindai QR bertanda tangan pada kartu siswa untuk melihat poin dan riwayat pelanggaran.</p>
         </div>
     </header>
 
@@ -60,11 +60,11 @@
 
         <section class="kd-card kd-search-card" aria-labelledby="cpTitle">
             <h2 class="kd-card-title" id="cpTitle">Cek Poin Pelanggaran</h2>
-            <p class="kd-card-sub">Poin dihitung kumulatif sejak 1 Juli (awal tahun ajaran).</p>
+            <p class="kd-card-sub">Poin dihitung kumulatif sejak 1 Juli (awal tahun ajaran). NIS saja tidak dapat membuka data siswa.</p>
             <form id="cpForm" novalidate>
-                <label class="kd-sr" for="keyword">NIS</label>
-                <input class="kd-input" id="keyword" name="keyword" type="text" inputmode="numeric"
-                       placeholder="Masukkan NIS" autocomplete="off" required>
+                <label class="kd-sr" for="keyword">Kode QR kartu siswa</label>
+                <input class="kd-input" id="keyword" name="keyword" type="text" inputmode="text"
+                       placeholder="SSK2.NIS.TANDA_TANGAN" autocomplete="off" required>
                 <button type="submit" class="kd-btn kd-btn--primary" id="cpBtn">Cari →</button>
             </form>
         </section>
