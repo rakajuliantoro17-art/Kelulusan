@@ -9,7 +9,7 @@ Tidak menimpa dokumen yang sudah ada.
 */
 
 import {
-    createWithId, getById, getAll, create, COLLECTION
+    createWithId, getById, getAll, create, getCurrentUser, COLLECTION
 } from "../../../services/firebase/index.js";
 import { initAdminPage, setText } from "../shared/admin-shell.js";
 
@@ -26,7 +26,8 @@ initAdminPage({
         setText("impAssets", seed.assets.length);
         document.getElementById("importPanel").hidden = false;
 
-        document.getElementById("importBtn").addEventListener("click", () => runImport(seed));\n        document.getElementById("backupBtn").addEventListener("click", () => exportBackup());
+        document.getElementById("importBtn").addEventListener("click", () => runImport(seed));
+        document.getElementById("backupBtn").addEventListener("click", () => exportBackup());
 
         const bld = (await import("../../data/seed-bangunan.json")).default;
         setText("impBld", bld.buildings.length);
