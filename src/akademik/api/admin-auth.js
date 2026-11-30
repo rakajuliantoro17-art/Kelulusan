@@ -44,9 +44,7 @@ const TTL_SECONDS = 8 * 60 * 60;
 const MAX_FAILS = 5;
 const WINDOW_SECONDS = 10 * 60;
 
-// Default sementara -- lihat catatan di atas. Untuk mengganti,
-// isi ADMIN_USERNAME / ADMIN_PASSWORD di Environment Variable
-// Vercel (nilainya akan menggantikan default ini).
+// Nama akun boleh memakai nilai bawaan; kata sandi dan signing secret wajib dari environment.
 const DEFAULT_USERNAME = "admin";
 
 const memFails = new Map();
