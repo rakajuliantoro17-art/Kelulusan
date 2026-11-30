@@ -87,7 +87,10 @@
             input.focus();
             return;
         }
-        cari("kode=" + encodeURIComponent(key.toUpperCase()));
+        const parts = key.trim().split(".");
+        parts[0] = "SSK2";
+        parts[2] = parts[2].toUpperCase();
+        cari("kode=" + encodeURIComponent(parts.join(".")));
     });
 
     /* ---------- Pindai QR kartu (diproses di perangkat; hanya teks QR yang dikirim) ---------- */
