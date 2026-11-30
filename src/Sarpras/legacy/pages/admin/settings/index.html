@@ -52,6 +52,15 @@
             <p>Backup cloud manual membuat arsip NDJSON terkompresi di Firebase Storage privat sekolah. Fungsi terjadwal juga membuat backup otomatis setiap hari pukul 02.00 WIB dan menghapus arsip yang lebih lama dari 30 hari. Backup mencakup profil dan log. Gunakan Firebase Admin SDK untuk mengunduh arsip; pemulihan otomatis belum tersedia.</p>
             <button type="button" class="btn-ghost" id="cloudBackupBtn">☁️ Buat backup cloud</button>
             <p class="hint" id="cloudBackupMsg" role="status"></p>
+            <hr>
+            <p>Restore cloud hanya untuk admin. Arsip divalidasi sebelum penulisan; dokumen ber-ID sama ditimpa, dokumen lain tetap ada, dan log lama tidak ditimpa.</p>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+                <button type="button" class="btn-ghost" id="cloudBackupListBtn">↻ Muat daftar backup cloud</button>
+                <label for="cloudBackupSelect">Arsip:</label>
+                <select id="cloudBackupSelect" aria-label="Pilih arsip backup cloud"></select>
+                <button type="button" class="btn-ghost" id="cloudRestoreBtn" disabled>↩️ Pulihkan arsip cloud</button>
+            </div>
+            <p class="hint" id="cloudRestoreMsg" role="status"></p>
         </div>
     </div>
 
