@@ -54,8 +54,7 @@ function renderPreview(label,from,to) {
 function csvCell(value) { return '"'+String(value??"").replace(/"/g,'""')+'"'; }
 function downloadCsv(label,rows,fields) {
   const lines=[fields.map(([,title])=>csvCell(title)).join(","),...rows.map(row=>fields.map(([key])=>csvCell(row[key])).join(","))];
-  const blob=new Blob(["\uFEFF"+lines.join("\r
-")],{type:"text/csv;charset=utf-8"});
+  const blob=new Blob(["\uFEFF"+lines.join("\\r\\n")],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob), a=document.createElement("a");
   a.href=url;a.download=`laporan-${currentType}-${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
 }
