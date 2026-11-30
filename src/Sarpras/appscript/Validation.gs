@@ -18,7 +18,7 @@ function validateDatabase() {
       "Validasi database dimulai."
     );
 
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const ss = getActiveSarprasSpreadsheet();
     const sheet = ss.getSheetByName("Data Aset");
 
     if (!sheet) {

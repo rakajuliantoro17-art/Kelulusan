@@ -22,7 +22,7 @@
 
 const APP_NAME = "Sarprasin";
 const APP_VERSION = "2.0.0";
-const APP_STATUS = "Production";
+const APP_STATUS = "Development — Apps Script integrations are not configured.";
 
 /* =====================================================
    ON OPEN
@@ -86,7 +86,7 @@ function healthCheck() {
 
   return {
 
-      status: "OK",
+      status: "OK_WITH_LIMITATIONS",\n\n      integrations: { firebaseSync: "not_configured", cloudBackup: "not_configured" },
 
       app: APP_NAME,
 

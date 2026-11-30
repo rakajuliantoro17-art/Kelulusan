@@ -11,79 +11,9 @@ const RESTORE_SHEET = "Data Aset";
 ===================================================== */
 
 function restoreData() {
-
-  try {
-
-    logInfo(
-      "Restore",
-      "Memulai proses restore"
-    );
-
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-
-    const sheet = ss.getSheetByName(RESTORE_SHEET);
-
-    if (!sheet) {
-
-      throw new Error("Sheet Data Aset tidak ditemukan.");
-
-    }
-
-    const values = sheet.getDataRange().getValues();
-
-    if (values.length <= 1) {
-
-      SpreadsheetApp.getUi().alert(
-        "Tidak ada data untuk direstore."
-      );
-
-      return;
-
-    }
-
-    const headers = values.shift();
-
-    let total = 0;
-
-    values.forEach(row => {
-
-      const asset = mapRestoreAsset(headers, row);
-
-      // ==============================================
-      // TODO
-      // Kirim ke Firebase melalui REST API /
-      // Cloud Function
-      // ==============================================
-
-      total++;
-
-    });
-
-    logSuccess(
-      "Restore",
-      total + " data siap direstore."
-    );
-
-    SpreadsheetApp.getUi().alert(
-      "Restore selesai.\n\n" +
-      "Total Data : " + total
-    );
-
-  }
-
-  catch(err){
-
-    logError(
-      "Restore",
-      err
-    );
-
-    SpreadsheetApp.getUi().alert(
-      err.toString()
-    );
-
-  }
-
+  const message = "Restore belum dijalankan. Integrasi Firebase belum dikonfigurasi; gunakan Arsip Data di SARPRASIN untuk pemulihan dokumen.";
+  logWarning("Restore", message);
+  SpreadsheetApp.getUi().alert(message);
 }
 
 /* =====================================================

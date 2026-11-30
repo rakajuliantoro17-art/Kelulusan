@@ -11,80 +11,9 @@ const ASSET_SHEET = "Data Aset";
 ===================================================== */
 
 function startMigration() {
-
-  try {
-
-    logInfo(
-      "Migration",
-      "Memulai proses migrasi Spreadsheet → Firebase"
-    );
-
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sheet = ss.getSheetByName(ASSET_SHEET);
-
-    if (!sheet) {
-      throw new Error("Sheet Data Aset tidak ditemukan.");
-    }
-
-    const data = sheet.getDataRange().getValues();
-
-    if (data.length <= 1) {
-      SpreadsheetApp.getUi().alert("Tidak ada data untuk dimigrasikan.");
-      return;
-    }
-
-    const headers = data.shift();
-
-    const migrated = [];
-    const failed = [];
-
-    data.forEach((row, index) => {
-
-      try {
-
-        const asset = mapAsset(headers, row);
-
-        // ==================================================
-        // TODO :
-        // Kirim asset ke Firebase
-        // menggunakan REST API / Cloud Function
-        // ==================================================
-
-        migrated.push(asset.kodeBarang);
-
-      } catch (err) {
-
-        failed.push({
-          row: index + 2,
-          error: err.toString()
-        });
-
-      }
-
-    });
-
-    logSuccess(
-      "Migration",
-      migrated.length + " data siap dimigrasikan"
-    );
-
-    SpreadsheetApp.getUi().alert(
-      "Migrasi selesai\n\n" +
-      "Berhasil : " + migrated.length +
-      "\nGagal : " + failed.length
-    );
-
-  } catch (err) {
-
-    logError(
-      "Migration",
-      err
-    );
-
-    SpreadsheetApp.getUi().alert(err.toString());
-
-  }
-
+  const message = "Migrasi belum dijalankan. Integrasi Firebase perlu endpoint dan otorisasi yang belum dikonfigurasi.";
+  logWarning("Migration", message);
+  SpreadsheetApp.getUi().alert(message);
 }
 
 /* =====================================================

@@ -117,3 +117,18 @@ test("legacy Apps Script menu does not claim an unconfigured sync or data backup
   assert.doesNotMatch(backup, /Backup Engine aktif\./);
   assert.doesNotMatch(backup, /SPREADSHEET_ID/);
 });
+
+test("Apps Script reports integration limits and does not claim migration, restore, or cloud backup succeeded", () => {
+  const code = read("src/Sarpras/appscript/Code.gs");
+  const migration = read("src/Sarpras/appscript/Migration.gs");
+  const restore = read("src/Sarpras/appscript/Restore.gs");
+  const scheduler = read("src/Sarpras/appscript/Scheduler.gs");
+  assert.match(code, /OK_WITH_LIMITATIONS/);
+  assert.match(code, /getActiveSarprasSpreadsheet/);
+  assert.match(migration, /Migrasi belum dijalankan/);
+  assert.doesNotMatch(migration, /Migrasi selesai/);
+  assert.match(restore, /Restore belum dijalankan/);
+  assert.doesNotMatch(restore, /Restore selesai/);
+  assert.match(scheduler, /Backup terjadwal belum tersedia/);
+  assert.doesNotMatch(scheduler, /Semua trigger berhasil dibuat/);
+});

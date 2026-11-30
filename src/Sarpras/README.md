@@ -31,6 +31,6 @@ Aplikasi legacy Sarprasin dibangun ke rute `/sarprasin`. Pengaturan Firebase dis
 
 ## Status integrasi eksternal
 
-Google Apps Script/Spreadsheet memiliki service dan template workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Menu Apps Script lama tidak melakukan sinkronisasi atau backup data; pesan keberhasilannya sudah diganti agar menyatakan integrasi belum dikonfigurasi. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
+Google Apps Script/Spreadsheet memiliki service dan template workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Menu Apps Script lama menyatakan sinkronisasi/migrasi/restore/backup cloud belum tersedia sampai endpoint dan otorisasi Firebase dikonfigurasi; menu tidak lagi menampilkan sukses palsu. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
 
 Backup cloud terjadwal dan pemulihan otomatis belum diaktifkan. Pemindaian QR memerlukan izin kamera pada perangkat pengguna. File JSON lokal bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan. Uji proses pemulihan non-produksi sebelum mengandalkannya untuk pemulihan bencana.

@@ -8,20 +8,9 @@
 ===================================================== */
 
 function createDailyBackupTrigger() {
-
-  deleteTriggerByHandler("backupNow");
-
-  ScriptApp.newTrigger("backupNow")
-    .timeBased()
-    .everyDays(1)
-    .atHour(1) // 01.00 WIB
-    .create();
-
-  logSuccess(
-    "Scheduler",
-    "Daily Backup Trigger dibuat."
-  );
-
+  const message = "Backup terjadwal belum tersedia. Backup Apps Script belum terhubung ke Firebase.";
+  logWarning("Scheduler", message);
+  SpreadsheetApp.getUi().alert(message);
 }
 
 /* =====================================================
@@ -71,17 +60,9 @@ function createReportTrigger() {
 ===================================================== */
 
 function createAllTriggers() {
-
-  createDailyBackupTrigger();
-
-  createValidationTrigger();
-
-  createReportTrigger();
-
   SpreadsheetApp.getUi().alert(
-    "Semua trigger berhasil dibuat."
+    "Trigger otomatis belum diaktifkan. Validasi dan laporan Apps Script masih bekerja pada spreadsheet aktif; backup cloud belum tersedia."
   );
-
 }
 
 /* =====================================================

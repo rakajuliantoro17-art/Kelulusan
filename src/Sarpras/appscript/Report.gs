@@ -18,7 +18,7 @@ function generateSummaryReport() {
       "Generate Summary Report"
     );
 
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const ss = getActiveSarprasSpreadsheet();
 
     const assetSheet = ss.getSheetByName("Data Aset");
 
