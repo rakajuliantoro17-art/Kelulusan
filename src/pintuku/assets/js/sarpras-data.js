@@ -62,6 +62,8 @@
   };
 
   const setDataState = (connected, message) => {
+    // Admin inventory has a separate request and owns its connection badge.
+    if (document.getElementById("inventoryConnection")) return;
     const badge = all(".sp-preview")[0];
     if (badge) {
       badge.textContent = message;
