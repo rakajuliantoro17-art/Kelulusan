@@ -15,10 +15,15 @@ const PAGE_SIZE = 400;
 function createBackupService({ db, bucket, now = () => new Date() }) {
     if (!db || !bucket) throw new TypeError("Firestore dan Storage bucket wajib tersedia.");
 
-    async function runFullBackup({ uid }) {
+    async function runFullBackup({ uid, idempotencyKey = null }) {
         const createdAt = now();
-        const backupId = createdAt.toISOString().replace(/[:.]/g, "-") + "-" + randomUUID();
-        const objectPath = `sarprasin/backups/${createdAt.toISOString().slice(0, 10)}/${backupId}.jsonl.gz`;
+        const date = createdAt.toISOString().slice(0, 10);
+        const key = idempotencyKey == null ? randomUUID() : String(idempotencyKey);
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(key)) {
+            throw new TypeError("Kunci backup tidak valid.");
+        }
+        const backupId = `${date}-${key}`;
+        const objectPath = `sarprasin/backups/${date}/${backupId}.jsonl.gz`;
         const file = bucket.file(objectPath);
         const counts = Object.fromEntries(COLLECTIONS.map((name) => [name, 0]));
         let totalDocuments = 0;
