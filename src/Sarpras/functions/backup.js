@@ -116,9 +116,18 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
         const file = bucket.file(objectPath);
         const counts = Object.fromEntries(COLLECTIONS.map((name) => [name, 0]));
         let totalDocuments = 0;
+        let uncompressedBytes = 0;
+        const jsonLine = (record) => {
+            const line = JSON.stringify(record) + "\n";
+            uncompressedBytes += Buffer.byteLength(line, "utf8");
+            if (uncompressedBytes > RESTORE_UNCOMPRESSED_LIMIT) {
+                throw new Error("Backup cloud melebihi batas 256 MB untuk pemulihan.");
+            }
+            return line;
+        };
 
         async function* records() {
-            yield JSON.stringify({
+            yield jsonLine({
                 recordType: "metadata",
                 schemaVersion: 2,
                 application: "SARPRASIN",
@@ -135,7 +144,7 @@ function createBackupService({ db, bucket, now = () => new Date() }) {
                     const page = await query.get();
                     if (page.empty) break;
                     for (const document of page.docs) {
-                        yield JSON.stringify({
+                        yield jsonLine({
                             recordType: "document",
                             collection: name,
                             id: document.id,
