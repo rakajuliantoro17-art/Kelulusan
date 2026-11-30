@@ -255,7 +255,7 @@ export async function deleteFile(path) {
 
 const BACKUP_COLLECTIONS = Object.freeze(Object.values(COLLECTION));
 
-function encodeBackupValue(value) {
+export function encodeBackupValue(value) {
     if (value instanceof Timestamp) {
         return { $sarprasBackupType: "timestamp", seconds: value.seconds, nanoseconds: value.nanoseconds };
     }
