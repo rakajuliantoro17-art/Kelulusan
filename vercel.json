@@ -572,10 +572,6 @@
       "destination": "/src/pintuku/dashboard/tata-usaha-visitor.html"
     },
     {
-      "source": "/",
-      "destination": "/src/pintuku/dashboard/index.html"
-    },
-    {
       "source": "/api/kesiswaan/admin-auth",
       "destination": "/api/kesiswaan?op=admin-auth"
     },
