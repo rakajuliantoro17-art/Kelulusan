@@ -127,6 +127,7 @@ jobs:
           node --check src/pintuku/assets/js/sarpras-shell.js
           node --check src/pintuku/assets/js/sarpras-i18n.js
           node --check src/server/api/sarpras-auth.js
+          node --check src/server/api/sarpras-auth.test.js
           node --check src/pintuku/assets/js/tu-invite.js
           node --check src/pintuku/assets/js/tata-usaha-front-office.js
           node --check src/pintuku/assets/js/tata-usaha-lobby.js
@@ -233,6 +234,9 @@ jobs:
 
       - name: Run TU bootstrap security tests
         run: node --test src/TU/tests/tu-bootstrap-static.test.js
+
+      - name: Run Sarpras read-only API security tests
+        run: node --test src/server/api/sarpras-auth.test.js
 
       - name: Success
         run: echo "Integrated project verification completed."
