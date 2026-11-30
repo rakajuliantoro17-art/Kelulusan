@@ -61,7 +61,7 @@ function createReportTrigger() {
 
 function createAllTriggers() {
   SpreadsheetApp.getUi().alert(
-    "Trigger otomatis belum diaktifkan. Validasi dan laporan Apps Script masih bekerja pada spreadsheet aktif; backup cloud belum tersedia."
+    "Trigger otomatis belum diaktifkan. Jalankan validasi/laporan secara manual; backup cloud belum tersedia."
   );
 }
 

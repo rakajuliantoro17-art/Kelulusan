@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import path from "node:path";
+import path from "node:path";\nimport { Script } from "node:vm";
 
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -131,4 +131,15 @@ test("Apps Script reports integration limits and does not claim migration, resto
   assert.doesNotMatch(restore, /Restore selesai/);
   assert.match(scheduler, /Backup terjadwal belum tersedia/);
   assert.doesNotMatch(scheduler, /Semua trigger berhasil dibuat/);
+});
+
+test("Apps Script source parses and no longer depends on a removed spreadsheet ID", () => {
+  const names = ["Backup", "Code", "Logger", "Migration", "Report", "Restore", "Scheduler", "Sync", "Validation"];
+  for (const name of names) {
+    const file = `src/Sarpras/appscript/${name}.gs`;
+    const source = read(file);
+    assert.doesNotThrow(() => new Script(source, { filename: file }), file);
+    assert.doesNotMatch(source, /SPREADSHEET_ID|openById\(/);
+  }
+  assert.match(read("src/Sarpras/appscript/Code.gs"), /getActiveSarprasSpreadsheet/);
 });

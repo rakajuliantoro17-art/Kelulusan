@@ -110,7 +110,7 @@ function generateSummaryReport() {
       err
     );
 
-    SpreadsheetApp.getUi().alert(err.toString());
+    try { SpreadsheetApp.getUi().alert(err.toString()); } catch (_) {}
 
   }
 
