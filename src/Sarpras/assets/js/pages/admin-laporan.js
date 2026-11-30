@@ -33,7 +33,9 @@ async function generate(uid,role) {
     currentRows=rows;
     renderPreview(spec.label,from,to);
     const now=new Date().toISOString();
-    if (["admin","staff","arsiparis"].includes(role)) {\n      await create(COLLECTION.REPORTS,{type,label:spec.label,from:from||null,to:to||null,rowCount:rows.length,createdBy:uid,createdAt:now,format:"CSV",deleted:false});\n    }
+    if (["admin","staff","arsiparis"].includes(role)) {
+      await create(COLLECTION.REPORTS,{type,label:spec.label,from:from||null,to:to||null,rowCount:rows.length,createdBy:uid,createdAt:now,format:"CSV",deleted:false});
+    }
     downloadCsv(spec.label,rows,currentFields);
     setText("reportMsg",`${rows.length} baris ${spec.label.toLowerCase()} dibuat. File CSV diunduh; gunakan Cetak / PDF untuk salinan cetak.`);
     await loadHistory();
@@ -52,7 +54,8 @@ function renderPreview(label,from,to) {
 function csvCell(value) { return '"'+String(value??"").replace(/"/g,'""')+'"'; }
 function downloadCsv(label,rows,fields) {
   const lines=[fields.map(([,title])=>csvCell(title)).join(","),...rows.map(row=>fields.map(([key])=>csvCell(row[key])).join(","))];
-  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const blob=new Blob(["\uFEFF"+lines.join("\r
+")],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob), a=document.createElement("a");
   a.href=url;a.download=`laporan-${currentType}-${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
 }
