@@ -48,3 +48,24 @@ test("student remains limited to the public catalog", () => {
   assert.doesNotMatch(read("src/Sarpras/rules/firestore.rules"), /'student'/);
   assert.match(read("src/server/api/sarpras-auth.js"), /student/);
 });
+
+test("maintenance status updates are atomic and audited", () => {
+  const service = read("src/Sarpras/firebase/index.js");
+  const page = read("src/Sarpras/assets/js/pages/admin-maintenance.js");
+  assert.match(service, /export async function updateMaintenance\(id, data\)/);
+  assert.match(service, /action: "MAINTENANCE_UPDATE"/);
+  assert.match(service, /status: \{ from: previousStatus \?\? null, to: changes\.status \}/);
+  assert.match(page, /await updateMaintenance\(row\.id/);
+  assert.match(page, /row\.updatedAt=new Date\(\)\.toISOString\(\)/);
+});
+
+test("reports export CSV, filter uncertain dates out of bounded ranges, and hide asset value for non-admin roles", () => {
+  const page = read("src/Sarpras/assets/js/pages/admin-laporan.js");
+  const html = read("src/Sarpras/legacy/pages/admin/laporan/index.html");
+  assert.match(page, /if \(\(from \|\| to\) && !date\) return false/);
+  assert.match(page, /key!==\"nilaiPerolehan\" \|\| role===\"admin\"/);
+  assert.match(page, /downloadCsv\(spec\.label,rows,currentFields\)/);
+  assert.match(page, /window\.print\(\)/);
+  assert.match(html, /Buat &amp; unduh CSV/);
+  assert.match(html, /Cetak \/ PDF/);
+});
