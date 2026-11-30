@@ -2,18 +2,6 @@
  * ==========================================================
  * SARPRASIN 2.0
  * Cloud Functions entry point
- * File : functions/index.js
- *
- * Fungsi manajemen akun (khusus Admin):
- *   createUserAccount, updateUserAccount,
- *   setUserPassword,  deleteUserAccount
- *
- * Region harus sama dengan FUNCTIONS_REGION di
- * src/services/firebase/firebase.functions.js
- *
- * Catatan: file functions lain di folder ini (backup.js,
- * exportPdf.js, syncSpreadsheet.js, webhook.js) belum
- * diekspor dari sini, jadi belum ikut ter-deploy.
  * ==========================================================
  */
 
@@ -22,27 +10,27 @@
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
+const { getStorage } = require("firebase-admin/storage");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 
 const { createHandlers, AppError } = require("./userAdmin");
+const { createBackupService } = require("./backup");
 
 initializeApp();
 
-const handlers = createHandlers({
-    auth: getAuth(),
-    db: getFirestore()
-});
+const db = getFirestore();
+const handlers = createHandlers({ auth: getAuth(), db });
+const backupService = createBackupService({ db, bucket: getStorage().bucket() });
 
 const OPTIONS = {
-    region: "asia-southeast2",   // Jakarta
-    maxInstances: 5,             // batasi biaya jika ada lonjakan
+    region: "asia-southeast2",
+    maxInstances: 5,
     cors: true
 };
 
 function guarded(name) {
     return onCall(OPTIONS, async (request) => {
-
         if (!request.auth) {
             throw new HttpsError("unauthenticated", "Silakan login terlebih dahulu.");
         }
@@ -68,3 +56,27 @@ exports.createUserAccount = guarded("createUserAccount");
 exports.updateUserAccount = guarded("updateUserAccount");
 exports.setUserPassword = guarded("setUserPassword");
 exports.deleteUserAccount = guarded("deleteUserAccount");
+
+exports.createSarprasBackup = onCall({
+    ...OPTIONS,
+    maxInstances: 1,
+    memory: "1GiB",
+    timeoutSeconds: 540
+}, async (request) => {
+    if (!request.auth) {
+        throw new HttpsError("unauthenticated", "Silakan login terlebih dahulu.");
+    }
+
+    const profileSnapshot = await db.doc(`users/${request.auth.uid}`).get();
+    const profile = profileSnapshot.exists ? profileSnapshot.data() : null;
+    if (!profile || profile.role !== "admin" || profile.status === "nonaktif" || profile.deleted === true) {
+        throw new HttpsError("permission-denied", "Hanya Admin aktif yang boleh membuat backup cloud.");
+    }
+
+    try {
+        return await backupService.runFullBackup({ uid: request.auth.uid });
+    } catch (error) {
+        logger.error("createSarprasBackup gagal", { uid: request.auth.uid, error });
+        throw new HttpsError("internal", "Backup cloud gagal. Periksa konfigurasi Firebase Storage dan coba lagi.");
+    }
+});

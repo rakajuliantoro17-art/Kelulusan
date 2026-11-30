@@ -1,15 +1,11 @@
 /*
 ==========================================================
 SARPRASIN v2.0 - Settings (khusus admin)
-File : src/assets/js/pages/admin-settings.js
-
-Termasuk impor data awal dari spreadsheet (seed-awal.json).
-Tidak menimpa dokumen yang sudah ada.
 ==========================================================
 */
 
 import {
-    createWithId, getById, getAll, create, getCurrentUser, COLLECTION
+    createWithId, getById, getAll, create, getCurrentUser, COLLECTION, callFunction
 } from "../../../services/firebase/index.js";
 import { initAdminPage, setText } from "../shared/admin-shell.js";
 
@@ -28,6 +24,7 @@ initAdminPage({
 
         document.getElementById("importBtn").addEventListener("click", () => runImport(seed));
         document.getElementById("backupBtn").addEventListener("click", () => exportBackup());
+        document.getElementById("cloudBackupBtn").addEventListener("click", () => createCloudBackup());
 
         const bld = (await import("../../data/seed-bangunan.json")).default;
         setText("impBld", bld.buildings.length);
@@ -37,10 +34,8 @@ initAdminPage({
 });
 
 async function runImport(seed) {
-
     const btn = document.getElementById("importBtn");
     const msg = document.getElementById("importMsg");
-
     if (!window.confirm(`Impor ${seed.rooms.length} ruangan dan ${seed.assets.length} barang sekarang?`)) return;
 
     btn.disabled = true;
@@ -75,10 +70,8 @@ async function runImport(seed) {
 }
 
 async function runBuildingImport(seed) {
-
     const btn = document.getElementById("importBldBtn");
     const msg = document.getElementById("importBldMsg");
-
     if (!window.confirm(`Impor ${seed.buildings.length} bangunan sekarang?`)) return;
 
     btn.disabled = true;
@@ -143,6 +136,24 @@ async function exportBackup() {
     } catch (error) {
         console.error("Gagal membuat backup Sarpras:", error);
         msg.textContent = "Backup gagal. Pastikan hak akses Firestore memadai dan coba lagi.";
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function createCloudBackup() {
+    const btn = document.getElementById("cloudBackupBtn");
+    const msg = document.getElementById("cloudBackupMsg");
+    if (!window.confirm("Backup cloud mencakup profil pengguna dan log aktivitas, lalu disimpan sebagai file privat di Firebase Storage sekolah. Akses file hanya tersedia bagi administrator melalui lingkungan Firebase. Lanjutkan?")) return;
+
+    btn.disabled = true;
+    msg.textContent = "Membuat backup cloud terkompresi...";
+    try {
+        const result = await callFunction("createSarprasBackup");
+        msg.textContent = `Backup cloud selesai: ${result.totalDocuments} dokumen dari ${result.collectionCount} koleksi. ID: ${result.backupId}. Lokasi privat: ${result.objectPath}.`;
+    } catch (error) {
+        console.error("Gagal membuat backup cloud Sarpras:", error);
+        msg.textContent = error.message || "Backup cloud gagal. Periksa konfigurasi Firebase Functions dan Storage.";
     } finally {
         btn.disabled = false;
     }

@@ -10,7 +10,7 @@ Aplikasi manajemen sarana dan prasarana sekolah untuk inventaris, kondisi aset, 
 - Pelaporan kondisi dan kerusakan dari pengguna ruang, dengan pemisahan hak akses per ruangan.
 - Pengarsipan data yang dapat dipulihkan dan mencatat aktivitas; penghapusan permanen ditolak oleh Firestore Rules.
 - Laporan inventaris, ruang, pemeliharaan, dan pengadaan dalam CSV/cetak-PDF.
-- Backup JSON seluruh koleksi kelolaan Sarpras yang hanya dapat diminta admin. File memuat profil pengguna dan log aktivitas, diunduh lokal, dan harus disimpan secara terbatas.
+- Backup lokal JSON serta backup cloud manual terkompresi. Keduanya mencakup profil pengguna dan log aktivitas; akses arsip harus dibatasi.
 
 ## Teknologi
 
@@ -31,6 +31,8 @@ Aplikasi legacy Sarprasin dibangun ke rute `/sarprasin`. Pengaturan Firebase dis
 
 ## Status integrasi eksternal
 
-Google Apps Script/Spreadsheet memiliki service dan template workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Menu Apps Script lama menyatakan sinkronisasi/migrasi/restore/backup cloud belum tersedia sampai endpoint dan otorisasi Firebase dikonfigurasi; menu tidak lagi menampilkan sukses palsu. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
+Google Apps Script/Spreadsheet memiliki service dan template workflow di repositori, tetapi sinkronisasi otomatis belum aktif pada aplikasi. Menu Apps Script lama menyatakan sinkronisasi/migrasi/restore belum tersedia sampai endpoint dan otorisasi Firebase dikonfigurasi; menu tidak lagi menampilkan sukses palsu. Fitur itu membutuhkan URL Apps Script `VITE_GAS_URL`, validasi/otorisasi endpoint, serta konfigurasi secret dan eksekusi environment sebelum boleh dinyatakan siap operasional. CSV dan JSON tersedia untuk pertukaran data manual.
 
-Backup cloud terjadwal dan pemulihan otomatis belum diaktifkan. Pemindaian QR memerlukan izin kamera pada perangkat pengguna. File JSON lokal bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan. Uji proses pemulihan non-produksi sebelum mengandalkannya untuk pemulihan bencana.
+Backup cloud manual memakai callable `createSarprasBackup`, memerlukan Cloud Functions dan default Firebase Storage bucket yang telah dikonfigurasi, serta hanya menerima admin aktif. Arsip disimpan pada `sarprasin/backups/` dengan cache privat; endpoint tidak membuat URL publik. Pemulihan arsip, backup terjadwal, dan retensi otomatis belum tersedia. Uji unduh dan proses pemulihan di project Firebase non-produksi sebelum mengandalkan fitur ini untuk pemulihan bencana. Backup lokal JSON bukan backup terjadwal dan ekspor koleksi tidak atomik lintas koleksi; gunakan dalam jendela pemeliharaan.
+
+Pemindaian QR memerlukan izin kamera pada perangkat pengguna.
