@@ -144,3 +144,16 @@ test("Apps Script source parses and no longer depends on a removed spreadsheet I
   }
   assert.match(read("src/Sarpras/appscript/Code.gs"), /getActiveSarprasSpreadsheet/);
 });
+
+test("Apps Script shared functions have no duplicate global declarations", () => {
+  const names = ["Backup", "Code", "Logger", "Migration", "Report", "Restore", "Scheduler", "Sync", "Validation"];
+  const declarations = new Map();
+  for (const name of names) {
+    const source = read(`src/Sarpras/appscript/${name}.gs`);
+    for (const [, fn] of source.matchAll(/^function\s+(\w+)\s*\(/gm)) {
+      declarations.set(fn, (declarations.get(fn) || 0) + 1);
+    }
+  }
+  assert.deepEqual([...declarations].filter(([, count]) => count > 1), []);
+  assert.match(read("src/Sarpras/appscript/Code.gs"), /function ensureSheet/);
+});

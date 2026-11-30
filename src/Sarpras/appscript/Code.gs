@@ -34,6 +34,16 @@ function getActiveSarprasSpreadsheet() {
   return spreadsheet;
 }
 
+function ensureSheet(ss, name, header) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(header);
+    sheet.getRange(1, 1, 1, header.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
 function onOpen() {
 
   SpreadsheetApp.getUi()
