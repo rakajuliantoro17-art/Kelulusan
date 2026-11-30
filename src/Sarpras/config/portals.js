@@ -10,4 +10,9 @@ export function defaultPath(role) {
 export function safeNext(next, role) {
   return next && next.startsWith("/sarprasin/") ? next : defaultPath(role);
 }
+export const ROLE_LABEL = {
+  admin: "Admin Sarpras", waka_sarpras: "Wakil Kepala Sarpras", staff: "Staf Sarpras",
+  arsiparis: "Arsiparis", operator: "Operator", guru: "Guru", wali_kelas: "Wali Kelas",
+  viewer: "Viewer", student: "Siswa"
+};
 export function roleLabel(role) { return String(role || "Pengguna").replaceAll("_", " "); }
