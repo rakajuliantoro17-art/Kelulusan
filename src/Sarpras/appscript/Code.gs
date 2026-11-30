@@ -28,6 +28,12 @@ const APP_STATUS = "Development — Apps Script integrations are not configured.
    ON OPEN
 ===================================================== */
 
+function getActiveSarprasSpreadsheet() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  if (!spreadsheet) throw new Error("Buka dari spreadsheet Sarpras yang terhubung.");
+  return spreadsheet;
+}
+
 function onOpen() {
 
   SpreadsheetApp.getUi()
