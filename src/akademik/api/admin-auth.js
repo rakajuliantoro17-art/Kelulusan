@@ -12,21 +12,13 @@ docs/ADMIN-AUTH.md.
 POST: cek username + password admin DI SERVER, lalu kembalikan
 token bertanda tangan (HMAC-SHA256) yang berlaku 8 jam.
 
-Kredensial default (SEMENTARA, supaya tidak perlu mengatur
-Environment Variable di Vercel dulu):
-  username: admin
-  password: ditentukan oleh pemilik portal -- TIDAK dituliskan
-            di source code ini. Yang tersimpan di bawah hanya
-            SHA-256 dari password itu (DEFAULT_PASSWORD_HASH),
-            jadi siapa pun yang membaca file ini tidak langsung
-            tahu passwordnya.
+Autentikasi ditutup sampai environment Vercel mengatur:
+  ADMIN_USERNAME        nama akun admin (opsional, default: admin)
+  ADMIN_PASSWORD        kata sandi admin
+  ADMIN_SESSION_SECRET  rahasia acak minimal 32 karakter
 
-Kalau nanti mau ganti username/password tanpa ubah kode, isi
-Environment Variable di Vercel Project Settings (otomatis
-mengambil alih nilai default di atas):
-  ADMIN_USERNAME        mis. admin
-  ADMIN_PASSWORD        plaintext baru
-  ADMIN_SESSION_SECRET  opsional, string acak panjang
+Tidak ada password hash atau signing secret bawaan di source code.
+
 
 Perlindungan tebak password: maksimal 5 gagal per IP per 10
 menit (disimpan di Upstash kalau UPSTASH_REDIS_REST_* terisi,
@@ -85,30 +77,20 @@ function adminUsername() {
 
 }
 
-// Password ADMIN_PASSWORD (kalau diisi) dibandingkan sebagai
-// plaintext seperti biasa; kalau tidak diisi, dibandingkan
-// terhadap hash default di atas (plaintext-nya tidak pernah
-// disimpan di sini).
+function authConfigured() {
+    return Boolean(
+        process.env.ADMIN_PASSWORD &&
+        process.env.ADMIN_SESSION_SECRET &&
+        process.env.ADMIN_SESSION_SECRET.length >= 32
+    );
+}
+
 function passwordMatches(password) {
-
-    if (process.env.ADMIN_PASSWORD) {
-        return safeEqual(password, process.env.ADMIN_PASSWORD);
-    }
-
-    const given = sha(password);
-    const expected = Buffer.from(DEFAULT_PASSWORD_HASH, "hex");
-
-    return given.length === expected.length && crypto.timingSafeEqual(given, expected);
-
+    return authConfigured() && safeEqual(password, process.env.ADMIN_PASSWORD);
 }
 
 function signingSecret() {
-
-    if (process.env.ADMIN_SESSION_SECRET) return process.env.ADMIN_SESSION_SECRET;
-    if (process.env.ADMIN_PASSWORD) return sha("smansasoo-admin|" + process.env.ADMIN_PASSWORD).toString("hex");
-
-    return DEFAULT_SESSION_SECRET;
-
+    return authConfigured() ? process.env.ADMIN_SESSION_SECRET : "";
 }
 
 function signToken(payload) {
@@ -126,6 +108,8 @@ function signToken(payload) {
 ========================================== */
 
 function verifyAdmin(req) {
+
+    if (!authConfigured()) return { ok: false, configured: false };
 
     const header = String(req.headers.authorization || "");
     const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
@@ -252,6 +236,14 @@ function readBody(req) {
 
 async function handleLogin(req, res) {
 
+    if (!authConfigured()) {
+        return res.status(503).json({
+            success: false,
+            configured: false,
+            message: "Login admin belum dikonfigurasi. Atur ADMIN_PASSWORD dan ADMIN_SESSION_SECRET (minimal 32 karakter) di environment Vercel."
+        });
+    }
+
     const adminUser = adminUsername();
 
     const key = "adminfail:" + clientIp(req);
@@ -319,3 +311,4 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.verifyAdmin = verifyAdmin;
+module.exports.authConfigured = authConfigured;

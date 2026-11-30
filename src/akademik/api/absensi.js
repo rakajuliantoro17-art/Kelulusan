@@ -83,12 +83,13 @@ module.exports = async (req, res) => {
         return;
     }
 
-    // Hanya sesi admin (lewat js/admin-auth.js di halaman kios) yang boleh
-    // menulis absensi. Kalau ADMIN_USERNAME/ADMIN_PASSWORD belum diatur di
-    // Vercel, proteksi ini otomatis nonaktif (configured === false).
+    // Penulisan absensi selalu memerlukan autentikasi admin yang terkonfigurasi.
     const auth = verifyAdmin(req);
-
-    if (auth.configured && !auth.ok) {
+    if (!auth.configured) {
+        res.status(503).json({ success: false, status: "not_configured", message: "Autentikasi admin belum dikonfigurasi." });
+        return;
+    }
+    if (!auth.ok) {
         res.status(401).json({ success: false, status: "unauthorized", message: "Sesi admin tidak valid, silakan login ulang." });
         return;
     }
@@ -106,7 +107,7 @@ module.exports = async (req, res) => {
 
     const body = readBody(req);
 
-    // Kartu Kesiswaan: "kode" bertanda tangan (SSK1.<NIS>.<tanda>). QR lama (hanya NIS) tetap diterima.
+    // Kartu Kesiswaan: hanya QR bertanda tangan SSK2 diterima; NIS mentah ditolak.
     const kodeMentah = String(body.kode || "").trim();
     let nis = "";
 
@@ -118,7 +119,8 @@ module.exports = async (req, res) => {
         }
         nis = cleanNIS(nis);
     } else {
-        nis = cleanNIS(body.nis);
+        res.status(400).json({ success: false, status: "invalid", message: "Gunakan QR kartu siswa bertanda tangan SSK2." });
+        return;
     }
     const mapel = String(body.mapel || "").trim();
     const jamKe = String(body.jamKe || "").trim();
