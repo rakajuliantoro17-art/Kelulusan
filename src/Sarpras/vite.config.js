@@ -10,7 +10,8 @@ function htmlFiles(dir) {
     return statSync(file).isDirectory() ? htmlFiles(file) : file.endsWith(".html") ? [file] : [];
   });
 }
-const entries = [resolve(root, "index.html"), ...htmlFiles(pageRoot)];
+const corePages = ["login", "admin", "executive", "user"].flatMap((group) => htmlFiles(resolve(pageRoot, group)));
+const entries = [resolve(root, "index.html"), ...corePages];
 const input = Object.fromEntries(entries.map((file) => [
   file === resolve(root, "index.html") ? "index" : relative(pageRoot, file).replace(/\\/g, "/").replace(/\.html$/, "").replace(/\/index$/, ""),
   file
