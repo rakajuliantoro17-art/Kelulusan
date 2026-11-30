@@ -122,8 +122,9 @@ export async function updateMaintenance(id, data) {
 
     const now = new Date().toISOString();
     const batch = writeBatch(db);
+    const { previousStatus, ...changes } = data;
     batch.update(doc(db, COLLECTION.MAINTENANCE, id), {
-        ...data,
+        ...changes,
         updatedAt: now,
         updatedBy: actor
     });
@@ -133,7 +134,7 @@ export async function updateMaintenance(id, data) {
         documentId: id,
         user: actor,
         timestamp: now,
-        changes: { status: data.status }
+        changes: { status: { from: previousStatus ?? null, to: changes.status } }
     });
     await batch.commit();
 }

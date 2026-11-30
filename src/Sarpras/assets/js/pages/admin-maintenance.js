@@ -1,4 +1,4 @@
-import { getAll, updateMaintenance, COLLECTION, getCurrentUser } from "../../../services/firebase/index.js";
+import { getAll, updateMaintenance, COLLECTION } from "../../../services/firebase/index.js";
 import { initAdminPage, setText, toRows, escapeHtml, formatTimestamp } from "../shared/admin-shell.js";
 
 let rows=[], canUpdate=false;
