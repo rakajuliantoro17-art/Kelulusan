@@ -24,7 +24,9 @@ import {
 
     orderBy,
 
-    limit
+    limit,
+
+    writeBatch
 
 }
 

@@ -71,7 +71,7 @@ function render() {
         { render: (b) => `
             <a class="btn-mini" href="/admin/ruangan">Ruang</a>
             <button type="button" class="btn-mini" data-act="edit" data-id="${escapeHtml(b.id)}">Edit</button>
-            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(b.id)}">Hapus</button>` }
+            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(b.id)}">Arsipkan</button>` }
     ]);
     setText("rowCount", `${rows.length} bangunan`);
 }
@@ -91,7 +91,7 @@ async function removeBuilding(b) {
         alert(`Bangunan "${b.namaBangunan}" masih memuat ${n} ruangan. Pindahkan ruangannya dulu (menu Ruangan).`);
         return;
     }
-    if (!confirmDialog(`Hapus bangunan "${b.namaBangunan}"?`)) return;
+    if (!confirmDialog(`Arsipkan bangunan "${b.namaBangunan}"? Data tetap tersimpan dan bisa dipulihkan dari menu Arsip.`)) return;
     try {
         await remove(COLLECTION.BUILDINGS, b.id);
         await refresh();

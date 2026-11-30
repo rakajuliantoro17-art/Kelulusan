@@ -65,7 +65,7 @@ function render() {
             <a class="btn-mini" href="/admin/asset?ruang=${encodeURIComponent(r.kodeRuang)}">Barang</a>
             <a class="btn-mini" href="/admin/kir?ruang=${encodeURIComponent(r.kodeRuang)}">🖨️ KIR</a>
             <button type="button" class="btn-mini" data-act="edit" data-id="${escapeHtml(r.id)}">Edit</button>
-            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Hapus</button>` }
+            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Arsipkan</button>` }
     ]);
 
     setText("rowCount", `${rows.length} ruangan`);
@@ -88,7 +88,7 @@ async function removeRoom(room) {
         alert(`Ruangan "${room.namaRuang}" masih punya ${n} data barang. Pindahkan atau hapus barangnya dulu.`);
         return;
     }
-    if (!confirmDialog(`Hapus ruangan "${room.namaRuang}"?`)) return;
+    if (!confirmDialog(`Arsipkan ruangan "${room.namaRuang}"? Data tetap tersimpan dan bisa dipulihkan dari menu Arsip.`)) return;
 
     try {
         await remove(COLLECTION.ROOMS, room.id);

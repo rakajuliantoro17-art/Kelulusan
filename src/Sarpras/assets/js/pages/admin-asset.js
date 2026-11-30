@@ -88,7 +88,7 @@ function render() {
             ? `<a href="${escapeHtml(r.fotoUrl || r.foto)}" target="_blank" rel="noopener">📷</a>` : "-" },
         { render: (r) => `
             <button type="button" class="btn-mini" data-act="edit" data-id="${escapeHtml(r.id)}">Edit</button>
-            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Hapus</button>` }
+            <button type="button" class="btn-mini danger" data-act="del" data-id="${escapeHtml(r.id)}">Arsipkan</button>` }
     ]);
 
     setText("rowCount", `${rows.length} dari ${state.rows.length} data`);
@@ -108,7 +108,7 @@ function onTableClick(e) {
 }
 
 async function removeRow(row) {
-    if (!confirmDialog(`Hapus "${row.namaBarang}" (${row.kodeBarang || row.id})? Tindakan ini tidak bisa dibatalkan.`)) return;
+    if (!confirmDialog(`Arsipkan "${row.namaBarang}" (${row.kodeBarang || row.id})? Data akan tetap bisa dipulihkan dari menu Arsip.`)) return;
     try {
         await deleteAsset(row.id);
         await refresh();
