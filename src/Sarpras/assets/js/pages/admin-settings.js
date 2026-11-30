@@ -183,7 +183,7 @@ async function restoreLocalBackup() {
     }
     const summary = summarizeBackup(restoreDraft);
     const accepted = window.confirm(
-        `Pulihkan ${summary.totalDocuments} dokumen dari ${summary.collectionCount} koleksi? Dokumen dengan ID sama akan ditimpa; dokumen baru yang tidak ada di file tetap disimpan. Riwayat log yang sudah ada tidak ditimpa. Proses beberapa batch tidak atomik. Unduh backup data saat ini sebelum melanjutkan.`
+        `Pulihkan ${summary.totalDocuments} dokumen dari ${summary.collectionCount} koleksi? Profil dan role pengguna dari arsip juga dapat mengubah hak akses akun. Dokumen dengan ID sama akan ditimpa; dokumen yang tidak ada di file tetap disimpan. Log lama tidak ditimpa. Proses beberapa batch tidak atomik. Unduh backup data saat ini sebelum melanjutkan.`
     );
     if (!accepted) return;
 
@@ -277,7 +277,7 @@ async function restoreCloudBackup() {
         return;
     }
     const accepted = window.confirm(
-        `Pulihkan arsip ${backupId}? Dokumen dengan ID sama akan ditimpa, dokumen lain tetap disimpan, dan log yang sudah ada tidak ditimpa. Operasi berjalan dalam beberapa batch dan tidak atomik; sebagian data mungkin tersimpan jika terjadi kegagalan. Unduh backup data saat ini sebelum melanjutkan.`
+        `Pulihkan arsip ${backupId}? Profil dan role pengguna dari arsip juga dapat mengubah hak akses akun. Dokumen ber-ID sama ditimpa, data lain tetap ada, dan log lama tidak ditimpa. Operasi berjalan dalam beberapa batch dan tidak atomik; sebagian data mungkin tersimpan jika terjadi kegagalan. Unduh backup data saat ini sebelum melanjutkan.`
     );
     if (!accepted) return;
     button.disabled = true;
