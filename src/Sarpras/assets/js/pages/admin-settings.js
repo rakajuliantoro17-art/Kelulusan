@@ -109,7 +109,7 @@ async function exportBackup() {
         COLLECTION.REPORTS, COLLECTION.LOGS, COLLECTION.MASTER, COLLECTION.BUILDINGS,
         COLLECTION.PROCUREMENTS, COLLECTION.PUBLIC_SUMMARY
     ];
-    if (!window.confirm("Backup berisi profil pengguna dan riwayat aktivitas. File JSON akan diunduh ke perangkat ini dan tidak dikirim ke layanan lain. Simpan file di lokasi aman. Lanjutkan?")) return;
+    if (!window.confirm("Backup berisi profil pengguna dan riwayat aktivitas. Pembacaan 10 koleksi tidak atomik lintas koleksi; ambil saat perubahan data dihentikan. File JSON diunduh ke perangkat ini dan tidak dikirim ke layanan lain. Simpan file di lokasi aman. Lanjutkan?")) return;
     btn.disabled = true;
     msg.textContent = "Membaca data Firestore untuk backup...";
     try {
@@ -231,7 +231,7 @@ async function restoreLocalBackup() {
 async function createCloudBackup() {
     const btn = document.getElementById("cloudBackupBtn");
     const msg = document.getElementById("cloudBackupMsg");
-    if (!window.confirm("Backup cloud mencakup profil pengguna dan log aktivitas, lalu disimpan di Firebase Storage. Function tidak membagikan public download URL. Pastikan kebijakan IAM bucket tidak memberi akses kepada allUsers atau allAuthenticatedUsers. Lanjutkan?")) return;
+    if (!window.confirm("Backup cloud mencakup profil pengguna dan log aktivitas. Pembacaan koleksi berjalan bertahap dan tidak atomik; ambil saat perubahan data dihentikan. File disimpan di Firebase Storage. Function tidak membagikan public download URL. Pastikan kebijakan IAM bucket tidak memberi akses kepada allUsers atau allAuthenticatedUsers. Lanjutkan?")) return;
 
     btn.disabled = true;
     msg.textContent = "Membuat backup cloud terkompresi...";
