@@ -21,27 +21,29 @@
       <div class="sd-heading-meta"><span class="sd-chip">EXECUTIVE INTELLIGENCE</span><span class="sd-chip is-warning">SNAPSHOT SEMENTARA · GOOGLE SHEETS</span></div>
     </div><span class="sp-preview">RINGKASAN READ-ONLY</span>
   </header>
-  <section class="sp-kpis" aria-label="Indikator utama">
+<nav class="sd-local-nav" aria-label="Navigasi dashboard Eksekutif"><a href="#eksekutif-kpi">Ringkasan</a><a href="#tren-aset">Tren & risiko</a><a href="#komposisi-aset">Komposisi</a><a href="#anggaran-aset">Anggaran</a><a href="#prioritas-aset">Prioritas</a></nav>
+
+  <section id="eksekutif-kpi" class="sp-kpis" aria-label="Indikator utama">
     <article class="sp-kpi"><span class="sp-kpi-label">Total aset</span><strong class="sp-kpi-value">—</strong><span class="sp-kpi-note">Inventaris terverifikasi</span></article>
     <article class="sp-kpi"><span class="sp-kpi-label">Nilai aset tercatat</span><strong class="sp-kpi-value">—</strong><span class="sp-kpi-note">Nilai perolehan yang tercatat</span></article>
     <article class="sp-kpi"><span class="sp-kpi-label">Indeks kesehatan aset</span><strong class="sp-kpi-value">—</strong><span class="sp-kpi-note">Asset Health Index</span></article>
     <article class="sp-kpi"><span class="sp-kpi-label">Aset perlu penanganan</span><strong class="sp-kpi-value">—</strong><span class="sp-kpi-note">Perbaikan dan rusak</span></article>
   </section>
   <div class="sd-section-head"><div><h2>Executive intelligence</h2><p>Ringkasan indikator untuk membantu penentuan prioritas dan alokasi sumber daya.</p></div></div>
-  <div class="sp-layout">
+  <div class="sp-layout" id="tren-aset">
     <section class="sp-panel"><h2>Tren kondisi aset</h2><p class="sp-panel-intro">Perubahan indeks kondisi dan kelayakan berdasarkan periode pelaporan.</p><div class="sd-empty"><div><strong>Tren belum tersedia</strong><p>Grafik akan ditampilkan setelah histori pemeriksaan dan perubahan kondisi tercatat konsisten di Firestore.</p></div></div></section>
     <section class="sp-panel"><h2>Kesehatan &amp; risiko aset</h2><p class="sp-panel-intro">Distribusi aset menurut kondisi dan tingkat urgensi penanganan.</p><div class="sd-metric-list">
       <div class="sd-metric"><span>Kondisi baik</span><strong>—</strong></div><div class="sd-metric"><span>Perlu perbaikan</span><strong>—</strong></div><div class="sd-metric"><span>Rusak berat</span><strong>—</strong></div><div class="sd-metric"><span>Indeks kelayakan</span><strong>—</strong></div>
     </div></section>
   </div>
-  <div class="sp-layout" style="margin-top:14px">
+  <div class="sp-layout" id="komposisi-aset" style="margin-top:14px">
     <section class="sp-panel"><h2>Komposisi &amp; sebaran aset</h2><p class="sp-panel-intro">Sebaran aset berdasarkan kategori, ruang, dan tahun perolehan.</p><div class="sp-placeholder">Menunggu ringkasan master data yang tervalidasi.</div></section>
-    <section class="sp-panel"><h2>Anggaran &amp; sumber pendanaan</h2><p class="sp-panel-intro">Keterlacakan nilai perolehan, biaya pemeliharaan, dan sumber dukungan.</p><div class="sd-metric-list">
+    <section class="sp-panel" id="anggaran-aset"><h2>Anggaran &amp; sumber pendanaan</h2><p class="sp-panel-intro">Keterlacakan nilai perolehan, biaya pemeliharaan, dan sumber dukungan.</p><div class="sd-metric-list">
       <div class="sd-metric"><span>Nilai aset tercatat</span><strong>—</strong></div><div class="sd-metric"><span>Belanja pemeliharaan</span><strong>—</strong></div><div class="sd-metric"><span>Sumber pendanaan</span><strong>—</strong></div><div class="sd-metric"><span>Periode anggaran</span><strong>—</strong></div>
     </div></section>
   </div>
   <div class="sd-section-head"><div><h2>Prioritas keputusan</h2><p>Kerangka analisis untuk rapat pimpinan dan perencanaan dukungan fasilitas.</p></div></div>
-  <section class="sp-panel">
+  <section class="sp-panel" id="prioritas-aset">
     <div class="sd-priority">
       <article><small>Prioritas 01</small><strong>Keselamatan &amp; kelayakan</strong><p>Identifikasi fasilitas yang berdampak langsung pada keselamatan dan keberlangsungan pembelajaran.</p></article>
       <article><small>Prioritas 02</small><strong>Keberlanjutan layanan</strong><p>Kelompokkan pemeliharaan dan penggantian aset berdasarkan urgensi serta biaya siklus hidup.</p></article>
