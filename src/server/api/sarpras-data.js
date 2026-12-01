@@ -545,8 +545,9 @@ module.exports = async function sarprasData(req, res) {
       }
       if (op === "history") {
         requireRoles(actor, STAFF);
-        const [events, movements, audits] = await Promise.all([
-          store.listCollection("assetEvents"), store.listCollection("assetMovements"), store.listCollection("auditLogs")
+        const [events, movements, audits, legacy] = await Promise.all([
+          store.listCollection("assetEvents"), store.listCollection("assetMovements"),
+          store.listCollection("auditLogs"), store.listCollection("legacyActivity")
         ]);
         return send(res, 200, { success: true, data: { events, movements, audits, legacy } });
       }
