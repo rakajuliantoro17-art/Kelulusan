@@ -424,10 +424,17 @@ async function publishSummary(actor) {
   const summary = await getSummary(actor);
   const now = new Date().toISOString();
   const doc = {
-    ...summary.totals,
+    aset: summary.totals.aset,
+    ruangan: summary.totals.ruangan,
+    baik: summary.totals.baik,
+    perluPerbaikan: summary.totals.perluPerbaikan,
+    rusakBerat: summary.totals.rusakBerat,
+    belumDinilai: summary.totals.belumDinilai,
+    perluPenanganan: summary.totals.perluPenanganan,
+    indeksKesehatan: summary.totals.indeksKesehatan,
+    tiketTerbuka: summary.totals.tiketTerbuka,
     updatedAt: now,
-    updatedByRole: actor.role,
-    note: "Agregat publik; tidak memuat identitas pengguna, nilai per unit, atau rincian sensitif."
+    note: "Agregat publik terverifikasi; tanpa identitas pengguna, nilai perolehan, nomor seri, atau rincian transaksi."
   };
   const existing = await store.getDocument("publicSummary", "latest");
   const writes = [];
