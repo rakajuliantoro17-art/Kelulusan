@@ -401,7 +401,8 @@ async function createRoom(req, actor, body) {
   const kodeRuang = cleanText(input.kodeRuang || input.kode, 80);
   const namaRuang = cleanText(input.namaRuang || input.nama, 160);
   const jenis = cleanText(input.jenis, 100);
-  if (!validId(kodeRuang) || !namaRuang || !jenis) throw apiError("invalid_room");
+  const kapasitas = Number(input.kapasitas || 0);
+  if (!validId(kodeRuang) || !namaRuang || !jenis || !Number.isFinite(kapasitas) || kapasitas < 0) throw apiError("invalid_room");
   const existing = await store.getDocument("rooms", kodeRuang);
   if (existing) throw apiError("duplicate_room", 409);
   const now = new Date().toISOString();
@@ -409,7 +410,7 @@ async function createRoom(req, actor, body) {
     id: kodeRuang, kodeRuang, namaRuang, jenis,
     gedung: cleanText(input.gedung, 120),
     lantai: cleanText(input.lantai, 40),
-    kapasitas: Number(input.kapasitas) || 0,
+    kapasitas,
     status: "AKTIF", createdAt: now, updatedAt: now,
     createdBy: actor.username, revision: 1
   };
