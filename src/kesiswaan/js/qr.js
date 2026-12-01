@@ -31,7 +31,7 @@ Kartu & Pindai QR siswa.
     const riwayat = [];
 
     async function resolve(teks) {
-        const m = /^(SSK1\.[A-Za-z0-9\-_]{1,24})\.([0-9A-Fa-f]{10})$/.exec(String(teks || "").trim());
+        const m = /^(SSK[12]\.[A-Za-z0-9\-_]{1,24})\.([0-9A-Fa-f]{10}|[0-9A-Fa-f]{32})$/.exec(String(teks || "").trim());
         if (!m) return tampilGagal("QR ini bukan kartu siswa SMAN 1 Sooko.");
         const asli = m[1] + "." + m[2].toUpperCase();
         busy = true;

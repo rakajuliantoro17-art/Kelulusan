@@ -217,6 +217,9 @@ jobs:
       - name: Run Akademik students digital flag test
         run: node src/akademik/tests/absensi-students-digital.test.js
 
+      - name: Run Kesiswaan QR SSK1/SSK2 transition test
+        run: node --test src/kesiswaan/tests/qr-transisi.test.js
+
       - name: Run TU authentication security tests
         run: node --test src/TU/tests/tu-auth-static.test.js
 
