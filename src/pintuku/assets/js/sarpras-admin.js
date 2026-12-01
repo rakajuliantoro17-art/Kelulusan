@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { assets: [], rooms: [], summary: null, busy: false };
+  const state = { assets: [], rooms: [], reports: [], summary: null, busy: false };
   const number = (value) => Number(value || 0).toLocaleString("id-ID");
   const rupiah = (value) => "Rp " + Number(value || 0).toLocaleString("id-ID");
   const idempotencyKey = () => (window.crypto && crypto.randomUUID)
@@ -166,12 +166,63 @@
     });
   }
 
+  function renderMaintenanceQueue() {
+    const root = $("maintenanceQueue");
+    if (!root) return;
+    root.replaceChildren();
+    const rows = state.reports.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    if (!rows.length) {
+      root.append(text("div", "Belum ada tiket pemeliharaan atau laporan kerusakan."));
+      return;
+    }
+    rows.forEach(ticket => {
+      const item = document.createElement("article");
+      item.className = "sp-admin-activity-item";
+      const heading = text("strong", (ticket.kodeTiket || ticket.id) + " · " + (ticket.judul || "Laporan fasilitas"));
+      const meta = text("small", (ticket.kodeRuang || "Ruang tidak diketahui") + " · " +
+        (ticket.prioritas || "NORMAL") + " · " +
+        (ticket.createdAt ? new Date(ticket.createdAt).toLocaleString("id-ID") : ""));
+      const controls = document.createElement("div");
+      controls.className = "sp-admin-form-actions";
+      const select = document.createElement("select");
+      ["BARU", "VERIFIKASI", "DIJADWALKAN", "DALAM_PENANGANAN", "SELESAI", "DITOLAK"].forEach(status => {
+        select.add(new Option(status.replace(/_/g, " "), status));
+      });
+      select.value = ticket.status || "BARU";
+      const note = document.createElement("input");
+      note.type = "text";
+      note.placeholder = "Catatan petugas / hasil tindak lanjut";
+      note.value = ticket.catatanPetugas || "";
+      const save = text("button", "Perbarui status", "sp-admin-button");
+      save.type = "button";
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        try {
+          await apiPost("updateMaintenance", {
+            id: ticket.id,
+            revision: ticket.revision || 1,
+            status: select.value,
+            catatan: note.value,
+            reason: "Pembaruan status tiket pemeliharaan"
+          });
+          await refresh();
+        } catch (error) {
+          save.disabled = false;
+          note.value = (note.value ? note.value + " · " : "") + (error.message || "Gagal memperbarui");
+        }
+      });
+      controls.append(select, note, save);
+      item.append(heading, meta, controls);
+      root.append(item);
+    });
+  }
+
   async function refresh() {
     const badge = $("inventoryConnection");
     if (badge) badge.textContent = "MENGHUBUNGKAN FIRESTORE";
     try {
-      const [assets, summary, history, rooms] = await Promise.all([
-        apiGet("assets"), apiGet("summary"), apiGet("history"), apiGet("rooms")
+      const [assets, summary, history, rooms, reports] = await Promise.all([
+        apiGet("assets"), apiGet("summary"), apiGet("history"), apiGet("rooms"), apiGet("reports")
       ]);
       state.assets = Array.isArray(assets.data) ? assets.data : [];
       state.rooms = Array.isArray(rooms.data) ? rooms.data : [];
