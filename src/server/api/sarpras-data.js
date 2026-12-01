@@ -109,6 +109,10 @@ function commonWrites(actor, event, requestId, result) {
     entityId: event.entityId,
     action: event.action,
     payload: event.after || {},
+    actor: actor.username,
+    actorName: actor.name,
+    actorRole: actor.role,
+    reason: event.reason,
     status: "PENDING",
     attempts: 0,
     createdAt: event.createdAt
