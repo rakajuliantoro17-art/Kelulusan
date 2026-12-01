@@ -92,3 +92,33 @@ html[data-theme="light"] .sarpras-dashboards .sd-local-nav a:hover,html[data-the
 @media(max-width:760px){.sarpras-dashboards .sd-local-nav,.sarpras-dashboards .su-nav{top:62px;margin:9px -2px 14px;padding:6px;border-radius:13px}.sarpras-dashboards .sd-local-nav a{min-height:35px;padding:0 11px;font-size:10px}.sarpras-dashboards .sp-page-head{border-radius:19px}.sarpras-dashboards .sp-admin-two-col,.sarpras-dashboards .sp-layout{grid-template-columns:1fr}.sarpras-dashboards .sp-admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sarpras-dashboards .sp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sarpras-dashboards .sp-public-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sarpras-dashboards .sd-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.sarpras-dashboards .sp-admin-overview-grid,.sarpras-dashboards .sd-portal-grid{grid-template-columns:1fr}.sarpras-dashboards .sp-kpi{min-height:105px;padding:14px}.sarpras-dashboards .sp-public-kpi{min-height:135px}.sarpras-dashboards .su-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.sarpras-dashboards *, .sarpras-dashboards *::before,.sarpras-dashboards *::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Public dashboard: floating section rail on wide screens; compact horizontal rail elsewhere. */
+@media(min-width:1720px){
+  .sarpras-public .sd-public-nav{
+    position:fixed;
+    left:max(16px,calc((100vw - 1280px)/2 - 170px));
+    top:50%;
+    z-index:30;
+    width:154px;
+    max-height:calc(100vh - 48px);
+    margin:0;
+    padding:9px;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    overflow-x:hidden;
+    overflow-y:auto;
+    border-radius:18px;
+  }
+  .sarpras-public .sd-public-nav a{
+    width:100%;
+    min-height:40px;
+    padding:9px 11px;
+    justify-content:flex-start;
+    white-space:normal;
+    line-height:1.35;
+    font-size:11px;
+  }
+}
