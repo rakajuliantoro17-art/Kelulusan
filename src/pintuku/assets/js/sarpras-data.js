@@ -65,8 +65,32 @@
    render(d);
   }catch(e){
    const note=$$(".sp-note")[0];
-   if(note)note.textContent="Data dari spreadsheet belum dapat dimuat: "+(e.message||"kesalahan tidak diketahui");
+   if(note)note.textContent="Data dari Firestore belum dapat dimuat: "+(e.message||"kesalahan tidak diketahui");
   }
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+
+ const publishButton=document.getElementById("publishPublicSummary");
+ if(publishButton){
+  const role=window.sarprasAuth&&window.sarprasAuth.getRole();
+  if(!["admin_sarpras","wakasek_sarpras"].includes(role))publishButton.hidden=true;
+  publishButton.addEventListener("click",async()=>{
+   publishButton.disabled=true;
+   const original=publishButton.textContent;
+   publishButton.textContent="Menerbitkan ringkasan…";
+   try{
+    const token=await window.sarprasAuth.getAccessToken();
+    const response=await fetch("/api/sarpras-data",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},cache:"no-store",body:JSON.stringify({action:"publishSummary"})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.success)throw new Error(result.message||"Publikasi ringkasan gagal.");
+    publishButton.textContent="Ringkasan publik diperbarui";
+    await run();
+   }catch(error){
+    publishButton.textContent=error.message||"Gagal menerbitkan";
+   }finally{
+    publishButton.disabled=false;
+    if(publishButton.textContent==="Ringkasan publik diperbarui")setTimeout(()=>{publishButton.textContent=original;},2500);
+   }
+  });
+ }
 })();
