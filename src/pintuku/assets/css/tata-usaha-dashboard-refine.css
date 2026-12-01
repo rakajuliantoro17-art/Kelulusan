@@ -1,0 +1,75 @@
+/* TU dashboard visual refinement — UI/UX only; existing behavior and data contracts remain unchanged. */
+.tu-dashboard-page{background:radial-gradient(ellipse at 82% 4%,rgba(44,105,155,.13),transparent 34%),var(--portal-bg,#07111f)}
+.tu-app-shell{max-width:1840px;grid-template-columns:252px minmax(0,1fr);gap:20px;padding-inline:clamp(12px,2vw,28px)}
+.tu-sidebar{top:14px;min-height:calc(100vh - 105px);border-radius:24px;background:linear-gradient(160deg,rgba(19,43,68,.94),rgba(8,22,39,.9));}
+.tu-brand-mark{width:44px;height:44px;border-radius:15px;box-shadow:0 8px 24px rgba(49,132,198,.14)}
+.tu-nav-caption{font-size:9px;letter-spacing:.17em}
+.tu-side-nav{gap:5px}
+.tu-nav-link{min-height:43px;border-radius:13px;font-size:11px;letter-spacing:.005em}
+.tu-nav-link.is-active{box-shadow:inset 3px 0 0 #83c7ff,0 5px 18px rgba(0,0,0,.08)}
+.tu-topbar{min-height:64px;padding-inline:8px}
+.tu-breadcrumb{font-size:11px;letter-spacing:.015em}
+.tu-system-state{padding:8px 11px;border:1px solid rgba(117,190,151,.16);border-radius:999px;background:rgba(117,190,151,.055)}
+.tu-top-help{min-height:34px;padding-inline:14px;border-radius:999px}
+.tu-user-chip{padding-left:14px}
+.tu-content{padding:8px 6px 30px}
+.tu-welcome{min-height:224px;padding:clamp(26px,3.2vw,42px);border-radius:26px;background:radial-gradient(circle at 82% 40%,rgba(72,147,206,.2),transparent 25%),linear-gradient(112deg,#183a5b 0%,#102b46 58%,#102b40 100%);box-shadow:inset 0 1px rgba(255,255,255,.13),0 22px 55px rgba(0,0,0,.2)}
+.tu-eyebrow,.tu-section-kicker{font-size:9px;letter-spacing:.17em}
+.tu-welcome h1{max-width:700px;font-size:clamp(28px,3.15vw,40px);letter-spacing:-.045em}
+.tu-welcome p{max-width:650px;font-size:13px;line-height:1.85}
+.tu-date-line{gap:10px;margin-top:22px;font-size:10px}
+.tu-welcome-art{flex-basis:250px;transform:scale(1.05)}
+.tu-art-orbit{border-color:rgba(151,204,248,.23)}
+.tu-kpi-section,.tu-work-section,.tu-quick-section,.tu-coordination-section,.tu-guide-section,.tu-sheet-section{margin-top:34px}
+.tu-section-heading{margin-bottom:16px}
+.tu-section-heading h2{font-size:21px;letter-spacing:-.035em}
+.tu-section-heading p{max-width:650px;font-size:11px}
+.tu-data-state{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.035);font-size:9px}
+.tu-kpi-grid{gap:14px}
+.tu-kpi-card{position:relative;min-height:108px;padding:18px 17px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018)),rgba(13,30,49,.84);transition:transform .18s,border-color .18s,box-shadow .18s}
+.tu-kpi-card:hover{transform:translateY(-3px);border-color:rgba(139,197,246,.28);box-shadow:0 16px 34px rgba(0,0,0,.15)}
+.tu-kpi-icon{width:42px;height:42px;flex-basis:42px;border-radius:14px}
+.tu-kpi-card strong{font-size:27px;font-variant-numeric:tabular-nums}
+.tu-sheet-notice{border-radius:14px;line-height:1.7}
+.tu-sheet-panel{overflow:hidden;border-radius:19px}
+.tu-sheet-toolbar{gap:14px;flex-wrap:wrap}
+.tu-sheet-tabs{gap:5px}
+.tu-sheet-tabs button{min-height:38px;border-radius:11px}
+.tu-sheet-actions{gap:8px}
+.tu-sheet-btn{min-height:38px;border-radius:11px}
+.tu-sheet-summary{gap:16px}
+.tu-sheet-table-wrap{max-width:100%;overflow:auto}
+.tu-sheet-table{min-width:860px}
+.tu-sheet-table th{position:sticky;top:0;z-index:1}
+.tu-task-main,.tu-agenda-card{border-radius:19px}
+.tu-task-main{padding:19px}
+.tu-task-toolbar{padding-bottom:15px}
+.tu-task-tabs button{min-height:38px;border-radius:11px}
+.tu-empty-state{min-height:205px}
+.tu-empty-icon{width:46px;height:46px;border-radius:15px}
+.tu-agenda-card{padding:19px}
+.tu-agenda-empty{min-height:180px}
+.tu-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tu-service-tile{min-height:88px;padding:16px;border-radius:17px}
+.tu-service-tile:hover{transform:translateY(-3px)}
+.tu-service-tile strong{font-size:11px}
+.tu-service-tile small{font-size:9px;line-height:1.6}
+.tu-coordination-grid{gap:12px}
+.tu-coordination-grid article{min-height:82px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+.tu-guide{border-radius:17px}
+.tu-guide summary{min-height:72px;padding-inline:18px}
+.tu-page-footer{padding-top:28px;font-size:9px}
+.tu-dashboard-page :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #86c9ff;outline-offset:3px}
+html[data-theme="light"] .tu-dashboard-page{background:radial-gradient(ellipse at 82% 4%,rgba(80,146,203,.1),transparent 34%),#f2f6fb}
+html[data-theme="light"] .tu-sidebar{background:linear-gradient(155deg,#fff,#f0f6fc)}
+html[data-theme="light"] .tu-welcome{background:radial-gradient(circle at 82% 40%,rgba(94,163,218,.23),transparent 25%),linear-gradient(112deg,#e7f2fc,#dcebf8 58%,#eaf3fb)}
+html[data-theme="light"] .tu-welcome h1{color:#173a5a}
+html[data-theme="light"] .tu-welcome p,html[data-theme="light"] .tu-date-line{color:#46627e}
+html[data-theme="light"] .tu-eyebrow{color:#3478ad}
+html[data-theme="light"] .tu-kpi-card{background:linear-gradient(145deg,#fff,#f5f9fd)}
+html[data-theme="light"] .tu-kpi-card small{color:#71859a}
+html[data-theme="light"] .tu-coordination-grid article{background:linear-gradient(145deg,#fff,#f5f9fd)}
+@media(max-width:1180px){.tu-app-shell{grid-template-columns:225px minmax(0,1fr)}.tu-kpi-grid{gap:10px}.tu-kpi-card{padding:15px 12px}}
+@media(max-width:850px){.tu-app-shell{padding-inline:14px}.tu-topbar{min-height:54px}.tu-welcome{min-height:205px}.tu-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tu-app-shell{padding-inline:10px}.tu-content{padding-inline:2px}.tu-welcome{padding:23px 19px}.tu-welcome h1{font-size:27px}.tu-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tu-kpi-card{min-height:104px}.tu-section-heading h2{font-size:18px}.tu-service-grid{grid-template-columns:1fr}.tu-sheet-toolbar{align-items:stretch}.tu-sheet-tabs{overflow:auto;max-width:100%;padding-bottom:3px}.tu-sheet-tabs button{white-space:nowrap}.tu-sheet-actions{justify-content:flex-end}.tu-sheet-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.tu-sheet-search{grid-column:1/-1}.tu-task-main{padding:12px}}
+@media(prefers-reduced-motion:reduce){.tu-kpi-card,.tu-service-tile{transition:none!important}.tu-kpi-card:hover,.tu-service-tile:hover{transform:none}}
