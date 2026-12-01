@@ -269,23 +269,39 @@
         const quantityText = String(values.jumlah || "1");
         const quantity = Number((quantityText.match(/[0-9]+/) || [1])[0]);
         const unitPrice = Number(values.harga || 0);
-        const result = await apiPost("createPurchase", {
-          purchase: {
-            nama: values.barang,
-            tanggal: values.tanggal,
-            sumberDana: values.dana,
-            nomorDokumen: values.nomor,
-            nilai: unitPrice * quantity,
+        const purchasePayload = {
+          nama: values.barang,
+          tanggal: values.tanggal,
+          sumberDana: values.dana,
+          nomorDokumen: values.nomor,
+          nilai: unitPrice * quantity,
+          jumlah: quantity,
+          hargaSatuan: unitPrice,
+          penyedia: values.pemasok,
+          rekening: values.rekening,
+          lokasi: values.lokasi,
+          dokumen: values.dokumen
+        };
+        const requestBody = { purchase: purchasePayload, reason: "Pencatatan pembelian/pengadaan" };
+        if (values.lokasi && values.kategori) {
+          const trackingMode = String(values.model || "").toLowerCase().startsWith("per unit") ? "unit" : "group";
+          if (trackingMode === "unit" && quantity !== 1) throw new Error("Model per unit harus satu baris per identitas. Pilih per kelompok untuk kuantitas lebih dari satu.");
+          requestBody.asset = {
+            namaBarang: values.barang,
+            kategori: values.kategori,
+            trackingMode,
             jumlah: quantity,
-            hargaSatuan: unitPrice,
-            penyedia: values.pemasok,
-            rekening: values.rekening,
-            lokasi: values.lokasi,
-            dokumen: values.dokumen
-          },
-          reason: "Pencatatan pembelian/pengadaan"
-        });
-        showResult(form, "Transaksi pengadaan tersimpan. ID: " + result.id);
+            kodeRuang: values.lokasi,
+            kondisi: "BELUM_DINILAI",
+            nilaiPerolehan: unitPrice * quantity,
+            tahun: values.tanggal ? new Date(values.tanggal).getFullYear() : new Date().getFullYear(),
+            sumberDana: values.dana,
+            dokumenReferensi: values.dokumen
+          };
+        }
+        const result = await apiPost("createPurchase", requestBody);
+        showResult(form, "Pengadaan tersimpan. ID: " + result.id +
+          (result.assetIds && result.assetIds.length ? " · aset dibuat: " + result.assetIds.length : " · aset belum diregistrasi karena lokasi/kategori belum dipilih."));
       } else if (kind === "mutasi") {
         const asset = findAsset(values.aset);
         if (!asset) throw new Error("Aset tidak ditemukan. Gunakan kode aset atau nama yang persis.");
