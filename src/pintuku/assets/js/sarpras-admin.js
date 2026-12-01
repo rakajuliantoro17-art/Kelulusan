@@ -368,4 +368,27 @@
   $("assetSearch")?.addEventListener("input", renderAssets);
   $("conditionFilter")?.addEventListener("change", renderAssets);
   refresh();
+
+  $("syncSheetsButton")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = "Menyinkronkan…";
+    try {
+      const access = await token();
+      const response = await fetch("/api/sarpras-sync", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + access },
+        cache: "no-store"
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.success) throw new Error(payload.message || "Sinkronisasi belum berhasil.");
+      button.textContent = "Tersinkron · " + number(payload.appended) + " baris baru";
+    } catch (error) {
+      button.textContent = error.message || "Sinkronisasi gagal";
+    } finally {
+      button.disabled = false;
+      if (button.textContent.startsWith("Tersinkron")) setTimeout(() => { button.textContent = original; }, 3500);
+    }
+  });
 })();
