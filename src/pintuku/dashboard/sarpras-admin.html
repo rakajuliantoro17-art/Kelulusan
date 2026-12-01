@@ -28,12 +28,13 @@
       <span class="sp-eyebrow">SARPRASIN · SMAN 1 Sooko · ADMIN / STAFF</span>
       <h1>Workspace Operasional Sarpras</h1>
       <p class="sp-subtitle">Pusat kendali inventaris, pengadaan, pergerakan aset, fasilitas, pemeliharaan, dan pelaporan sekolah.</p>
-      <div class="sd-heading-meta"><span class="sd-chip">WORKSPACE OPERASIONAL</span><span class="sd-chip is-warning">MODE UI · TRANSAKSI NONAKTIF</span></div>
+      <div class="sd-heading-meta"><span class="sd-chip">WORKSPACE OPERASIONAL</span><span class="sd-chip is-warning">INTEGRASI FIRESTORE · BERTAHAP</span></div>
     </div>
     <div class="sp-admin-hero-status">
       <span class="sp-preview" id="inventoryConnection">MEMERIKSA SUMBER DATA</span>
-      <span class="sp-admin-sync"><i aria-hidden="true"></i> Sumber transaksi direncanakan: Firestore</span>
+      <span class="sp-admin-sync"><i aria-hidden="true"></i> Sumber transaksi utama: Firestore</span>
       <span class="sp-admin-sync-note">Google Sheets digunakan sebagai salinan dan pelaporan</span>
+      <button class="sp-admin-button" id="syncSheetsButton" type="button">Sinkronkan salinan Sheets</button>
     </div>
   </header>
 <nav class="sd-local-nav" aria-label="Navigasi workspace Admin dan Staff"><a href="#ikhtisar">Ikhtisar</a><a href="#data-aset">Inventaris</a><a href="#pembelian">Pengadaan</a><a href="#mutasi">Mutasi</a><a href="#pemeliharaan">Pemeliharaan</a><a href="#stock-opname">Stock opname</a><a href="#laporan">Laporan</a></nav>
@@ -173,6 +174,8 @@
         <div class="sp-admin-form-actions"><button class="sp-admin-button" type="submit">Pratinjau pemeliharaan</button><span>Belum membuat tiket pekerjaan</span></div>
         <output class="sp-admin-preview-output" aria-live="polite"></output>
       </form>
+      <div class="sp-admin-subsection-head"><h3>Antrean tiket pemeliharaan</h3><span>Firestore · status dan histori</span></div>
+      <div id="maintenanceQueue" class="sp-admin-activity"><div>Memuat tiket…</div></div>
     </section>
   </div>
 
@@ -228,7 +231,12 @@
         <label id="sheetPickerWrap" hidden>Sheet<select id="sheetPicker"></select></label>
         <div id="importSummary" hidden></div>
         <div class="sp-admin-table-wrap" id="importPreviewWrap" hidden><table class="sp-admin-table"><thead id="importHead"></thead><tbody id="importRows"></tbody></table></div>
-        <button type="button" disabled>Validasi & impor belum diaktifkan</button>
+        <div class="sp-admin-form-actions">
+          <button class="sp-admin-button" type="button" id="legacyMigrationDryRun">Audit data lama dari Google Sheets</button>
+          <button class="sp-admin-button" type="button" id="legacyMigrationConfirm" disabled>Konfirmasi impor non-destruktif</button>
+        </div>
+        <output id="legacyMigrationOutput" class="sp-admin-preview-output" aria-live="polite">Dry-run akan menghitung data yang dapat ditambahkan tanpa mengubah data lama.</output>
+        <button type="button" disabled>Impor file XLSX/CSV masih menunggu pemetaan kolom tervalidasi</button>
       </div>
       <div class="sp-admin-rule-note"><strong>Belum ada penulisan data</strong><span>Pratinjau lokal tidak mengirim file ke server. Tahap pemetaan BOS/BPOPP akan mengikuti workbook dan format resmi yang telah diverifikasi.</span></div>
     </section>
@@ -271,7 +279,7 @@
     </div>
   </section>
 
-  <aside class="sp-panel sp-admin-integrity-note"><strong>Mode pengembangan UI.</strong> Data inventaris masih berupa snapshot baca-saja dari Google Sheets. Sesuai arsitektur Hybrid, Firestore ditetapkan sebagai sumber utama transaksi dan arsip; Google Sheets menjadi salinan serta lapisan pelaporan. Seluruh formulir di halaman ini hanya menghasilkan pratinjau lokal dan belum menyimpan data. Jangan gunakan hasil pratinjau sebagai dokumen administrasi resmi.</aside>
+  <aside class="sp-panel sp-admin-integrity-note"><strong>Integrasi bertahap.</strong> Data aset, lokasi, pengadaan, mutasi, dan pemeliharaan diproses melalui API server dengan Firestore sebagai sumber utama. Setiap transaksi membentuk event, audit trail, dan antrean sinkronisasi. Google Sheets menerima salinan melalui outbox; sinkronisasi aktif setelah kredensial dan izin Editor diverifikasi. Stock opname, impor BOS/BPOPP, serta ekspor laporan masih menunggu tahap berikutnya.</aside>
   <p class="sp-admin-back-row"><a class="sp-back" href="/sarpras">← Kembali ke portal publik Sarpras</a></p>
 </main>
 <div data-portal-footer></div>
