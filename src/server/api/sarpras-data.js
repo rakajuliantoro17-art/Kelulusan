@@ -396,10 +396,37 @@ async function createPurchase(req, actor, body) {
   if (!nama || !sumberDana || !tanggal || !Number.isFinite(nilai) || nilai < 0) throw apiError("invalid_purchase");
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
-  const purchase = { id, nama, sumberDana, nomorDokumen, tanggal, nilai, jumlah: Math.max(0, Number(p.jumlah) || 0), hargaSatuan: Math.max(0, Number(p.hargaSatuan) || 0), rekening: cleanText(p.rekening, 120), lokasi: cleanText(p.lokasi, 120), dokumen: cleanText(p.dokumen, 500), penyedia: cleanText(p.penyedia, 160), createdAt: now, createdBy: actor.username, status: "TERCATAT" };
+  const assetData = body.asset ? validateAsset(body.asset) : null;
+  if (assetData) {
+    await ensureRoomExists(assetData.kodeRuang);
+    if (assetData.kodeBarang) {
+      const current = await store.listCollection("assets");
+      if (current.some(asset => String(asset.kodeBarang || "").toLowerCase() === assetData.kodeBarang.toLowerCase())) {
+        throw apiError("duplicate_asset_code", 409);
+      }
+    }
+  }
+  const assetId = assetData ? crypto.randomUUID() : "";
+  const purchase = {
+    id, nama, sumberDana, nomorDokumen, tanggal, nilai,
+    jumlah: Math.max(0, Number(p.jumlah) || 0),
+    hargaSatuan: Math.max(0, Number(p.hargaSatuan) || 0),
+    rekening: cleanText(p.rekening, 120), lokasi: cleanText(p.lokasi, 120),
+    dokumen: cleanText(p.dokumen, 500), penyedia: cleanText(p.penyedia, 160),
+    assetIds: assetId ? [assetId] : [],
+    createdAt: now, createdBy: actor.username, status: "TERCATAT"
+  };
   const event = eventRecord(actor, "PURCHASE_RECORDED", "purchase", id, null, purchase, body.reason, id);
-  const result = { success: true, id };
+  const result = { success: true, id, assetIds: assetId ? [assetId] : [] };
   const writes = [store.createWrite("purchases", id, purchase), ...commonWrites(actor, event, id, result)];
+  if (assetData) {
+    const asset = {
+      id: assetId, ...assetData, purchaseId: id, createdAt: now, updatedAt: now,
+      createdBy: actor.username, updatedBy: actor.username
+    };
+    const assetEvent = eventRecord(actor, "ASSET_CREATED_FROM_PURCHASE", "asset", assetId, null, asset, body.reason, id);
+    writes.push(store.createWrite("assets", assetId, asset), ...commonWrites(actor, assetEvent, id, result));
+  }
   return commitIdempotent(req, body, writes, result);
 }
 
