@@ -83,7 +83,10 @@ async function ensureSheet(title, headers) {
       method: "POST",
       body: JSON.stringify({ requests: [{ addSheet: { properties: { title } } }] })
     });
-    const range = encodeURIComponent(title + "!A1");
+  }
+  const range = encodeURIComponent(title + "!A1");
+  const current = await sheetsRequest("/values/" + range);
+  if (!Array.isArray(current.values) || !current.values.length) {
     await sheetsRequest("/values/" + range + "?valueInputOption=RAW", {
       method: "PUT",
       body: JSON.stringify({ values: [headers] })
