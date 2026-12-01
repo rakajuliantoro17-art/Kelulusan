@@ -478,6 +478,7 @@ async function createMaintenance(req, actor, body) {
   const deskripsi = cleanText(input.deskripsi || input.keterangan, 2000);
   const assetId = cleanText(input.assetId, 120);
   const priority = String(input.prioritas || "NORMAL").toUpperCase();
+  const biaya = Math.max(0, Number(input.biaya) || 0);
   if (!kodeRuang || !judul || !deskripsi) throw apiError("invalid_report");
   if (ROOM_USERS.has(actor.role) && !actor.rooms.includes(kodeRuang)) throw apiError("room_forbidden", 403);
   await ensureRoomExists(kodeRuang);
