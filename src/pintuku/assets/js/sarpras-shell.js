@@ -1,14 +1,14 @@
 /* Shell ala YouTube untuk halaman kerja Sarpras: topbar + sidebar yang bisa diciutkan, chip navigasi bagian. DOM API saja. */
 (() => {
  "use strict";
- const ALL=["admin_sarpras","staff_sarpras","arsiparis","wakasek_sarpras","principal","operator","teacher","homeroom_teacher"];
+ const ALL=["admin_sarpras","staff_sarpras","arsiparis","wakasek_sarpras","principal","operator","teacher","homeroom_teacher","student"];
  const NAV=[
   {href:"/sarpras/admin",icon:"▦",label:"Operasional",full:"Dashboard Operasional",roles:["admin_sarpras","staff_sarpras","arsiparis"]},
   {href:"/sarpras/eksekutif",icon:"◈",label:"Eksekutif",full:"Executive Overview",roles:["admin_sarpras","wakasek_sarpras","principal"]},
   {href:"/sarpras/pengguna",icon:"♙",label:"Layanan",full:"Layanan Guru & Siswa",roles:ALL}
  ];
  const MORE=[{href:"/sarpras",icon:"⌂",label:"Publik",full:"Portal Publik Sarpras"},{href:"/",icon:"◐",label:"PINTUKU",full:"Kembali ke PINTUKU"}];
- const LABEL={admin_sarpras:"Admin Sarpras",staff_sarpras:"Staff Sarpras",arsiparis:"Arsiparis",wakasek_sarpras:"Wakasek Sarpras",principal:"Kepala Sekolah",operator:"Operator",teacher:"Guru",homeroom_teacher:"Wali Kelas"};
+ const LABEL={admin_sarpras:"Admin Sarpras",staff_sarpras:"Staff Sarpras",arsiparis:"Arsiparis",wakasek_sarpras:"Wakasek Sarpras",principal:"Kepala Sekolah",operator:"Operator",teacher:"Guru",homeroom_teacher:"Wali Kelas",student:"Siswa"};
  const KEY="sp-sidebar-collapsed";
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
  const store={get(){try{return localStorage.getItem(KEY)==="1";}catch(_){return false;}},set(v){try{localStorage.setItem(KEY,v?"1":"0");}catch(_){}}};
