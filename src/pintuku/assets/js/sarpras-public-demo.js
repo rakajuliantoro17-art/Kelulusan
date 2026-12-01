@@ -153,6 +153,16 @@
           breakdown.append(row);
         });
       }
+      const sourceStatus = document.querySelector(".sarpras-public .sp-demo-status b");
+      if (sourceStatus) sourceStatus.textContent = "Terhubung · ringkasan resmi terbit";
+      const meta = document.querySelectorAll(".sarpras-public .sp-public-meta span");
+      if (meta.length >= 3) {
+        meta[0].textContent = "Status data resmi: Terverifikasi · agregat Firestore";
+        meta[1].textContent = "Pembaruan data resmi: " + new Date(data.updatedAt).toLocaleString("id-ID");
+        meta[2].textContent = "Sumber data: Ringkasan publik SARPRASIN";
+      }
+      const disclaimer = document.querySelector(".sarpras-public .sp-demo-disclaimer");
+      if (disclaimer) disclaimer.textContent = "Catatan keterbukaan: indikator menampilkan agregat terakhir yang diterbitkan oleh Admin/Wakasek Sarpras. Rincian identitas aset dan transaksi internal tidak dipublikasikan.";
       const status = document.querySelector(".sarpras-public .sp-note");
       if (status) status.textContent = "Ringkasan publik · diperbarui " + new Date(data.updatedAt).toLocaleString("id-ID");
     } catch (_) {
