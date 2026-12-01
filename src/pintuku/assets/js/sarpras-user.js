@@ -43,7 +43,7 @@
     if (filter) {
       filter.disabled = false;
       filter.replaceChildren(new Option("Semua kategori", ""));
-      ["Ruang kelas", "Laboratorium", "Fasilitas umum", "Olahraga", "Kantor"].forEach(label => filter.add(new Option(label, label)));
+      ["Ruang pembelajaran", "Laboratorium", "Fasilitas umum", "Olahraga"].forEach(label => filter.add(new Option(label, label)));
     }
     const selectors = $(".su-room-picker select");
     const buildingValues = [...new Set(state.rooms.map(room => room.gedung || room.namaGedung || "Area sekolah"))];
@@ -74,7 +74,19 @@
       grid.append(node("p", "Belum ada ruang yang ditugaskan pada akun ini. Hubungi administrator Sarpras untuk pengaturan akses ruang.", "su-note"));
       return;
     }
-    state.rooms.forEach((room, index) => {
+    const selectedCategory = $(".su-filterbar select")?.value || "";
+    const search = ($(".su-filterbar input")?.value || "").trim().toLowerCase();
+    const directoryRooms = state.rooms.filter(room => {
+      const type = String(room.kelompok || room.jenis || room.kategori || "").toLowerCase();
+      const categoryMatch = !selectedCategory ||
+        (selectedCategory === "Ruang pembelajaran" && (type.includes("kelas") || type.includes("pembelajaran"))) ||
+        (selectedCategory === "Laboratorium" && (type.includes("lab") || type.includes("laboratorium"))) ||
+        (selectedCategory === "Fasilitas umum" && (type.includes("umum") || type.includes("fasilitas"))) ||
+        (selectedCategory === "Olahraga" && (type.includes("olahraga") || type.includes("sport")));
+      const searchMatch = !search || [roomLabel(room), room.kodeRuang, room.gedung, room.jenis, room.kategori].join(" ").toLowerCase().includes(search);
+      return categoryMatch && searchMatch;
+    });
+    directoryRooms.forEach((room, index) => {
       const card = document.createElement("article");
       card.className = "su-facility-card";
       const art = node("div", String(index + 1).padStart(2, "0"), "su-facility-art is-class");
@@ -234,7 +246,7 @@
     }
   }
 
-  $(".su-filterbar input")?.addEventListener("input", renderInventory);
+  $(".su-filterbar input")?.addEventListener("input", () => { renderDirectory(); renderInventory(); });
   $(".su-filterbar select")?.addEventListener("change", renderDirectory);
   $$(".su-room-picker select").forEach(select => select.addEventListener("change", renderInventory));
   $("#suSubmitReport")?.addEventListener("click", submitReport);
