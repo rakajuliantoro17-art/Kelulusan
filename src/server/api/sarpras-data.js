@@ -226,6 +226,7 @@ async function getSummary(actor) {
       indeksKesehatan: totals.aset ? Math.round(totals.baik / totals.aset * 1000) / 10 : null,
       tiketTerbuka: openMaintenance.length,
       totalPengadaan: purchases.length,
+      estimasiPemeliharaan: maintenanceEstimate,
       records: active.length,
       nilai: totals.nilai,
       rusak_ringan: totals.perluPerbaikan,
