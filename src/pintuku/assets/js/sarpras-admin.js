@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { assets: [], summary: null, busy: false };
+  const state = { assets: [], rooms: [], summary: null, busy: false };
   const number = (value) => Number(value || 0).toLocaleString("id-ID");
   const rupiah = (value) => "Rp " + Number(value || 0).toLocaleString("id-ID");
   const idempotencyKey = () => (window.crypto && crypto.randomUUID)
@@ -100,6 +100,29 @@
     if (foot) foot.textContent = "Sumber utama: Firestore · " + number(state.assets.length) + " catatan aset · data tidak dihapus permanen.";
   }
 
+  function populateRoomFields() {
+    document.querySelectorAll('[data-preview-form="registrasi aset"] input[name="lokasi"]').forEach(input => {
+      const select = document.createElement("select");
+      select.name = "lokasi";
+      select.required = true;
+      select.append(new Option("Pilih ruang", ""));
+      state.rooms.forEach(room => select.add(new Option(room.namaRuang || room.kodeRuang, room.kodeRuang || room.id)));
+      input.replaceWith(select);
+    });
+    document.querySelectorAll('[data-preview-form="pembelian"] select[name="lokasi"]').forEach(select => {
+      select.replaceChildren(new Option("Belum ditentukan", ""));
+      state.rooms.forEach(room => select.add(new Option(room.namaRuang || room.kodeRuang, room.kodeRuang || room.id)));
+    });
+    document.querySelectorAll('[data-preview-form="mutasi"] input[name="tujuan"]').forEach(input => {
+      const select = document.createElement("select");
+      select.name = "tujuan";
+      select.required = true;
+      select.append(new Option("Pilih ruang tujuan", ""));
+      state.rooms.forEach(room => select.add(new Option(room.namaRuang || room.kodeRuang, room.kodeRuang || room.id)));
+      input.replaceWith(select);
+    });
+  }
+
   function renderSummary() {
     const t = state.summary && state.summary.totals;
     if (!t) return;
@@ -147,11 +170,13 @@
     const badge = $("inventoryConnection");
     if (badge) badge.textContent = "MENGHUBUNGKAN FIRESTORE";
     try {
-      const [assets, summary, history] = await Promise.all([
-        apiGet("assets"), apiGet("summary"), apiGet("history")
+      const [assets, summary, history, rooms] = await Promise.all([
+        apiGet("assets"), apiGet("summary"), apiGet("history"), apiGet("rooms")
       ]);
       state.assets = Array.isArray(assets.data) ? assets.data : [];
+      state.rooms = Array.isArray(rooms.data) ? rooms.data : [];
       state.summary = summary;
+      populateRoomFields();
       renderAssets();
       renderSummary();
       renderHistory(history);
@@ -235,6 +260,11 @@
           reason: values.dokumen || "Registrasi aset baru"
         });
         showResult(form, "Aset tersimpan. ID: " + result.id);
+      } else if (kind === "lokasi") {
+        const result = await apiPost("createRoom", {
+          room: { kodeRuang: values.kode, namaRuang: values.nama, jenis: values.jenis, kapasitas: values.kapasitas }
+        });
+        showResult(form, "Master ruang tersimpan: " + result.id);
       } else if (kind === "pembelian") {
         const quantityText = String(values.jumlah || "1");
         const quantity = Number((quantityText.match(/[0-9]+/) || [1])[0]);
@@ -313,7 +343,7 @@
 
   document.querySelectorAll("form[data-preview-form]").forEach(form => {
     const kind = form.dataset.previewForm;
-    if (["registrasi aset", "pembelian", "mutasi", "pemeliharaan", "usulan status aset"].includes(kind)) {
+    if (["registrasi aset", "lokasi", "pembelian", "mutasi", "pemeliharaan", "usulan status aset"].includes(kind)) {
       form.addEventListener("submit", event => {
         event.preventDefault();
         submitForm(form);
@@ -321,6 +351,7 @@
       const button = form.querySelector('button[type="submit"]');
       if (button) button.textContent = ({
         "registrasi aset": "Simpan aset",
+        "lokasi": "Simpan master ruang",
         "pembelian": "Simpan pengadaan",
         "mutasi": "Simpan mutasi",
         "pemeliharaan": "Buat tiket pemeliharaan",
