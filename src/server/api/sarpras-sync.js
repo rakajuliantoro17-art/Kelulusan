@@ -58,7 +58,8 @@ module.exports = async function sarprasSync(req, res) {
       Firestore_Assets: ["Snapshot_Event_ID", "Event_ID", "Asset_ID", "Kode_Barang", "Nama_Barang", "Kategori", "Tracking_Mode", "Jumlah", "Kondisi", "Status", "Kode_Ruang", "Tahun", "Nilai_Perolehan", "Sumber_Dana", "Purchase_ID", "Snapshot_JSON"],
       Firestore_Rooms: ["Snapshot_Event_ID", "Event_ID", "Room_ID", "Kode_Ruang", "Nama_Ruangan", "Jenis", "Gedung", "Lantai", "Kapasitas", "Snapshot_JSON"],
       Firestore_Purchases: ["Snapshot_Event_ID", "Event_ID", "Purchase_ID", "Tanggal", "Nama", "Sumber_Dana", "Nilai", "Jumlah", "Penyedia", "Status", "Snapshot_JSON"],
-      Firestore_Maintenance: ["Snapshot_Event_ID", "Event_ID", "Ticket_ID", "Kode_Tiket", "Kode_Ruang", "Asset_ID", "Judul", "Prioritas", "Status", "Estimasi_Biaya", "Snapshot_JSON"]
+      Firestore_Maintenance: ["Snapshot_Event_ID", "Event_ID", "Ticket_ID", "Kode_Tiket", "Kode_Ruang", "Asset_ID", "Judul", "Prioritas", "Status", "Estimasi_Biaya", "Snapshot_JSON"],
+      Firestore_Movements: ["Snapshot_Event_ID", "Event_ID", "Movement_ID", "Asset_ID", "Moved_Asset_ID", "Jumlah", "Kode_Ruang_Asal", "Kode_Ruang_Tujuan", "Reason", "Created_At"]
     };
     const tabs = Object.keys(definitions);
     await Promise.all(tabs.map(tab => sheets.ensureSheet(tab, definitions[tab])));
@@ -109,6 +110,18 @@ module.exports = async function sarprasSync(req, res) {
       }
 
       const payload = item.payload || {};
+      if (item.action === "ASSET_MOVED") {
+        const movementKey = eventId + ":" + String(payload.movementId || eventId);
+        if (!known.Firestore_Movements.has(movementKey)) {
+          rows.Firestore_Movements.push([
+            movementKey, eventId, payload.movementId || eventId, item.entityId || "",
+            payload.movedAssetId || "", Number(payload.jumlah) || 0,
+            payload.kodeRuangAsal || "", payload.kodeRuangTujuan || "",
+            String(item.reason || ""), String(item.createdAt || "")
+          ]);
+          known.Firestore_Movements.add(movementKey);
+        }
+      }
       if (item.entityType === "asset") {
         const ids = [String(item.entityId || "")];
         if (payload.movedAssetId) ids.push(String(payload.movedAssetId));
