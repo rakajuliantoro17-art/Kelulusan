@@ -364,7 +364,7 @@ async function moveAsset(req, actor, body) {
     kodeRuangAsal: before.kodeRuang, kodeRuangTujuan: destination,
     actor: actor.username, actorRole: actor.role, reason: cleanText(body.reason, 500), createdAt: now
   };
-  const event = eventRecord(actor, "ASSET_MOVED", "asset", before.id, before, after, body.reason, movementId);
+  const event = eventRecord(actor, "ASSET_MOVED", "asset", before.id, before, { ...after, movementId, jumlah: quantity, kodeRuangAsal: before.kodeRuang, kodeRuangTujuan: destination }, body.reason, movementId);
   const result = { success: true, movementId, assetId: movedAssetId, jumlah: quantity };
   writes.push(store.createWrite("assetMovements", movementId, movement));
   writes.push(...commonWrites(actor, event, movementId, result));
