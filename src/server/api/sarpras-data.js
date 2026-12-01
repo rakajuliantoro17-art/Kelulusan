@@ -356,6 +356,30 @@ async function moveAsset(req, actor, body) {
   return commitIdempotent(req, body, writes, result);
 }
 
+async function createRoom(req, actor, body) {
+  requireRoles(actor, STAFF);
+  const input = body.room || body;
+  const kodeRuang = cleanText(input.kodeRuang || input.kode, 80);
+  const namaRuang = cleanText(input.namaRuang || input.nama, 160);
+  const jenis = cleanText(input.jenis, 100);
+  if (!validId(kodeRuang) || !namaRuang || !jenis) throw apiError("invalid_room");
+  const existing = await store.getDocument("rooms", kodeRuang);
+  if (existing) throw apiError("duplicate_room", 409);
+  const now = new Date().toISOString();
+  const room = {
+    id: kodeRuang, kodeRuang, namaRuang, jenis,
+    gedung: cleanText(input.gedung, 120),
+    lantai: cleanText(input.lantai, 40),
+    kapasitas: Number(input.kapasitas) || 0,
+    status: "AKTIF", createdAt: now, updatedAt: now,
+    createdBy: actor.username, revision: 1
+  };
+  const event = eventRecord(actor, "ROOM_CREATED", "room", kodeRuang, null, room, body.reason, kodeRuang);
+  const result = { success: true, id: kodeRuang, room };
+  const writes = [store.createWrite("rooms", kodeRuang, room), ...commonWrites(actor, event, kodeRuang, result)];
+  return commitIdempotent(req, body, writes, result);
+}
+
 async function createPurchase(req, actor, body) {
   requireRoles(actor, STAFF);
   const p = body.purchase || {};
@@ -492,7 +516,7 @@ module.exports = async function sarprasData(req, res) {
     const body = req.body && typeof req.body === "object" ? req.body : {};
     let result;
     switch (body.action) {
-      case "createAsset": result = await createAsset(req, actor, body); break;
+      case "createAsset": result = await createAsset(req, actor, body); break;\n      case "createRoom": result = await createRoom(req, actor, body); break;
       case "updateAsset": result = await updateAsset(req, actor, body); break;
       case "moveAsset": result = await moveAsset(req, actor, body); break;
       case "createPurchase": result = await createPurchase(req, actor, body); break;
@@ -513,7 +537,7 @@ module.exports = async function sarprasData(req, res) {
       revision_conflict: "Data sudah berubah. Muat ulang data sebelum menyimpan kembali.",
       not_found: "Data tidak ditemukan.",
       room_not_found: "Ruang belum terdaftar. Tambahkan dahulu pada master lokasi.",
-      duplicate_asset_code: "Kode aset sudah digunakan. Periksa data induk sebelum menyimpan.",
+      duplicate_asset_code: "Kode aset sudah digunakan. Periksa data induk sebelum menyimpan.",\n      invalid_room: "Kode, nama, dan jenis ruang wajib diisi. Kode hanya boleh menggunakan huruf, angka, tanda hubung, atau garis bawah.",\n      duplicate_room: "Kode ruang sudah terdaftar.",
       invalid_asset_status: "Status aset tidak dikenali.",
       asset_room_mismatch: "Aset tidak ditemukan pada ruang yang dipilih."
     }[safeCode] || "Operasi data Sarpras tidak dapat diproses.";
