@@ -423,8 +423,8 @@ async function createPurchase(req, actor, body) {
   const assetId = assetData ? crypto.randomUUID() : "";
   const purchase = {
     id, nama, sumberDana, nomorDokumen, tanggal, nilai,
-    jumlah: Math.max(0, Number(p.jumlah) || 0),
-    hargaSatuan: Math.max(0, Number(p.hargaSatuan) || 0),
+    jumlah: quantity,
+    hargaSatuan: unitPrice,
     rekening: cleanText(p.rekening, 120), lokasi: cleanText(p.lokasi, 120),
     dokumen: cleanText(p.dokumen, 500), penyedia: cleanText(p.penyedia, 160),
     assetIds: assetId ? [assetId] : [],
