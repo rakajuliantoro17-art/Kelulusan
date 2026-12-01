@@ -106,18 +106,16 @@
   function renderInventory() {
     const tbody = $(".su-table tbody");
     if (!tbody) return;
-    const selectors = $(".su-room-picker select");
+    const selectors = $$(".su-room-picker select");
     const selectedBuilding = selectors[0]?.value || "";
     const selectedRoom = selectors[1]?.value || "";
     const search = ($(".su-filterbar input")?.value || "").trim().toLowerCase();
-    const category = $(".su-filterbar select")?.value || "";
     const roomCodesInBuilding = new Set(state.rooms
       .filter(room => !selectedBuilding || (room.gedung || room.namaGedung || "Area sekolah") === selectedBuilding)
       .map(room => room.kodeRuang || room.id));
     const rows = state.assets.filter(asset =>
       (!selectedRoom || asset.kodeRuang === selectedRoom) &&
       roomCodesInBuilding.has(asset.kodeRuang) &&
-      (!category || String(asset.kategori || "").toLowerCase().includes(category.toLowerCase())) &&
       [asset.namaBarang, asset.kodeBarang, asset.merk, asset.kategori].join(" ").toLowerCase().includes(search)
     );
     tbody.replaceChildren();
@@ -248,7 +246,18 @@
 
   $(".su-filterbar input")?.addEventListener("input", () => { renderDirectory(); renderInventory(); });
   $(".su-filterbar select")?.addEventListener("change", renderDirectory);
-  $$(".su-room-picker select").forEach(select => select.addEventListener("change", renderInventory));
+  $(".su-room-picker select").forEach((select, index) => select.addEventListener("change", () => {
+    if (index === 0) {
+      const roomSelect = $(".su-room-picker select")[1];
+      if (roomSelect) {
+        const selectedBuilding = select.value;
+        const available = state.rooms.filter(room => !selectedBuilding || (room.gedung || room.namaGedung || "Area sekolah") === selectedBuilding);
+        roomSelect.replaceChildren(new Option("Semua ruang", ""));
+        available.forEach(room => roomSelect.add(new Option(roomLabel(room), room.kodeRuang || room.id)));
+      }
+    }
+    renderInventory();
+  }));
   $("#suSubmitReport")?.addEventListener("click", submitReport);
   load();
 })();
