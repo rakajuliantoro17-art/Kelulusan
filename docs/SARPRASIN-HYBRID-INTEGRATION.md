@@ -59,7 +59,7 @@ Room-based users receive their assigned room codes from the optional `Ruangan` c
 - `GET /api/sarpras-data?op=reports`
 - `GET /api/sarpras-data?op=history`
 - `GET /api/sarpras-data?op=public-summary` (public aggregate only)
-- `POST /api/sarpras-data` actions: `createAsset`, `updateAsset`, `moveAsset`, `createPurchase`, `createMaintenance`, `updateMaintenance`, `publishSummary`
+- `POST /api/sarpras-data` actions: `createRoom`, `createAsset`, `updateAsset`, `moveAsset`, `createPurchase`, `createMaintenance`, `updateMaintenance`, `publishSummary`\n- `POST /api/sarpras-sync` drains pending outbox rows into the append-only `Firestore_Events` reporting tab.
 
 ## Deployment prerequisites
 
@@ -70,7 +70,7 @@ For the integration preview branch, configure:
 - `GOOGLE_SERVICE_ACCOUNT_KEY`
 - `SARPRAS_SESSION_SECRET`
 
-The service account must be granted the minimum Firestore IAM role needed for document read/write (Cloud Datastore User / equivalent). The service-account email and private key are currently configured for Production only in Vercel; branch-scoped Preview credentials must be supplied before live Firestore calls can pass. Do not copy the production credential into every Preview deployment.
+The service account must be granted the minimum Firestore IAM role needed for document read/write (Cloud Datastore User / equivalent) and Editor access to the SARPRAS spreadsheet for the downstream sync tab. The service-account email and private key are currently configured for Production only in Vercel; branch-scoped Preview credentials must be supplied before live Firestore and Sheets-write calls can pass. Do not copy the production credential into every Preview deployment.
 
 ## Remaining implementation gates
 
