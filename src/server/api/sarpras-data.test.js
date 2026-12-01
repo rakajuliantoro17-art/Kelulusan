@@ -2,8 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 
-const firestore = require("../src/server/lib/sarpras-firestore");
-const handler = require("../src/server/api/sarpras-data");
+const firestore = require("../lib/sarpras-firestore");
+const handler = require("./sarpras-data");
 
 const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
 process.env.FIREBASE_PROJECT_ID_SARPRAS = "smansasoo-sarprasin";

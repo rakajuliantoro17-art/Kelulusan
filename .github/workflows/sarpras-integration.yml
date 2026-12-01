@@ -13,7 +13,6 @@ on:
       - "src/server/lib/sarpras-*.js"
       - "src/pintuku/assets/js/sarpras-*.js"
       - "src/pintuku/dashboard/sarpras-*.html"
-      - "tests/sarpras-*.test.js"
       - ".github/workflows/sarpras-integration.yml"
   workflow_dispatch:
 
@@ -46,4 +45,4 @@ jobs:
           node --check src/pintuku/assets/js/sarpras-user.js
           node --check src/pintuku/assets/js/sarpras-shell.js
       - name: Run SARPRASIN transaction and access tests
-        run: node --test tests/sarpras-data.test.js
+        run: node --test src/server/api/sarpras-data.test.js
