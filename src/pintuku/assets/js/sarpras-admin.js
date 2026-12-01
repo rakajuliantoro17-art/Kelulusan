@@ -322,6 +322,8 @@
             kodeRuang: asset.kodeRuang,
             judul: values.tindakan || asset.namaBarang,
             deskripsi: values.catatan || "Pemeriksaan kondisi aset.",
+            tindakan: values.tindakan,
+            biaya: Number(values.biaya || 0),
             prioritas: values.prioritas
           }
         });
