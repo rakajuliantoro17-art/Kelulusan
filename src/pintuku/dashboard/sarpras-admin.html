@@ -231,7 +231,12 @@
         <label id="sheetPickerWrap" hidden>Sheet<select id="sheetPicker"></select></label>
         <div id="importSummary" hidden></div>
         <div class="sp-admin-table-wrap" id="importPreviewWrap" hidden><table class="sp-admin-table"><thead id="importHead"></thead><tbody id="importRows"></tbody></table></div>
-        <button type="button" disabled>Validasi & impor belum diaktifkan</button>
+        <div class="sp-admin-form-actions">
+          <button class="sp-admin-button" type="button" id="legacyMigrationDryRun">Audit data lama dari Google Sheets</button>
+          <button class="sp-admin-button" type="button" id="legacyMigrationConfirm" disabled>Konfirmasi impor non-destruktif</button>
+        </div>
+        <output id="legacyMigrationOutput" class="sp-admin-preview-output" aria-live="polite">Dry-run akan menghitung data yang dapat ditambahkan tanpa mengubah data lama.</output>
+        <button type="button" disabled>Impor file XLSX/CSV masih menunggu pemetaan kolom tervalidasi</button>
       </div>
       <div class="sp-admin-rule-note"><strong>Belum ada penulisan data</strong><span>Pratinjau lokal tidak mengirim file ke server. Tahap pemetaan BOS/BPOPP akan mengikuti workbook dan format resmi yang telah diverifikasi.</span></div>
     </section>
