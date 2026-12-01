@@ -312,9 +312,33 @@ async function updateAsset(req, actor, body) {
   const patch = {};
   allowed.forEach(key => { if (body.patch && Object.prototype.hasOwnProperty.call(body.patch, key)) patch[key] = body.patch[key]; });
   if (!Object.keys(patch).length) throw apiError("empty_asset_update");
-  if (patch.kondisi && !ASSET_CONDITIONS.has(String(patch.kondisi).toUpperCase())) throw apiError("invalid_asset_condition");
-  if (patch.status && !ASSET_STATUSES.has(String(patch.status).toUpperCase())) throw apiError("invalid_asset_status");
-  if (patch.kodeRuang) await ensureRoomExists(String(patch.kodeRuang));
+  const textLimits = { namaBarang: 160, kategori: 100, merk: 120, nomorSeri: 120, sumberDana: 100, dokumenReferensi: 300 };
+  Object.entries(textLimits).forEach(([key, limit]) => {
+    if (Object.prototype.hasOwnProperty.call(patch, key)) patch[key] = cleanText(patch[key], limit);
+  });
+  if (Object.prototype.hasOwnProperty.call(patch, "namaBarang") && !patch.namaBarang) throw apiError("asset_required_fields");
+  if (Object.prototype.hasOwnProperty.call(patch, "kategori") && !patch.kategori) throw apiError("asset_required_fields");
+  if (Object.prototype.hasOwnProperty.call(patch, "kodeRuang")) {
+    patch.kodeRuang = cleanText(patch.kodeRuang, 80);
+    if (!patch.kodeRuang) throw apiError("asset_required_fields");
+    await ensureRoomExists(patch.kodeRuang);
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, "nilaiPerolehan")) {
+    patch.nilaiPerolehan = Number(patch.nilaiPerolehan);
+    if (!Number.isFinite(patch.nilaiPerolehan) || patch.nilaiPerolehan < 0) throw apiError("invalid_asset_value");
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, "tahun")) {
+    patch.tahun = Number(patch.tahun);
+    if (!Number.isInteger(patch.tahun) || patch.tahun < 1900 || patch.tahun > new Date().getFullYear() + 1) throw apiError("invalid_asset_year");
+  }
+  if (patch.kondisi) {
+    patch.kondisi = String(patch.kondisi).toUpperCase();
+    if (!ASSET_CONDITIONS.has(patch.kondisi)) throw apiError("invalid_asset_condition");
+  }
+  if (patch.status) {
+    patch.status = String(patch.status).toUpperCase();
+    if (!ASSET_STATUSES.has(patch.status)) throw apiError("invalid_asset_status");
+  }
   const after = { ...patch, revision: Number(before.revision || 1) + 1, updatedAt: new Date().toISOString(), updatedBy: actor.username };
   const event = eventRecord(actor, "ASSET_UPDATED", "asset", before.id, before, { ...before, ...after }, body.reason, before.id);
   const result = { success: true, id: before.id, revision: after.revision };
