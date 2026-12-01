@@ -182,4 +182,75 @@ test("partial grouped-asset movement conserves quantity in one commit", async ()
   } finally {
     global.fetch = originalFetch;
   }
+
+
+test("procurement can create the purchase and its asset atomically", async () => {
+  const originalFetch = global.fetch;
+  let committed = null;
+  global.fetch = async (url, options = {}) => {
+    if (String(url).includes("oauth2.googleapis.com/token")) return response(200, { access_token: "test-token", expires_in: 3600 });
+    if (String(url).includes("/documents/rooms?")) return response(200, { documents: [roomDocument("R1")] });
+    if (String(url).includes("/documents/assets?")) return response(200, { documents: [] });
+    if (String(url).includes("/documents/idempotency/")) return response(404, { error: { status: "NOT_FOUND" } });
+    if (String(url).includes("/documents:commit")) {
+      committed = JSON.parse(options.body);
+      return response(200, { writeResults: [] });
+    }
+    throw new Error("Unexpected test fetch: " + url);
+  };
+  try {
+    const res = mockRes();
+    await handler({
+      method: "POST",
+      headers: { authorization: session("staff_sarpras"), "idempotency-key": "test-purchase-001" },
+      body: {
+        action: "createPurchase",
+        purchase: { nama: "Laptop", sumberDana: "BOS", tanggal: "2026-12-01", nilai: 5000000, jumlah: 1 },
+        asset: { namaBarang: "Laptop", kodeBarang: "IT-001", kategori: "Elektronik", trackingMode: "unit", jumlah: 1, kodeRuang: "R1", kondisi: "BELUM_DINILAI", nilaiPerolehan: 5000000, tahun: 2026 }
+      }
+    }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.assetIds.length, 1);
+    const names = committed.writes.map(write => write.update && write.update.name || "");
+    assert.ok(names.some(name => name.includes("/purchases/")));
+    assert.ok(names.some(name => name.includes("/assets/")));
+    assert.ok(names.some(name => name.includes("/assetEvents/")));
+    assert.ok(names.some(name => name.includes("/syncOutbox/")));
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test("teacher reports are limited to assigned rooms", async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async (url, options = {}) => {
+    if (String(url).includes("oauth2.googleapis.com/token")) return response(200, { access_token: "test-token", expires_in: 3600 });
+    if (String(url).includes("/documents/rooms?")) return response(200, { documents: [roomDocument("R1")] });
+    if (String(url).includes("/documents/idempotency/")) return response(404, { error: { status: "NOT_FOUND" } });
+    if (String(url).includes("/documents:commit")) return response(200, { writeResults: [] });
+    throw new Error("Unexpected test fetch: " + url);
+  };
+  try {
+    const denied = mockRes();
+    await handler({
+      method: "POST",
+      headers: { authorization: session("teacher", ["R1"]), "idempotency-key": "test-room-denied-001" },
+      body: { action: "createMaintenance", report: { kodeRuang: "R2", judul: "Lampu", deskripsi: "Mati" } }
+    }, denied);
+    assert.equal(denied.statusCode, 403);
+    assert.equal(denied.body.code, "room_forbidden");
+
+    const allowed = mockRes();
+    await handler({
+      method: "POST",
+      headers: { authorization: session("teacher", ["R1"]), "idempotency-key": "test-room-allowed-001" },
+      body: { action: "createMaintenance", report: { kodeRuang: "R1", judul: "Lampu", deskripsi: "Mati" } }
+    }, allowed);
+    assert.equal(allowed.statusCode, 200);
+    assert.equal(allowed.body.success, true);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
 });
