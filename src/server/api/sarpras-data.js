@@ -190,7 +190,7 @@ async function getSummary(actor) {
     else out.belumDinilai += qty(a);
     return out;
   }, { aset: 0, nilai: 0, baik: 0, perluPerbaikan: 0, rusakBerat: 0, belumDinilai: 0, tanpaRuang: 0 });
-  const openMaintenance = maintenance.filter(m => !["SELESAI", "DITOLAK"].includes(String(m.status || "BARU").toUpperCase()));
+  const openMaintenance = maintenance.filter(m => !["SELESAI", "DITOLAK"].includes(String(m.status || "BARU").toUpperCase()));\n  const maintenanceSpend = maintenance.filter(m => String(m.status || "").toUpperCase() === "SELESAI").reduce((sum, item) => sum + Math.max(0, Number(item.biaya) || 0), 0);
   const group = (field, measure) => {
     const values = new Map();
     active.forEach(asset => {
@@ -449,7 +449,7 @@ async function createMaintenance(req, actor, body) {
   const now = new Date().toISOString();
   const ticket = {
     id, kodeTiket: "SPR-" + now.slice(0, 10).replace(/-/g, "") + "-" + id.slice(0, 6).toUpperCase(),
-    kodeRuang, assetId, judul, deskripsi, prioritas: ["DARURAT", "TINGGI", "NORMAL", "RENDAH"].includes(priority) ? priority : "NORMAL",
+    kodeRuang, assetId, judul, deskripsi, tindakan: cleanText(input.tindakan, 500), biaya, prioritas: ["DARURAT", "TINGGI", "NORMAL", "RENDAH"].includes(priority) ? priority : "NORMAL",
     status: "BARU", pelapor: actor.username, pelaporNama: actor.name, createdAt: now, updatedAt: now,
     revision: 1
   };
