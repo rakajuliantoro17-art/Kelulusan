@@ -182,7 +182,7 @@ test("partial grouped-asset movement conserves quantity in one commit", async ()
   } finally {
     global.fetch = originalFetch;
   }
-
+});
 
 test("procurement can create the purchase and its asset atomically", async () => {
   const originalFetch = global.fetch;
@@ -252,5 +252,4 @@ test("teacher reports are limited to assigned rooms", async () => {
   } finally {
     global.fetch = originalFetch;
   }
-});
 });
