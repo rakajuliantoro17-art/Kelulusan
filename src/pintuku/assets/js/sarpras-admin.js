@@ -226,11 +226,13 @@
       ]);
       state.assets = Array.isArray(assets.data) ? assets.data : [];
       state.rooms = Array.isArray(rooms.data) ? rooms.data : [];
+      state.reports = Array.isArray(reports.data) ? reports.data : [];
       state.summary = summary;
       populateRoomFields();
       renderAssets();
       renderSummary();
       renderHistory(history);
+      renderMaintenanceQueue();
       if (badge) badge.textContent = "TERHUBUNG · FIRESTORE";
     } catch (error) {
       if (badge) badge.textContent = "DATA BELUM TERHUBUNG";
