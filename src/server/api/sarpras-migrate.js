@@ -158,6 +158,7 @@ async function loadPlan(actor) {
   const warnings = [];
   const seenRoomCodes = new Set();
   const seenAssetCodes = new Set();
+  const seenAssetIds = new Set();
 
   legacyRooms.forEach((row, index) => {
     const room = mapRoom(row, index, now, actor, batchId);
@@ -172,8 +173,9 @@ async function loadPlan(actor) {
     const asset = mapAsset(row, index, now, actor, batchId);
     if (!asset) { warnings.push("Aset baris " + (index + 2) + ": nama barang kosong."); return; }
     const code = String(asset.kodeBarang || "").toLowerCase();
-    if (existingAssetIds.has(asset.id) || (code && existingAssetCodes.has(code)) || (code && seenAssetCodes.has(code))) return;
-    seenAssetCodes.add(code);
+    if (existingAssetIds.has(asset.id) || seenAssetIds.has(asset.id) || (code && existingAssetCodes.has(code)) || (code && seenAssetCodes.has(code))) return;
+    seenAssetIds.add(asset.id);
+    if (code) seenAssetCodes.add(code);
     assetCreates.push(asset);
   });
 
