@@ -191,7 +191,7 @@ async function getSummary(actor) {
     return out;
   }, { aset: 0, nilai: 0, baik: 0, perluPerbaikan: 0, rusakBerat: 0, belumDinilai: 0, tanpaRuang: 0 });
   const openMaintenance = maintenance.filter(m => !["SELESAI", "DITOLAK"].includes(String(m.status || "BARU").toUpperCase()));
-  const maintenanceSpend = maintenance.filter(m => String(m.status || "").toUpperCase() === "SELESAI").reduce((sum, item) => sum + Math.max(0, Number(item.biaya) || 0), 0);
+  const maintenanceEstimate = maintenance.reduce((sum, item) => sum + Math.max(0, Number(item.biaya) || 0), 0);
   const group = (field, measure) => {
     const values = new Map();
     active.forEach(asset => {
