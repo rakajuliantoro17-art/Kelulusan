@@ -320,10 +320,14 @@
           "Usulan penghentian penggunaan": "USULAN_PENGHENTIAN",
           "Usulan penghapusan sesuai prosedur": "USULAN_PENGHAPUSAN"
         };
+        const nextStatus = statusMap[values.status] || "PERLU_VERIFIKASI_KEBERADAAN";
+        const patch = { status: nextStatus };
+        if (nextStatus === "DALAM_PERBAIKAN") patch.kondisi = "PERLU_PERBAIKAN";
+        if (nextStatus === "RUSAK_BERAT_PERLU_PENILAIAN") patch.kondisi = "RUSAK_BERAT";
         const result = await apiPost("updateAsset", {
           id: asset.id,
           revision: asset.revision || 1,
-          patch: { status: statusMap[values.status] || "PERLU_VERIFIKASI_KEBERADAAN" },
+          patch,
           reason: [values.alasan, values.dokumen].filter(Boolean).join(" · ")
         });
         showResult(form, "Usulan status tersimpan sebagai riwayat. Revisi: " + result.revision);
