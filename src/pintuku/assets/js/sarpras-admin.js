@@ -469,4 +469,51 @@
       if (button.textContent.startsWith("Tersinkron")) setTimeout(() => { button.textContent = original; }, 3500);
     }
   });
+
+  const migrationDryRun = $("legacyMigrationDryRun");
+  const migrationConfirm = $("legacyMigrationConfirm");
+  const migrationOutput = $("legacyMigrationOutput");
+  const role = window.sarprasAuth && window.sarprasAuth.getRole();
+  if (role !== "admin_sarpras") {
+    if (migrationDryRun) migrationDryRun.hidden = true;
+    if (migrationConfirm) migrationConfirm.hidden = true;
+  }
+  async function runLegacyMigration(confirm = false) {
+    const button = confirm ? migrationConfirm : migrationDryRun;
+    if (!button) return;
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = confirm ? "Mengimpor…" : "Menganalisis…";
+    try {
+      const access = await token();
+      const response = await fetch("/api/sarpras-migrate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + access },
+        cache: "no-store",
+        body: JSON.stringify(confirm ? { confirm: true } : { dryRun: true })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.success) throw new Error(payload.message || "Migrasi belum dapat dijalankan.");
+      const counts = payload.toImport || payload.imported || {};
+      const lines = [
+        (confirm ? "Impor selesai." : "Hasil dry-run — belum ada data yang ditulis."),
+        "Ruangan: " + number(counts.rooms) + " · Aset: " + number(counts.assets) + " · Log: " + number(counts.logs),
+        "Dilewati karena sudah ada/tidak valid: aset " + number(payload.skipped && payload.skipped.assets) +
+          " · ruangan " + number(payload.skipped && payload.skipped.rooms),
+        "Aset tanpa ruang terpetakan: " + number(payload.unassignedAssets)
+      ];
+      if (payload.warnings && payload.warnings.length) lines.push("Peringatan: " + payload.warnings.slice(0, 3).join(" | "));
+      if (migrationOutput) migrationOutput.textContent = lines.join("\n");
+      if (migrationConfirm) migrationConfirm.disabled = confirm || !(counts.rooms || counts.assets || counts.logs);
+      if (confirm) await refresh();
+    } catch (error) {
+      if (migrationOutput) migrationOutput.textContent = error.message || "Migrasi gagal.";
+      if (migrationConfirm) migrationConfirm.disabled = true;
+    } finally {
+      button.disabled = false;
+      button.textContent = original;
+    }
+  }
+  migrationDryRun?.addEventListener("click", () => runLegacyMigration(false));
+  migrationConfirm?.addEventListener("click", () => runLegacyMigration(true));
 })();
