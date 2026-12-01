@@ -50,6 +50,7 @@
   row("Rusak",num(t.rusak_berat));
   row("Indeks kelayakan",t.indeks_kesehatan===null?"—":t.indeks_kesehatan+"%");
   row("Nilai aset tercatat",rp(t.nilai));
+  row("Belanja pemeliharaan",rp(t.belanjaPemeliharaan));
   row("Sumber pendanaan",d.by_dana.length?d.by_dana.length+" sumber · terbesar "+d.by_dana[0].label:"—");
   fill("Komposisi & sebaran aset",w=>{
    lines(w,d.by_jenis.map(i=>({label:"Kategori · "+i.label,value:i.value})),i=>num(i.value)+" unit ("+pct(i.value,t.aset)+")");
