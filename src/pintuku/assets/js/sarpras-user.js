@@ -45,12 +45,18 @@
       filter.replaceChildren(new Option("Semua kategori", ""));
       ["Ruang kelas", "Laboratorium", "Fasilitas umum", "Olahraga", "Kantor"].forEach(label => filter.add(new Option(label, label)));
     }
-    const selectors = $$(".su-room-picker select");
-    selectors.forEach((select, index) => {
-      select.disabled = false;
-      select.replaceChildren(new Option(index === 0 ? "Semua gedung" : "Pilih ruang", ""));
-      roomOptions.forEach(room => select.add(new Option(room.label, room.value)));
-    });
+    const selectors = $(".su-room-picker select");
+    const buildingValues = [...new Set(state.rooms.map(room => room.gedung || room.namaGedung || "Area sekolah"))];
+    if (selectors[0]) {
+      selectors[0].disabled = false;
+      selectors[0].replaceChildren(new Option("Semua gedung/area", ""));
+      buildingValues.forEach(value => selectors[0].add(new Option(value, value)));
+    }
+    if (selectors[1]) {
+      selectors[1].disabled = false;
+      selectors[1].replaceChildren(new Option("Semua ruang", ""));
+      roomOptions.forEach(room => selectors[1].add(new Option(room.label, room.value)));
+    }
     const reportSelects = $$("#pelaporan select");
     if (reportSelects.length >= 3) {
       const location = reportSelects[2];
@@ -88,10 +94,18 @@
   function renderInventory() {
     const tbody = $(".su-table tbody");
     if (!tbody) return;
-    const selectedRoom = $$(".su-room-picker select")[1]?.value || "";
+    const selectors = $(".su-room-picker select");
+    const selectedBuilding = selectors[0]?.value || "";
+    const selectedRoom = selectors[1]?.value || "";
     const search = ($(".su-filterbar input")?.value || "").trim().toLowerCase();
+    const category = $(".su-filterbar select")?.value || "";
+    const roomCodesInBuilding = new Set(state.rooms
+      .filter(room => !selectedBuilding || (room.gedung || room.namaGedung || "Area sekolah") === selectedBuilding)
+      .map(room => room.kodeRuang || room.id));
     const rows = state.assets.filter(asset =>
       (!selectedRoom || asset.kodeRuang === selectedRoom) &&
+      roomCodesInBuilding.has(asset.kodeRuang) &&
+      (!category || String(asset.kategori || "").toLowerCase().includes(category.toLowerCase())) &&
       [asset.namaBarang, asset.kodeBarang, asset.merk, asset.kategori].join(" ").toLowerCase().includes(search)
     );
     tbody.replaceChildren();
