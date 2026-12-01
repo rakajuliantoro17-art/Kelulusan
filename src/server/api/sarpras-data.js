@@ -182,13 +182,13 @@ async function getSummary(actor) {
   const totals = active.reduce((out, a) => {
     out.aset += qty(a);
     out.nilai += Number(a.nilaiPerolehan || a.nilai || 0);
-    const condition = String(a.kondisi || "BELUM_DINILAI").toUpperCase();
+    if (!String(a.kodeRuang || "").trim()) out.tanpaRuang += qty(a);\n    const condition = String(a.kondisi || "BELUM_DINILAI").toUpperCase();
     if (condition === "BAIK") out.baik += qty(a);
     else if (condition === "PERLU_PERBAIKAN" || condition === "RUSAK_RINGAN") out.perluPerbaikan += qty(a);
     else if (condition === "RUSAK_BERAT") out.rusakBerat += qty(a);
     else out.belumDinilai += qty(a);
     return out;
-  }, { aset: 0, nilai: 0, baik: 0, perluPerbaikan: 0, rusakBerat: 0, belumDinilai: 0 });
+  }, { aset: 0, nilai: 0, baik: 0, perluPerbaikan: 0, rusakBerat: 0, belumDinilai: 0, tanpaRuang: 0 });
   const openMaintenance = maintenance.filter(m => !["SELESAI", "DITOLAK"].includes(String(m.status || "BARU").toUpperCase()));
   const group = (field, measure) => {
     const values = new Map();
