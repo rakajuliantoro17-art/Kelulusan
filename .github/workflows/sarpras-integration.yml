@@ -1,6 +1,9 @@
 name: SARPRASIN Integration Checks
 
 on:
+  push:
+    branches:
+      - "feat/sarpras-hybrid-data-rbac-transactions"
   pull_request:
     paths:
       - "api/sarpras-data.js"
