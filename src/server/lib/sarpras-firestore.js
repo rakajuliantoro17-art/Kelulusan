@@ -128,8 +128,10 @@ async function request(path, options = {}) {
     });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
+    const failureStatus = String(body && body.error && body.error.status || "");
+    const failureMessage = String(body && body.error && body.error.message || "").toLowerCase();
     const code = response.status === 404 ? "not_found" :
-      response.status === 409 || response.status === 412 ? "revision_conflict" :
+      response.status === 409 || response.status === 412 || failureStatus === "FAILED_PRECONDITION" || failureMessage.includes("precondition") ? "revision_conflict" :
       response.status === 403 ? "firestore_permission_denied" : "firestore_request_failed";
     throw Object.assign(new Error(code), { code, status: response.status, details: body });
   }
@@ -147,8 +149,20 @@ async function getDocument(collection, id) {
 }
 
 async function listCollection(collection, pageSize = 500) {
-  const data = await request("/" + encodeURIComponent(collection) + "?pageSize=" + Math.min(Math.max(Number(pageSize) || 500, 1), 1000));
-  return (data.documents || []).map(decodeDocument);
+  const size = Math.min(Math.max(Number(pageSize) || 500, 1), 1000);
+  const rows = [];
+  let pageToken = "";
+  let pages = 0;
+  do {
+    const query = new URLSearchParams({ pageSize: String(size) });
+    if (pageToken) query.set("pageToken", pageToken);
+    const data = await request("/" + encodeURIComponent(collection) + "?" + query.toString());
+    rows.push(...(data.documents || []).map(decodeDocument));
+    pageToken = data.nextPageToken || "";
+    pages += 1;
+  } while (pageToken && pages < 20);
+  if (pageToken) throw Object.assign(new Error("firestore_collection_too_large"), { code: "firestore_collection_too_large" });
+  return rows;
 }
 
 async function commit(writes) {
