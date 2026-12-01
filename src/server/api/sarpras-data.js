@@ -403,7 +403,11 @@ async function createPurchase(req, actor, body) {
   const nomorDokumen = cleanText(p.nomorDokumen, 120);
   const tanggal = cleanText(p.tanggal, 30);
   const nilai = Number(p.nilai || 0);
-  if (!nama || !sumberDana || !tanggal || !Number.isFinite(nilai) || nilai < 0) throw apiError("invalid_purchase");
+  const quantity = Number(p.jumlah || 0);
+  const unitPrice = Number(p.hargaSatuan || 0);
+  if (!nama || !sumberDana || !tanggal || !Number.isFinite(Date.parse(tanggal)) ||
+      !Number.isFinite(nilai) || nilai < 0 || !Number.isSafeInteger(quantity) || quantity < 1 ||
+      !Number.isFinite(unitPrice) || unitPrice < 0) throw apiError("invalid_purchase");
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const assetData = body.asset ? validateAsset(body.asset) : null;
