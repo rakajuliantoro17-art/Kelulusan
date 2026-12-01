@@ -1,19 +1,12 @@
 name: SARPRASIN Integration Checks
 
 on:
-  push:
-    branches:
-      - "feat/sarpras-hybrid-data-rbac-transactions"
   pull_request:
     paths:
-      - "api/sarpras-data.js"
-      - "api/sarpras-sync.js"
-      - "api/sarpras-migrate.js"
       - "src/server/api/sarpras-*.js"
-      - "src/server/lib/sarpras-*.js"
       - "src/pintuku/assets/js/sarpras-*.js"
       - "src/pintuku/dashboard/sarpras-*.html"
-      - "tests/sarpras-*.test.js"
+      - "src/pintuku/dashboard/sarpras.html"
       - ".github/workflows/sarpras-integration.yml"
   workflow_dispatch:
 
@@ -28,22 +21,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # Hanya memeriksa berkas yang ada di branch ini (glob), supaya PR bertingkat
+      # tidak gagal karena berkas milik PR lain.
       - name: Check server and browser JavaScript syntax
         run: |
-          node --check api/sarpras-data.js
-          node --check api/sarpras-sync.js
-          node --check api/sarpras-migrate.js
-          node --check src/server/api/sarpras-auth.js
-          node --check src/server/api/sarpras-data.js
-          node --check src/server/api/sarpras-sync.js
-          node --check src/server/api/sarpras-migrate.js
-          node --check src/server/lib/sarpras-firestore.js
-          node --check src/server/lib/sarpras-sheets-sync.js
-          node --check src/server/lib/sarpras-sheets-read.js
-          node --check src/pintuku/assets/js/sarpras-auth.js
-          node --check src/pintuku/assets/js/sarpras-data.js
-          node --check src/pintuku/assets/js/sarpras-admin.js
-          node --check src/pintuku/assets/js/sarpras-user.js
-          node --check src/pintuku/assets/js/sarpras-shell.js
-      - name: Run SARPRASIN transaction and access tests
-        run: node --test tests/sarpras-data.test.js
+          for f in src/server/api/sarpras-*.js src/pintuku/assets/js/sarpras-*.js; do
+            echo "node --check $f"; node --check "$f"
+          done
+      - name: Verify dashboard asset references exist
+        run: |
+          python3 - <<'PY'
+          import re, glob, os, sys
+          bad = []
+          for f in sorted(glob.glob("src/pintuku/dashboard/sarpras*.html")):
+              s = open(f, encoding="utf-8").read()
+              for r in set(re.findall(r'(?:src|href)="(/src/[^"?#]+\.(?:js|css))', s)):
+                  if not os.path.exists("." + r):
+                      bad.append(f"{f}: {r}")
+          print("\n".join(bad) or "all asset references exist")
+          sys.exit(1 if bad else 0)
+          PY
+      - name: Run Sarpras API security tests
+        run: node --test src/server/api/sarpras-auth.test.js
