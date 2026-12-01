@@ -146,9 +146,12 @@
     const root = $("activityList");
     if (!root) return;
     root.replaceChildren();
-    const rows = (payload.data && payload.data.events || [])
-      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
-      .slice(0, 12);
+    const rows = [
+      ...(payload.data && payload.data.events || []),
+      ...(payload.data && payload.data.legacy || []).map(item => ({
+        action: item.aktivitas, actorName: item.pengguna, createdAt: item.waktu, reason: item.detail
+      }))
+    ].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 12);
     if (!rows.length) {
       root.append(text("div", "Belum ada aktivitas transaksi di Firestore."));
       return;
