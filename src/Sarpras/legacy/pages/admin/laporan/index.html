@@ -1,34 +1,30 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan | SARPRASIN</title>
-    <link rel="icon" href="/logo/icon.png">
-    <link rel="stylesheet" href="/src/assets/css/app.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan | SARPRASIN</title><link rel="icon" href="/logo/icon.png"><link rel="stylesheet" href="/src/assets/css/app.css">
 </head>
 <body>
-
-    <div class="shell-loading" id="shellLoading">Memeriksa sesi login...</div>
-
-    <!-- Isi halaman. Disembunyikan sampai login admin terverifikasi,
-         lalu dipindahkan ke dalam layout sidebar oleh admin-shell.js -->
-    <div id="pageContent" hidden>
-        <div class="dashboard-title">
-            <h2>Laporan</h2>
-            <span>Jenis laporan tersedia</span>
-        </div>
-        <div class="dashboard-grid">
-            <div class="dashboard-stat glass"><div class="stat-icon">📦</div><span>Laporan Inventaris</span><h2>Segera</h2></div>
-            <div class="dashboard-stat glass"><div class="stat-icon">🏫</div><span>Laporan Ruang</span><h2>Segera</h2></div>
-            <div class="dashboard-stat glass"><div class="stat-icon">💰</div><span>Laporan Keuangan</span><h2>Segera</h2></div>
-            <div class="dashboard-stat glass"><div class="stat-icon">📑</div><span>Laporan Eksekutif</span><h2>Segera</h2></div>
-        </div>
-        <div class="dashboard-panel glass">
-            <p>Pembuatan laporan (PDF/Excel) akan diaktifkan pada tahap berikutnya.</p>
-        </div>
+<div class="shell-loading" id="shellLoading">Memeriksa sesi login...</div>
+<div id="pageContent" hidden>
+  <div class="dashboard-title"><h2>Laporan Sarpras</h2><span>Susun, unduh, dan lacak laporan inventaris</span></div>
+  <section class="dashboard-panel glass">
+    <div class="page-toolbar">
+      <label for="reportType">Jenis laporan</label>
+      <select id="reportType"><option value="assets">Inventaris aset</option><option value="rooms">Inventaris per ruangan</option><option value="maintenance">Pemeliharaan</option><option value="procurements">Pengadaan</option></select>
+      <label for="fromDate">Dari</label><input type="date" id="fromDate">
+      <label for="toDate">Sampai</label><input type="date" id="toDate">
+      <button type="button" class="btn-primary" id="generateBtn">Buat &amp; unduh CSV</button>
+      <button type="button" class="btn-ghost" id="printBtn">Cetak / PDF</button>
     </div>
-
-    <script type="module" src="/src/assets/js/pages/admin-laporan.js"></script>
-</body>
-</html>
+    <p class="hint" id="reportMsg" role="status">Pilih jenis dan rentang tanggal, lalu buat laporan.</p>
+    <div class="dashboard-grid" id="reportStats"></div>
+    <div class="table-wrap"><table class="table dashboard-table"><thead id="previewHead"></thead><tbody id="previewBody"><tr><td class="page-empty">Belum ada laporan.</td></tr></tbody></table></div>
+  </section>
+  <section class="dashboard-panel glass">
+    <h3>Riwayat laporan</h3><p class="hint">Riwayat berisi metadata pembuatan laporan; file CSV tersimpan di perangkat Anda.</p>
+    <div class="table-wrap"><table class="table dashboard-table"><thead><tr><th>Waktu</th><th>Jenis</th><th>Rentang</th><th>Baris</th><th>Pembuat</th></tr></thead><tbody id="historyBody"><tr><td colspan="5" class="page-empty">Memuat...</td></tr></tbody></table></div>
+  </section>
+</div>
+<script type="module" src="/src/assets/js/pages/admin-laporan.js"></script>
+</body></html>

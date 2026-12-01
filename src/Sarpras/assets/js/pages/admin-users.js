@@ -133,7 +133,7 @@ function actionButtons(u) {
         `<button type="button" class="btn-mini" data-act="edit" data-id="${id}">Edit</button>`,
         USE_FUNCTIONS ? `<button type="button" class="btn-mini" data-act="password" data-id="${id}">Password</button>` : "",
         `<button type="button" class="btn-mini" data-act="reset" data-id="${id}" title="Kirim email atur ulang password">Email reset</button>`,
-        self ? "" : `<button type="button" class="btn-mini danger" data-act="delete" data-id="${id}">Hapus</button>`
+        self ? "" : `<button type="button" class="btn-mini danger" data-act="delete" data-id="${id}">Arsipkan</button>`
     ].join("");
 }
 
@@ -327,21 +327,12 @@ async function sendResetEmail(row) {
 
 async function deleteAccount(row) {
     if (!confirmDialog(
-        `Hapus akun "${row.name || row.email}" (${row.email}) secara permanen?\n\n` +
-        (USE_FUNCTIONS
-            ? "Akun login dan profilnya akan dihapus dan tidak bisa dikembalikan."
-            : "Profilnya dihapus sehingga tidak bisa masuk lagi (akun login di Firebase Authentication tidak ikut terhapus). Alternatif: set status Nonaktif lewat Edit.")
+        `Arsipkan akun "${row.name || row.email}" (${row.email}) dan nonaktifkan akses aplikasinya?\n\n` +
+        "Profil tetap tersimpan untuk audit. Akun login Firebase tidak dihapus."
     )) return;
 
-    if (USE_FUNCTIONS) {
-        await callFunction("deleteUserAccount", { uid: row.id });
-    } else {
-        await remove(COLLECTION.USERS, row.id);
-        window.alert(
-            "Profil dihapus, jadi akun ini tidak bisa lagi masuk ke SARPRASIN. " +
-            "Akun login-nya masih ada di Firebase Authentication (hapus manual di Firebase Console bila perlu)."
-        );
-    }
+    await remove(COLLECTION.USERS, row.id);
+    window.alert("Akun diarsipkan dan dinonaktifkan. Riwayat audit tetap tersimpan di Firestore.");
     await refresh();
 }
 

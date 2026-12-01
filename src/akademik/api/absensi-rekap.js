@@ -44,12 +44,13 @@ module.exports = async (req, res) => {
 
     res.setHeader("Cache-Control", "no-store");
 
-    // Rekap kehadiran berisi data pribadi siswa -- hanya sesi admin yang
-    // boleh melihatnya. Nonaktif otomatis kalau ADMIN_USERNAME/PASSWORD
-    // belum diatur di Vercel.
+    // Rekap berisi data pribadi siswa dan selalu mensyaratkan admin terkonfigurasi.
     const auth = verifyAdmin(req);
-
-    if (auth.configured && !auth.ok) {
+    if (!auth.configured) {
+        res.status(503).json({ success: false, configured: false, message: "Autentikasi admin belum dikonfigurasi.", data: null });
+        return;
+    }
+    if (!auth.ok) {
         res.status(401).json({ success: false, configured: true, message: "Sesi admin tidak valid, silakan login ulang.", data: null });
         return;
     }

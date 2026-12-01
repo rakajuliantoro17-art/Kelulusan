@@ -18,7 +18,7 @@ function generateSummaryReport() {
       "Generate Summary Report"
     );
 
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const ss = getActiveSarprasSpreadsheet();
 
     const assetSheet = ss.getSheetByName("Data Aset");
 
@@ -97,9 +97,7 @@ function generateSummaryReport() {
       "Summary berhasil dibuat."
     );
 
-    SpreadsheetApp.getUi().alert(
-      "Summary Report berhasil dibuat."
-    );
+    try { SpreadsheetApp.getUi().alert("Summary Report berhasil dibuat."); } catch (_) {}
 
   }
 
@@ -110,7 +108,7 @@ function generateSummaryReport() {
       err
     );
 
-    SpreadsheetApp.getUi().alert(err.toString());
+    try { SpreadsheetApp.getUi().alert(err.toString()); } catch (_) {}
 
   }
 

@@ -339,6 +339,10 @@ Recovery.
 
 Riwayat.
 
+### Implementation Status
+
+The shared Firestore `remove()` helper now performs a batched soft-delete and appends an immutable log entry. Normal Sarprasin lists hide documents marked `deleted: true`. The admin archive page lists archived records by collection and restores them through a logged batch operation. Archived user profiles are deactivated; restoring one explicitly reactivates it. Firestore rules deny hard deletion on managed collections.
+
 ---
 
 # ADR-010

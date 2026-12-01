@@ -4,7 +4,7 @@ Sinkronisasi data siswa Akademik <-> Kesiswaan
 ==========================================================
 Sumber utama daftar siswa (NIS, nama, kelas, foto) = Data_Siswa di
 spreadsheet Kesiswaan, yaitu sumber yang sama dengan kartu QR Kesiswaan.
-Kode QR memakai format Kesiswaan "SSK1.<NIS>.<tanda tangan>" yang ditandatangani
+Kode QR memakai format Kesiswaan "SSK2.<NIS>.<tanda tangan>" yang ditandatangani
 dengan ADMIN_SESSION_SECRET, jadi satu kartu bisa dipakai di kedua portal.
 
 Cadangan: kalau Kesiswaan belum terhubung / gagal dibaca, daftar diambil dari
@@ -51,7 +51,7 @@ async function ambilSiswa(spreadsheetIdAbsensi) {
     return { list, sumber };
 }
 
-/** Kode QR Kesiswaan (SSK1...) -> NIS, atau null jika tanda tangan salah. */
+/** Kode QR Kesiswaan (SSK2...) -> NIS, atau null jika tanda tangan salah. */
 function uraiKode(kode) {
     return require("../../../kesiswaan/api/_lib/h/qr").urai(kode);
 }

@@ -1,4 +1,4 @@
-/* Cek poin siswa: GET /api/cek-poin?nis=... */
+/* Cek poin siswa: GET /api/cek-poin?kode=<QR bertanda tangan>. NIS saja tidak membuka data publik. */
 (function () {
 
     const { esc, fmt, fmtDate, countUp, getJSON } = KD;
@@ -40,7 +40,7 @@
                 <div class="kd-score-num" id="cpNum">0</div>
                 <div class="kd-score-meta">
                     <h2>${esc(d.nama)}</h2>
-                    <p>Kelas ${esc(d.kelas)} · NIS ${esc(d.nis)} · ${esc(d.periode)}</p>
+                    <p>Kelas ${esc(d.kelas)} · ${esc(d.periode)}</p>
                     <span class="kd-tier" data-w="${esc(d.tingkat.warna)}">${esc(d.tingkat.label)}</span>
                 </div>
             </div>
@@ -82,12 +82,15 @@
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         const key = input.value.trim();
-        if (key.length < 4) {
-            out.innerHTML = `<div class="kd-card kd-error" role="alert"><p>Masukkan NIS minimal 4 digit.</p></div>`;
+        if (!/^(SSK2\.[A-Za-z0-9_-]{1,24}\.[0-9A-F]{32})$/i.test(key)) {
+            out.innerHTML = `<div class="kd-card kd-error" role="alert"><p>Pencarian publik memakai QR bertanda tangan terbaru pada kartu siswa. NIS saja tidak dapat digunakan.</p></div>`;
             input.focus();
             return;
         }
-        cari("nis=" + encodeURIComponent(key));
+        const parts = key.trim().split(".");
+        parts[0] = "SSK2";
+        parts[2] = parts[2].toUpperCase();
+        cari("kode=" + encodeURIComponent(parts.join(".")));
     });
 
     /* ---------- Pindai QR kartu (diproses di perangkat; hanya teks QR yang dikirim) ---------- */
@@ -115,7 +118,7 @@
         return q ? q.data : "";
     }
     function pakaiKode(t) {
-        const m = /^(SSK1\.[A-Za-z0-9\-_]{1,24})\.([0-9A-Fa-f]{10})$/.exec(String(t || "").trim());
+        const m = /^(SSK2\.[A-Za-z0-9\-_]{1,24})\.([0-9A-Fa-f]{32})$/.exec(String(t || "").trim());
         if (!m) { pesan("QR ini bukan kartu siswa SMAN 1 Sooko."); return false; }
         pesan(""); cari("kode=" + encodeURIComponent(m[1] + "." + m[2].toUpperCase())); return true;
     }
@@ -156,10 +159,13 @@
         } catch (err) { pesan("Foto tidak dapat dibaca."); }
     });
 
-    // Dari dashboard: /pages/cek-poin.html?nis=XXXX langsung mencari.
+    // Pautan lama dengan ?nis= sengaja tidak menjalankan pencarian publik.
     const qs = new URLSearchParams(location.search);
     if (qs.get("scan") === "1") start();
-    const awal = qs.get("nis");
-    if (awal) { input.value = awal.replace(/[^0-9A-Za-z-]/g, "").slice(0, 24); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); }
+    const awal = qs.get("kode");
+    if (awal) { input.value = awal.slice(0, 100); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); }
+    else if (qs.has("nis")) {
+        out.innerHTML = `<div class="kd-card kd-error" role="alert"><p>Untuk menjaga privasi siswa, tautan NIS tidak dapat membuka riwayat publik. Pindai QR bertanda tangan pada kartu siswa.</p></div>`;
+    }
 
 })();

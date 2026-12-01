@@ -24,9 +24,10 @@ const GENERIC = new Set(["NOT_FOUND", "INTERNAL", "UNAVAILABLE", "UNKNOWN", "DEA
  * pesan yang sudah ramah. error.notDeployed = true bila fungsinya
  * belum di-deploy / tidak terjangkau.
  */
-export async function callFunction(name, data = {}) {
+export async function callFunction(name, data = {}, options = {}) {
     try {
-        const result = await httpsCallable(functions, name)(data);
+        const timeout = Number.isFinite(options.timeout) ? options.timeout : 70000;
+        const result = await httpsCallable(functions, name, { timeout })(data);
         return result.data;
     } catch (error) {
 
