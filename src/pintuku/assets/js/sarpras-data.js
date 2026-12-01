@@ -1,4 +1,4 @@
-/* Mengisi dashboard Sarpras dari ringkasan spreadsheet (/api/sarpras/summary). Hanya textContent, tanpa innerHTML. */
+/* Mengisi dashboard Admin/Eksekutif dari agregat Firestore. Render aman menggunakan textContent. */
 (() => {
  "use strict";
  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -13,8 +13,10 @@
   if(note!==undefined)box.querySelector(".sp-kpi-note").textContent=note;
  };
  const row=(label,value)=>{
-  const r=$$(".sp-list-row").find(x=>names(label).includes(x.querySelector("strong")?.textContent.trim()));
-  if(r)r.querySelector("span").textContent=value;
+  const listRow=$(".sp-list-row").find(x=>names(label).includes(x.querySelector("strong")?.textContent.trim()));
+  if(listRow){const target=listRow.querySelector("span");if(target)target.textContent=value;return;}
+  const metric=$(".sd-metric").find(x=>names(label).includes(x.querySelector("span")?.textContent.trim()));
+  if(metric){const target=metric.querySelector("strong");if(target)target.textContent=value;}
  };
  const panel=title=>$$(".sp-panel").find(p=>names(title).includes(p.querySelector("h2")?.textContent.trim()));
  const fill=(title,build)=>{
@@ -37,7 +39,7 @@
   kpi("Total aset",num(t.aset),t.records+" catatan inventaris");
   kpi("Ruangan",num(t.ruangan),t.tanpa_ruang?t.tanpa_ruang+" aset belum berkode ruang":"Seluruh aset berkode ruang");
   kpi("Perlu pemeliharaan",num(t.perlu_penanganan),"Rusak ringan "+t.rusak_ringan+" · rusak berat "+t.rusak_berat);
-  const act=panel("Aktivitas terbaru");if(act)act.querySelector(".sp-panel-intro").textContent="Lima aktivitas terakhir dari tab Log_Aktivitas.";
+  const act=panel("Aktivitas terbaru");if(act)act.querySelector(".sp-panel-intro").textContent="Aktivitas terbaru dari event transaksi Firestore.";
   fill("Aktivitas terbaru",w=>lines(w,d.activity.map(a=>({label:a.aktivitas||"Aktivitas",v:(a.waktu+" · "+a.pengguna).trim()})),i=>i.v));
   // Eksekutif
   kpi("Nilai aset tercatat",rp(t.nilai));
