@@ -13,6 +13,8 @@ const READ_ALL = new Set([...STAFF, ...EXEC]);
 const ROOM_USERS = new Set(["operator", "teacher", "homeroom_teacher", "student"]);
 const MAINTENANCE_STATES = new Set(["BARU", "VERIFIKASI", "DIJADWALKAN", "DALAM_PENANGANAN", "SELESAI", "DITOLAK"]);
 const ASSET_CONDITIONS = new Set(["BAIK", "PERLU_PERBAIKAN", "RUSAK_BERAT", "BELUM_DINILAI"]);
+const ASSET_STATUSES = new Set(["AKTIF", "DALAM_PERBAIKAN", "PERLU_VERIFIKASI_KEBERADAAN", "RUSAK_BERAT_PERLU_PENILAIAN", "USULAN_PENGHENTIAN", "USULAN_PENGHAPUSAN", "DIGABUNG", "DIHENTIKAN"]);
+const PUBLISH_ROLES = new Set(["admin_sarpras", "wakasek_sarpras"]);
 const TRACKING = new Set(["unit", "group"]);
 
 function send(res, status, body) {
@@ -228,6 +230,12 @@ async function listReports(actor) {
     : rows.filter(row => row.pelapor === actor.username);
 }
 
+async function ensureRoomExists(kodeRuang) {
+  const rooms = await store.listCollection("rooms");
+  const exists = rooms.some(room => String(room.kodeRuang || room.id || "") === String(kodeRuang));
+  if (!exists) throw apiError("room_not_found", 400, "Kode ruang belum terdaftar pada master lokasi.");
+}
+
 function validateAsset(input) {
   const namaBarang = cleanText(input.namaBarang, 160);
   const kodeRuang = cleanText(input.kodeRuang, 80);
@@ -260,6 +268,13 @@ function validateAsset(input) {
 async function createAsset(req, actor, body) {
   requireRoles(actor, STAFF);
   const data = validateAsset(body.asset || body);
+  await ensureRoomExists(data.kodeRuang);
+  if (data.kodeBarang) {
+    const current = await store.listCollection("assets");
+    if (current.some(asset => String(asset.kodeBarang || "").toLowerCase() === data.kodeBarang.toLowerCase())) {
+      throw apiError("duplicate_asset_code", 409);
+    }
+  }
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const asset = { id, ...data, createdAt: now, updatedAt: now, createdBy: actor.username, updatedBy: actor.username };
@@ -283,6 +298,8 @@ async function updateAsset(req, actor, body) {
   allowed.forEach(key => { if (body.patch && Object.prototype.hasOwnProperty.call(body.patch, key)) patch[key] = body.patch[key]; });
   if (!Object.keys(patch).length) throw apiError("empty_asset_update");
   if (patch.kondisi && !ASSET_CONDITIONS.has(String(patch.kondisi).toUpperCase())) throw apiError("invalid_asset_condition");
+  if (patch.status && !ASSET_STATUSES.has(String(patch.status).toUpperCase())) throw apiError("invalid_asset_status");
+  if (patch.kodeRuang) await ensureRoomExists(String(patch.kodeRuang));
   const after = { ...patch, revision: Number(before.revision || 1) + 1, updatedAt: new Date().toISOString(), updatedBy: actor.username };
   const event = eventRecord(actor, "ASSET_UPDATED", "asset", before.id, before, { ...before, ...after }, body.reason, before.id);
   const result = { success: true, id: before.id, revision: after.revision };
@@ -303,6 +320,7 @@ async function moveAsset(req, actor, body) {
   const available = Math.max(1, Number(before.jumlah) || 1);
   const destination = cleanText(body.kodeRuangTujuan, 80);
   if (!destination || destination === before.kodeRuang) throw apiError("invalid_destination_room");
+  await ensureRoomExists(destination);
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > available) throw apiError("invalid_movement_quantity");
   const now = new Date().toISOString();
   const movementId = crypto.randomUUID();
@@ -366,6 +384,11 @@ async function createMaintenance(req, actor, body) {
   const priority = String(input.prioritas || "NORMAL").toUpperCase();
   if (!kodeRuang || !judul || !deskripsi) throw apiError("invalid_report");
   if (ROOM_USERS.has(actor.role) && !actor.rooms.includes(kodeRuang)) throw apiError("room_forbidden", 403);
+  await ensureRoomExists(kodeRuang);
+  if (assetId) {
+    const asset = await store.getDocument("assets", assetId);
+    if (!asset || String(asset.kodeRuang || "") !== kodeRuang) throw apiError("asset_room_mismatch", 400);
+  }
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const ticket = {
@@ -397,7 +420,7 @@ async function updateMaintenance(req, actor, body) {
 }
 
 async function publishSummary(actor) {
-  requireRoles(actor, EXEC);
+  requireRoles(actor, PUBLISH_ROLES);
   const summary = await getSummary(actor);
   const now = new Date().toISOString();
   const doc = {
@@ -481,7 +504,11 @@ module.exports = async function sarprasData(req, res) {
       firestore_permission_denied: "Service Account belum memiliki izin Firestore pada project SARPRASIN.",
       sarpras_firestore_not_configured: "Konfigurasi Firebase project belum tersedia.",
       revision_conflict: "Data sudah berubah. Muat ulang data sebelum menyimpan kembali.",
-      not_found: "Data tidak ditemukan."
+      not_found: "Data tidak ditemukan.",
+      room_not_found: "Ruang belum terdaftar. Tambahkan dahulu pada master lokasi.",
+      duplicate_asset_code: "Kode aset sudah digunakan. Periksa data induk sebelum menyimpan.",
+      invalid_asset_status: "Status aset tidak dikenali.",
+      asset_room_mismatch: "Aset tidak ditemukan pada ruang yang dipilih."
     }[safeCode] || "Operasi data Sarpras tidak dapat diproses.";
     return send(res, status, { success: false, code: safeCode, message });
   }
