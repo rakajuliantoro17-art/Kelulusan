@@ -53,33 +53,86 @@ module.exports = async function sarprasSync(req, res) {
       return send(res, 200, { success: true, runId, processed: 0, appended: 0, message: "Tidak ada transaksi yang menunggu sinkronisasi." });
     }
 
-    const tab = "Firestore_Events";
-    const headers = ["Event_ID", "Created_At", "Actor", "Actor_Role", "Action", "Entity_Type", "Entity_ID", "Reason", "Payload_JSON", "Outbox_ID"];
-    await sheets.ensureSheet(tab, headers);
-    const knownIds = await sheets.existingEventIds(tab);
-    const append = [];
+    const definitions = {
+      Firestore_Events: ["Snapshot_Event_ID", "Event_ID", "Created_At", "Actor", "Actor_Role", "Action", "Entity_Type", "Entity_ID", "Reason", "Payload_JSON", "Outbox_ID"],
+      Firestore_Assets: ["Snapshot_Event_ID", "Event_ID", "Asset_ID", "Kode_Barang", "Nama_Barang", "Kategori", "Tracking_Mode", "Jumlah", "Kondisi", "Status", "Kode_Ruang", "Tahun", "Nilai_Perolehan", "Sumber_Dana", "Purchase_ID", "Snapshot_JSON"],
+      Firestore_Rooms: ["Snapshot_Event_ID", "Event_ID", "Room_ID", "Kode_Ruang", "Nama_Ruangan", "Jenis", "Gedung", "Lantai", "Kapasitas", "Snapshot_JSON"],
+      Firestore_Purchases: ["Snapshot_Event_ID", "Event_ID", "Purchase_ID", "Tanggal", "Nama", "Sumber_Dana", "Nilai", "Jumlah", "Penyedia", "Status", "Snapshot_JSON"],
+      Firestore_Maintenance: ["Snapshot_Event_ID", "Event_ID", "Ticket_ID", "Kode_Tiket", "Kode_Ruang", "Asset_ID", "Judul", "Prioritas", "Status", "Estimasi_Biaya", "Snapshot_JSON"]
+    };
+    const tabs = Object.keys(definitions);
+    await Promise.all(tabs.map(tab => sheets.ensureSheet(tab, definitions[tab])));
+    const known = Object.fromEntries(await Promise.all(tabs.map(async tab => [tab, await sheets.existingEventIds(tab)])));
+    const rows = Object.fromEntries(tabs.map(tab => [tab, []]));
     const syncedIds = [];
+
+    const appendSnapshot = (tab, eventId, snapshot, outboxId) => {
+      if (!snapshot) return;
+      const data = { ...snapshot };
+      delete data._updateTime;
+      const id = String(eventId) + ":" + String(data.id || "");
+      if (known[tab].has(id)) return;
+      known[tab].add(id);
+      const json = JSON.stringify(data);
+      if (tab === "Firestore_Assets") rows[tab].push([
+        id, eventId, data.id || "", data.kodeBarang || "", data.namaBarang || "",
+        data.kategori || "", data.trackingMode || "", Number(data.jumlah) || 1,
+        data.kondisi || "", data.status || "", data.kodeRuang || "", data.tahun || "",
+        Number(data.nilaiPerolehan || data.nilai || 0), data.sumberDana || "", data.purchaseId || "", json
+      ]);
+      if (tab === "Firestore_Rooms") rows[tab].push([
+        id, eventId, data.id || "", data.kodeRuang || "", data.namaRuang || "",
+        data.jenis || "", data.gedung || "", data.lantai || "", Number(data.kapasitas) || 0, json
+      ]);
+      if (tab === "Firestore_Purchases") rows[tab].push([
+        id, eventId, data.id || "", data.tanggal || "", data.nama || "",
+        data.sumberDana || "", Number(data.nilai) || 0, Number(data.jumlah) || 0,
+        data.penyedia || "", data.status || "", json
+      ]);
+      if (tab === "Firestore_Maintenance") rows[tab].push([
+        id, eventId, data.id || "", data.kodeTiket || "", data.kodeRuang || "",
+        data.assetId || "", data.judul || "", data.prioritas || "", data.status || "",
+        Number(data.biaya) || 0, json
+      ]);
+    };
 
     for (const item of pending) {
       if (!item.eventId) continue;
-      if (!knownIds.has(String(item.eventId))) {
-        append.push([
-          String(item.eventId),
-          String(item.createdAt || ""),
-          String(item.actor || ""),
-          String(item.actorRole || ""),
-          String(item.action || ""),
-          String(item.entityType || ""),
-          String(item.entityId || ""),
-          String(item.reason || ""),
-          JSON.stringify(item.payload || {}),
-          String(item.id)
+      const eventId = String(item.eventId);
+      if (!known.Firestore_Events.has(eventId)) {
+        rows.Firestore_Events.push([
+          eventId, eventId, String(item.createdAt || ""), String(item.actor || ""),
+          String(item.actorRole || ""), String(item.action || ""), String(item.entityType || ""),
+          String(item.entityId || ""), String(item.reason || ""), JSON.stringify(item.payload || {}), String(item.id)
         ]);
+        known.Firestore_Events.add(eventId);
+      }
+
+      const payload = item.payload || {};
+      if (item.entityType === "asset") {
+        const ids = [String(item.entityId || "")];
+        if (payload.movedAssetId) ids.push(String(payload.movedAssetId));
+        for (const id of [...new Set(ids)].filter(Boolean)) {
+          let snapshot = payload.id === id ? payload : null;
+          if (!snapshot || item.action === "ASSET_MOVED") snapshot = await store.getDocument("assets", id);
+          appendSnapshot("Firestore_Assets", eventId, snapshot, item.id);
+        }
+      } else if (item.entityType === "room") {
+        const snapshot = payload.id ? payload : await store.getDocument("rooms", String(item.entityId));
+        appendSnapshot("Firestore_Rooms", eventId, snapshot, item.id);
+      } else if (item.entityType === "purchase") {
+        const snapshot = payload.id ? payload : await store.getDocument("purchases", String(item.entityId));
+        appendSnapshot("Firestore_Purchases", eventId, snapshot, item.id);
+      } else if (item.entityType === "maintenance") {
+        const snapshot = payload.id ? payload : await store.getDocument("maintenance", String(item.entityId));
+        appendSnapshot("Firestore_Maintenance", eventId, snapshot, item.id);
       }
       syncedIds.push(item.id);
     }
 
-    await sheets.appendRows(tab, append);
+    await Promise.all(tabs.map(tab => sheets.appendRows(tab, rows[tab])));
+    const appendedByTab = Object.fromEntries(tabs.map(tab => [tab, rows[tab].length]));
+    const appended = Object.values(appendedByTab).reduce((sum, count) => sum + count, 0);
 
     const now = new Date().toISOString();
     const updates = pending.filter(item => syncedIds.includes(item.id) && item._updateTime).map(item =>
@@ -95,7 +148,7 @@ module.exports = async function sarprasSync(req, res) {
     const run = {
       id: runId, status: "SUCCESS", startedAt, completedAt: now,
       requestedBy: actor.username, requestedByRole: actor.role,
-      scanned: pending.length, processed: syncedIds.length, appended: append.length
+      scanned: pending.length, processed: syncedIds.length, appended, appendedByTab
     };
     await store.commit([
       store.createWrite("syncRuns", runId, run),
@@ -110,7 +163,7 @@ module.exports = async function sarprasSync(req, res) {
       })
     ]);
 
-    return send(res, 200, { success: true, runId, processed: syncedIds.length, appended: append.length, syncedAt: now });
+    return send(res, 200, { success: true, runId, processed: syncedIds.length, appended, appendedByTab, syncedAt: now });
   } catch (error) {
     const status = Number(error.status) || 503;
     const code = String(error.code || "sarpras_sync_failed");
