@@ -30,9 +30,9 @@
  const render=d=>{
   const t=d.totals;
   const badge=$$(".sp-preview")[0];
-  if(badge)badge.textContent="TERHUBUNG · GOOGLE SHEETS";
+  if(badge)badge.textContent="TERHUBUNG · FIRESTORE";
   const note=$$(".sp-note")[0];
-  if(note)note.textContent="Sumber: "+d.source+" · diperbarui "+new Date(d.generated_at).toLocaleString("id-ID")+". Angka dihitung dari tab Aset dan Ruangan; Jumlah kosong dihitung 1 unit per baris.";
+  if(note)note.textContent="Sumber utama: Firestore · diperbarui "+new Date(d.generatedAt).toLocaleString("id-ID")+". Google Sheets akan menjadi salinan pelaporan setelah sinkronisasi diaktifkan.";
   // Admin
   kpi("Total aset",num(t.aset),t.records+" catatan inventaris");
   kpi("Ruangan",num(t.ruangan),t.tanpa_ruang?t.tanpa_ruang+" aset belum berkode ruang":"Seluruh aset berkode ruang");
@@ -54,12 +54,12 @@
    lines(w,d.by_ruang.slice(0,5).map(i=>({label:"Ruang · "+i.label,value:i.value})),i=>num(i.value)+" unit");
    lines(w,d.by_tahun.map(i=>({label:"Tahun · "+i.label,value:i.value})),i=>num(i.value)+" unit");
   });
-  fill("Anggaran & sumber pendanaan",()=>{});
+  fill("Anggaran & sumber pendanaan",w=>lines(w,d.by_dana||[],i=>rp(i.value)));
  };
  const run=async()=>{
   try{
    const token=await window.sarprasAuth.getAccessToken();
-   const r=await fetch("/api/sarpras/summary",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+   const r=await fetch("/api/sarpras-data?op=summary",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
    const d=await r.json().catch(()=>({}));
    if(!r.ok||!d.success)throw new Error(d.message||"Data tidak dapat dimuat.");
    render(d);
