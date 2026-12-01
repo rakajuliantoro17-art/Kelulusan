@@ -20,7 +20,9 @@
 | `auditLogs` | Append-only actor/action/reason trail | Server only |
 | `syncOutbox` | Durable queue for Google Sheets copy/reporting | Server only |
 | `syncRuns` | Future sync execution and retry history | Server only |
-| `migrationBatches` | Manifest of additive legacy Google Sheets imports | Server only |\n| `legacyActivity` | Imported historical activity from `Log_Aktivitas` | Server only |\n| `importBatches` | Future XLSX/CSV import manifest | Server only |
+| `migrationBatches` | Manifest of additive legacy Google Sheets imports | Server only |
+| `legacyActivity` | Imported historical activity from `Log_Aktivitas` | Server only |
+| `importBatches` | Future XLSX/CSV import manifest | Server only |
 | `idempotency` | Prevent duplicate transaction commits | Server only |
 | `publicSummary` | Sanitized aggregate for public dashboard | Admin/Wakasek publish; public read |
 
@@ -59,7 +61,9 @@ Room-based users receive their assigned room codes from the optional `Ruangan` c
 - `GET /api/sarpras-data?op=reports`
 - `GET /api/sarpras-data?op=history`
 - `GET /api/sarpras-data?op=public-summary` (public aggregate only)
-- `POST /api/sarpras-data` actions: `createRoom`, `createAsset`, `updateAsset`, `moveAsset`, `createPurchase`, `createMaintenance`, `updateMaintenance`, `publishSummary`\n- `POST /api/sarpras-sync` drains pending outbox rows into the append-only `Firestore_Events` reporting tab.\n- `POST /api/sarpras-migrate` supports a dry-run by default and requires explicit `{ confirm: true }` for additive import from the existing `Aset`, `Ruangan`, and `Log_Aktivitas` tabs. Existing Firestore records are skipped; no records are overwritten or deleted.
+- `POST /api/sarpras-data` actions: `createRoom`, `createAsset`, `updateAsset`, `moveAsset`, `createPurchase`, `createMaintenance`, `updateMaintenance`, `publishSummary`
+- `POST /api/sarpras-sync` drains pending outbox rows into the append-only `Firestore_Events` reporting tab.
+- `POST /api/sarpras-migrate` supports a dry-run by default and requires explicit `{ confirm: true }` for additive import from the existing `Aset`, `Ruangan`, and `Log_Aktivitas` tabs. Existing Firestore records are skipped; no records are overwritten or deleted.
 
 ## Deployment prerequisites
 
