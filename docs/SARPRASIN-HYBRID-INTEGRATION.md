@@ -26,7 +26,7 @@
 | `idempotency` | Prevent duplicate transaction commits | Server only |
 | `publicSummary` | Sanitized aggregate for public dashboard | Admin/Wakasek publish; public read |
 
-The legacy `rooms`, `assets`, `maintenance`, `procurements`, `logs`, and `users` data must be mapped and reconciled before production cutover. The new API does not silently migrate or overwrite legacy rows.
+The legacy `Aset`, `Ruangan`, and `Log_Aktivitas` tabs can be imported through a dry-run-first migration endpoint. Existing Firestore documents and matching asset/room codes are skipped; no legacy row is silently overwritten or deleted. The `Pengguna` tab remains the login and room-assignment source until account administration is migrated.
 
 ## Role matrix
 
