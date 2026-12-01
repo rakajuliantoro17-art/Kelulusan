@@ -355,6 +355,7 @@ async function moveAsset(req, actor, body) {
   const before = await store.getDocument("assets", body.assetId);
   if (!before) throw apiError("asset_not_found", 404);
   if (Number(body.revision) !== Number(before.revision || 1)) throw apiError("revision_conflict", 409);
+  if (["DIHENTIKAN", "DIGABUNG"].includes(String(before.status || "").toUpperCase())) throw apiError("asset_not_movable", 409);
   const quantity = Number(body.jumlah);
   const available = Math.max(1, Number(before.jumlah) || 1);
   const destination = cleanText(body.kodeRuangTujuan, 80);
