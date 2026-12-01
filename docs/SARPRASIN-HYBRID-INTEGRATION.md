@@ -1,6 +1,6 @@
 # SARPRASIN Hybrid Integration — PINTUKU
 
-## Architecture
+## Delivery flow\n\nThe implementation is delivered as a stacked change: UI baseline in PR #13, then data/RBAC/transactions in PR #14. PR #14 targets the UI branch and does not merge directly into production.\n\n## Architecture
 
 - **Cloud Firestore** is the operational source of truth for master assets, locations, purchases, maintenance, reports, movements, and audit history.
 - **Google Sheets** remains the import source and downstream copy/reporting surface. Firestore transactions must not depend on Sheets being online.
