@@ -171,10 +171,10 @@ async function getRooms(actor) {
 }
 
 async function getSummary(actor) {
-  const [assets, rooms, maintenance, purchases, events] = await Promise.all([
+  const [assets, rooms, maintenance, purchases, events, legacy] = await Promise.all([
     store.listCollection("assets"), store.listCollection("rooms"),
     store.listCollection("maintenance"), store.listCollection("purchases"),
-    store.listCollection("assetEvents")
+    store.listCollection("assetEvents"), store.listCollection("legacyActivity")
   ]);
   const active = assets.filter(a => String(a.status || "AKTIF").toUpperCase() !== "DIGABUNG" &&
     String(a.status || "AKTIF").toUpperCase() !== "DIHENTIKAN");
@@ -204,11 +204,19 @@ async function getSummary(actor) {
   const by_ruang = group("kodeRuang", qty);
   const by_tahun = group("tahun", qty).sort((a, b) => String(b.label).localeCompare(String(a.label)));
   const by_dana = group("sumberDana", asset => Number(asset.nilaiPerolehan || asset.nilai || 0));
-  const activity = events.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
-    .slice(0, 10).map(event => ({
-      waktu: event.createdAt || "", pengguna: event.actorName || event.actor || "",
+  const activity = [
+    ...events.map(event => ({
+      sortAt: event.createdAt || "", waktu: event.createdAt || "",
+      pengguna: event.actorName || event.actor || "",
       aktivitas: event.action || "", detail: event.reason || ""
-    }));
+    })),
+    ...legacy.map(item => ({
+      sortAt: Number.isFinite(Date.parse(item.waktu || "")) ? new Date(item.waktu).toISOString() : String(item.waktu || ""),
+      waktu: item.waktu || "", pengguna: item.pengguna || "",
+      aktivitas: item.aktivitas || "", detail: item.detail || ""
+    }))
+  ].sort((a, b) => String(b.sortAt).localeCompare(String(a.sortAt)))
+    .slice(0, 10).map(({ sortAt, ...item }) => item);
   return {
     generatedAt: new Date().toISOString(),
     totals: {
@@ -540,7 +548,7 @@ module.exports = async function sarprasData(req, res) {
         const [events, movements, audits] = await Promise.all([
           store.listCollection("assetEvents"), store.listCollection("assetMovements"), store.listCollection("auditLogs")
         ]);
-        return send(res, 200, { success: true, data: { events, movements, audits } });
+        return send(res, 200, { success: true, data: { events, movements, audits, legacy } });
       }
       return send(res, 404, { success: false, code: "unknown_operation" });
     }
