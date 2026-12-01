@@ -172,7 +172,9 @@
     const description = $("textarea", panel);
     const room = selects[2]?.value || "";
     const category = selects[1]?.value || selects[1]?.selectedOptions[0]?.textContent || "";
-    const priority = selects[3]?.value || selects[3]?.selectedOptions[0]?.textContent || "NORMAL";
+    const priorityLabel = (selects[3]?.value || selects[3]?.selectedOptions[0]?.textContent || "Normal").toLowerCase();
+    const priority = priorityLabel.includes("mendesak") ? "DARURAT" :
+      priorityLabel.includes("perhatian") ? "TINGGI" : "NORMAL";
     if (!room || !title?.value.trim() || !description?.value.trim()) {
       setStatus("Lengkapi kategori, lokasi, judul, dan deskripsi laporan.", true);
       return;
