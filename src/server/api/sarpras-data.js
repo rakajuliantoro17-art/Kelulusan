@@ -615,7 +615,8 @@ module.exports = async function sarprasData(req, res) {
       invalid_room: "Kode, nama, dan jenis ruang wajib diisi. Kode hanya boleh menggunakan huruf, angka, tanda hubung, atau garis bawah.",
       duplicate_room: "Kode ruang sudah terdaftar.",
       invalid_asset_status: "Status aset tidak dikenali.",
-      asset_room_mismatch: "Aset tidak ditemukan pada ruang yang dipilih."
+      asset_room_mismatch: "Aset tidak ditemukan pada ruang yang dipilih.",
+      asset_not_movable: "Aset berstatus dihentikan atau sudah digabung dan tidak dapat dimutasi."
     }[safeCode] || "Operasi data Sarpras tidak dapat diproses.";
     return send(res, status, { success: false, code: safeCode, message });
   }
