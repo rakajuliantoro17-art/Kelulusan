@@ -28,11 +28,11 @@
       <span class="sp-eyebrow">SARPRASIN · SMAN 1 Sooko · ADMIN / STAFF</span>
       <h1>Workspace Operasional Sarpras</h1>
       <p class="sp-subtitle">Pusat kendali inventaris, pengadaan, pergerakan aset, fasilitas, pemeliharaan, dan pelaporan sekolah.</p>
-      <div class="sd-heading-meta"><span class="sd-chip">WORKSPACE OPERASIONAL</span><span class="sd-chip is-warning">MODE UI · TRANSAKSI NONAKTIF</span></div>
+      <div class="sd-heading-meta"><span class="sd-chip">WORKSPACE OPERASIONAL</span><span class="sd-chip is-warning">INTEGRASI FIRESTORE · BERTAHAP</span></div>
     </div>
     <div class="sp-admin-hero-status">
       <span class="sp-preview" id="inventoryConnection">MEMERIKSA SUMBER DATA</span>
-      <span class="sp-admin-sync"><i aria-hidden="true"></i> Sumber transaksi direncanakan: Firestore</span>
+      <span class="sp-admin-sync"><i aria-hidden="true"></i> Sumber transaksi utama: Firestore</span>
       <span class="sp-admin-sync-note">Google Sheets digunakan sebagai salinan dan pelaporan</span>
       <button class="sp-admin-button" id="syncSheetsButton" type="button">Sinkronkan salinan Sheets</button>
     </div>
@@ -272,7 +272,7 @@
     </div>
   </section>
 
-  <aside class="sp-panel sp-admin-integrity-note"><strong>Mode pengembangan UI.</strong> Data inventaris masih berupa snapshot baca-saja dari Google Sheets. Sesuai arsitektur Hybrid, Firestore ditetapkan sebagai sumber utama transaksi dan arsip; Google Sheets menjadi salinan serta lapisan pelaporan. Seluruh formulir di halaman ini hanya menghasilkan pratinjau lokal dan belum menyimpan data. Jangan gunakan hasil pratinjau sebagai dokumen administrasi resmi.</aside>
+  <aside class="sp-panel sp-admin-integrity-note"><strong>Integrasi bertahap.</strong> Data aset, lokasi, pengadaan, mutasi, dan pemeliharaan diproses melalui API server dengan Firestore sebagai sumber utama. Setiap transaksi membentuk event, audit trail, dan antrean sinkronisasi. Google Sheets menerima salinan melalui outbox; sinkronisasi aktif setelah kredensial dan izin Editor diverifikasi. Stock opname, impor BOS/BPOPP, serta ekspor laporan masih menunggu tahap berikutnya.</aside>
   <p class="sp-admin-back-row"><a class="sp-back" href="/sarpras">← Kembali ke portal publik Sarpras</a></p>
 </main>
 <div data-portal-footer></div>
