@@ -7,9 +7,11 @@
   const close=()=>{sidebar?.classList.remove("is-open");backdrop?.classList.remove("is-visible");toggle?.setAttribute("aria-expanded","false");document.body.classList.remove("tu-menu-open");};
   toggle?.addEventListener("click",()=>{const open=!sidebar.classList.contains("is-open");sidebar.classList.toggle("is-open",open);backdrop?.classList.toggle("is-visible",open);toggle?.setAttribute("aria-expanded",String(open));document.body.classList.toggle("tu-menu-open",open);});
   backdrop?.addEventListener("click",close);sidebar?.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  const dashboardLink=sidebar?.querySelector('.tu-side-nav a[href="/tata-usaha/dashboard"]');
   const navLinks=[...(sidebar?.querySelectorAll('.tu-side-nav a[href^="#"]')||[])];
   const navTargets=navLinks.map(link=>({link,target:document.getElementById(decodeURIComponent(link.hash.slice(1)))})).filter(item=>item.target);
   const setActive=target=>{
+   dashboardLink?.classList.remove("is-active");dashboardLink?.removeAttribute("aria-current");
    navLinks.forEach(link=>{
     const active=link===target;
     link.classList.toggle("is-active",active);
@@ -27,7 +29,6 @@
    setActive(link);
    target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
   }));
-  const dashboardLink=sidebar?.querySelector('.tu-side-nav a[href="/tata-usaha/dashboard"]');
   if(!location.hash&&dashboardLink){dashboardLink.classList.add("is-active");dashboardLink.setAttribute("aria-current","page");}
   const menuToggle=document.getElementById("tuMenuToggle");
   menuToggle?.addEventListener("click",()=>{
