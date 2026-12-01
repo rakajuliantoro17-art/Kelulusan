@@ -165,9 +165,10 @@ async function getRooms(actor) {
 }
 
 async function getSummary(actor) {
-  const [assets, rooms, maintenance, purchases] = await Promise.all([
+  const [assets, rooms, maintenance, purchases, events] = await Promise.all([
     store.listCollection("assets"), store.listCollection("rooms"),
-    store.listCollection("maintenance"), store.listCollection("purchases")
+    store.listCollection("maintenance"), store.listCollection("purchases"),
+    store.listCollection("assetEvents")
   ]);
   const active = assets.filter(a => String(a.status || "AKTIF").toUpperCase() !== "DIGABUNG" &&
     String(a.status || "AKTIF").toUpperCase() !== "DIHENTIKAN");
@@ -183,6 +184,23 @@ async function getSummary(actor) {
     return out;
   }, { aset: 0, nilai: 0, baik: 0, perluPerbaikan: 0, rusakBerat: 0, belumDinilai: 0 });
   const openMaintenance = maintenance.filter(m => !["SELESAI", "DITOLAK"].includes(String(m.status || "BARU").toUpperCase()));
+  const group = (field, measure) => {
+    const values = new Map();
+    active.forEach(asset => {
+      const label = cleanText(asset[field], 100) || "Tidak diisi";
+      values.set(label, (values.get(label) || 0) + measure(asset));
+    });
+    return [...values.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+  };
+  const by_jenis = group("kategori", qty);
+  const by_ruang = group("kodeRuang", qty);
+  const by_tahun = group("tahun", qty).sort((a, b) => String(b.label).localeCompare(String(a.label)));
+  const by_dana = group("sumberDana", asset => Number(asset.nilaiPerolehan || asset.nilai || 0));
+  const activity = events.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+    .slice(0, 10).map(event => ({
+      waktu: event.createdAt || "", pengguna: event.actorName || event.actor || "",
+      aktivitas: event.action || "", detail: event.reason || ""
+    }));
   return {
     generatedAt: new Date().toISOString(),
     totals: {
@@ -191,8 +209,15 @@ async function getSummary(actor) {
       perluPenanganan: totals.perluPerbaikan + totals.rusakBerat,
       indeksKesehatan: totals.aset ? Math.round(totals.baik / totals.aset * 1000) / 10 : null,
       tiketTerbuka: openMaintenance.length,
-      totalPengadaan: purchases.length
-    }
+      totalPengadaan: purchases.length,
+      records: active.length,
+      nilai: totals.nilai,
+      rusak_ringan: totals.perluPerbaikan,
+      rusak_berat: totals.rusakBerat,
+      perlu_penanganan: totals.perluPerbaikan + totals.rusakBerat,
+      indeks_kesehatan: totals.aset ? Math.round(totals.baik / totals.aset * 1000) / 10 : null
+    },
+    by_jenis, by_ruang, by_tahun, by_dana, activity
   };
 }
 
