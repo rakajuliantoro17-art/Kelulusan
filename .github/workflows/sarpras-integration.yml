@@ -8,6 +8,7 @@ on:
     paths:
       - "api/sarpras-data.js"
       - "api/sarpras-sync.js"
+      - "api/sarpras-migrate.js"
       - "src/server/api/sarpras-*.js"
       - "src/server/lib/sarpras-*.js"
       - "src/pintuku/assets/js/sarpras-*.js"
@@ -31,11 +32,14 @@ jobs:
         run: |
           node --check api/sarpras-data.js
           node --check api/sarpras-sync.js
+          node --check api/sarpras-migrate.js
           node --check src/server/api/sarpras-auth.js
           node --check src/server/api/sarpras-data.js
           node --check src/server/api/sarpras-sync.js
+          node --check src/server/api/sarpras-migrate.js
           node --check src/server/lib/sarpras-firestore.js
           node --check src/server/lib/sarpras-sheets-sync.js
+          node --check src/server/lib/sarpras-sheets-read.js
           node --check src/pintuku/assets/js/sarpras-auth.js
           node --check src/pintuku/assets/js/sarpras-data.js
           node --check src/pintuku/assets/js/sarpras-admin.js
