@@ -129,9 +129,9 @@ async function loadUsers(c) {
     password: headers.indexOf("password"),
     status: headers.indexOf("status"),
     peran: headers.indexOf("peran"),
-    ruangan: Math.max(headers.indexOf("ruangan"), headers.indexOf("aksesruangan"), headers.indexOf("koderuang"), headers.indexOf("rooms"))
+    ruangan: ["ruangan", "aksesruangan", "koderuang", "rooms"].map(key => headers.indexOf(key)).find(index => index >= 0) ?? -1
   };
-  if (Object.values(index).some(value => value < 0)) throw new Error("sarpras_user_sheet_headers_invalid");
+  if (["username", "nama", "password", "status", "peran"].some(key => index[key] < 0)) throw new Error("sarpras_user_sheet_headers_invalid");
   return values.slice(1).map(row => ({
     username: String(row[index.username] || "").trim(),
     nama: String(row[index.nama] || "").trim(),
