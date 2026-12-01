@@ -77,6 +77,33 @@
         <article class="tu-kpi-card"><span class="tu-kpi-icon tu-amber" aria-hidden="true">⚒</span><div><span class="tu-kpi-label">Tiket operasional</span><strong>—</strong><small>Permintaan bantuan internal</small></div></article>
       </div>
     </section>
+    <section class="tu-work-section" id="pusat-tugas" aria-labelledby="tuTasksTitle">
+      <div class="tu-section-heading"><div><span class="tu-section-kicker">WORK PRIORITY CENTER</span><h2 id="tuTasksTitle">Pusat Tugas Hari Ini</h2><p>Daftar pekerjaan yang perlu diperiksa dan ditindaklanjuti.</p></div><span class="tu-data-state">Belum terhubung</span></div>
+      <div class="tu-task-layout">
+        <div class="tu-task-main">
+          <div class="tu-task-toolbar"><div class="tu-task-tabs" role="group" aria-label="Filter tugas"><button type="button" class="is-selected" aria-pressed="true">Semua tugas</button><button type="button" disabled aria-disabled="true">Prioritas</button><button type="button" disabled aria-disabled="true">Menunggu</button></div><span class="tu-demo-label">Tampilan awal</span></div>
+          <div class="tu-empty-state"><div class="tu-empty-icon" aria-hidden="true">✓</div><strong>Belum ada data tugas</strong><p>Ketika modul layanan diaktifkan, tugas yang membutuhkan tindakan akan muncul di sini lengkap dengan penanggung jawab dan batas waktu.</p></div>
+          <div class="tu-task-legend"><span><i class="legend-dot dot-red"></i>Prioritas tinggi</span><span><i class="legend-dot dot-amber"></i>Perlu ditindaklanjuti</span><span><i class="legend-dot dot-green"></i>Selesai</span></div>
+        </div>
+        <aside class="tu-agenda-card" id="agenda">
+          <div class="tu-agenda-heading"><div><span class="tu-section-kicker">SCHEDULE</span><h3>Agenda & pengingat</h3></div><span class="tu-agenda-icon" aria-hidden="true">▦</span></div>
+          <div class="tu-agenda-empty"><strong>Agenda belum tersedia</strong><p>Agenda pimpinan dan jadwal layanan akan tampil setelah integrasi kalender.</p></div>
+          <a href="#agenda" class="tu-subtle-link" aria-disabled="true">Pengelolaan agenda · tahap berikutnya</a>
+        </aside>
+      </div>
+    </section>
+    <section class="tu-quick-section" aria-labelledby="tuQuickTitle">
+      <div class="tu-section-heading"><div><span class="tu-section-kicker">AKSES CEPAT</span><h2 id="tuQuickTitle">Layanan Tata Usaha</h2><p>Pilih layanan berdasarkan kebutuhan pekerjaan.</p></div></div>
+      <div class="tu-service-grid">
+        <a class="tu-service-tile" id="front-office" href="/tata-usaha/front-office"><span class="tu-service-icon tu-blue">♙</span><span><strong>Front Office & Concierge</strong><small>Penerimaan, registrasi, dan pengarahan tamu</small></span><span class="tu-tile-arrow">→</span></a>
+        <a class="tu-service-tile" id="persuratan" href="#persuratan"><span class="tu-service-icon tu-violet">✉</span><span><strong>Persuratan</strong><small>Surat masuk, surat keluar, dan disposisi</small></span><span class="tu-tile-arrow">→</span></a>
+        <a class="tu-service-tile" id="arsip" href="#arsip"><span class="tu-service-icon tu-teal">▤</span><span><strong>Arsip & Dokumen</strong><small>Penyimpanan, pencarian, dan legalisir</small></span><span class="tu-tile-arrow">→</span></a>
+        <a class="tu-service-tile" id="administrasi" href="#administrasi"><span class="tu-service-icon tu-amber">▣</span><span><strong>Administrasi Siswa</strong><small>Surat keterangan dan layanan alumni</small></span><span class="tu-tile-arrow">→</span></a>
+        <a class="tu-service-tile" id="helpdesk" href="#helpdesk"><span class="tu-service-icon tu-blue">⚒</span><span><strong>Helpdesk Internal</strong><small>ATK, fasilitas, dan bantuan teknis</small></span><span class="tu-tile-arrow">→</span></a>
+        <a class="tu-service-tile" id="akses-identitas" href="/tata-usaha/akses"><span class="tu-service-icon tu-teal">♧</span><span><strong>Akses & Identitas</strong><small>Role pengguna dan verifikasi lintas modul</small></span><span class="tu-tile-arrow">→</span></a>
+        <a class="tu-service-tile" id="laporan" href="#laporan"><span class="tu-service-icon tu-violet">▥</span><span><strong>Laporan Operasional</strong><small>Rekap pelayanan dan evaluasi kinerja</small></span><span class="tu-tile-arrow">→</span></a>
+      </div>
+    </section>
     <section class="tu-sheet-section" id="tu-spreadsheet" aria-labelledby="tuSheetTitle">
       <div class="tu-section-heading">
         <div><span class="tu-section-kicker">ADMINISTRATIVE WORKBOOK</span><h2 id="tuSheetTitle">Spreadsheet Administrasi TU</h2><p>Register kerja terpadu untuk pencatatan, pemantauan, dan rekapitulasi administrasi.</p></div>
@@ -124,33 +151,6 @@
           <div class="tu-sheet-dialog-actions"><button type="button" class="tu-sheet-btn tu-sheet-btn-secondary" id="tuSheetCancel">Batal</button><button type="submit" class="tu-sheet-btn tu-sheet-btn-primary">Simpan entri sementara</button></div>
         </form>
       </dialog>
-    </section>
-    <section class="tu-work-section" id="pusat-tugas" aria-labelledby="tuTasksTitle">
-      <div class="tu-section-heading"><div><span class="tu-section-kicker">WORK PRIORITY CENTER</span><h2 id="tuTasksTitle">Pusat Tugas Hari Ini</h2><p>Daftar pekerjaan yang perlu diperiksa dan ditindaklanjuti.</p></div><span class="tu-data-state">Belum terhubung</span></div>
-      <div class="tu-task-layout">
-        <div class="tu-task-main">
-          <div class="tu-task-toolbar"><div class="tu-task-tabs" role="group" aria-label="Filter tugas"><button type="button" class="is-selected" aria-pressed="true">Semua tugas</button><button type="button" disabled aria-disabled="true">Prioritas</button><button type="button" disabled aria-disabled="true">Menunggu</button></div><span class="tu-demo-label">Tampilan awal</span></div>
-          <div class="tu-empty-state"><div class="tu-empty-icon" aria-hidden="true">✓</div><strong>Belum ada data tugas</strong><p>Ketika modul layanan diaktifkan, tugas yang membutuhkan tindakan akan muncul di sini lengkap dengan penanggung jawab dan batas waktu.</p></div>
-          <div class="tu-task-legend"><span><i class="legend-dot dot-red"></i>Prioritas tinggi</span><span><i class="legend-dot dot-amber"></i>Perlu ditindaklanjuti</span><span><i class="legend-dot dot-green"></i>Selesai</span></div>
-        </div>
-        <aside class="tu-agenda-card" id="agenda">
-          <div class="tu-agenda-heading"><div><span class="tu-section-kicker">SCHEDULE</span><h3>Agenda & pengingat</h3></div><span class="tu-agenda-icon" aria-hidden="true">▦</span></div>
-          <div class="tu-agenda-empty"><strong>Agenda belum tersedia</strong><p>Agenda pimpinan dan jadwal layanan akan tampil setelah integrasi kalender.</p></div>
-          <a href="#agenda" class="tu-subtle-link" aria-disabled="true">Pengelolaan agenda · tahap berikutnya</a>
-        </aside>
-      </div>
-    </section>
-    <section class="tu-quick-section" aria-labelledby="tuQuickTitle">
-      <div class="tu-section-heading"><div><span class="tu-section-kicker">AKSES CEPAT</span><h2 id="tuQuickTitle">Layanan Tata Usaha</h2><p>Pilih layanan berdasarkan kebutuhan pekerjaan.</p></div></div>
-      <div class="tu-service-grid">
-        <a class="tu-service-tile" id="front-office" href="/tata-usaha/front-office"><span class="tu-service-icon tu-blue">♙</span><span><strong>Front Office & Concierge</strong><small>Penerimaan, registrasi, dan pengarahan tamu</small></span><span class="tu-tile-arrow">→</span></a>
-        <a class="tu-service-tile" id="persuratan" href="#persuratan"><span class="tu-service-icon tu-violet">✉</span><span><strong>Persuratan</strong><small>Surat masuk, surat keluar, dan disposisi</small></span><span class="tu-tile-arrow">→</span></a>
-        <a class="tu-service-tile" id="arsip" href="#arsip"><span class="tu-service-icon tu-teal">▤</span><span><strong>Arsip & Dokumen</strong><small>Penyimpanan, pencarian, dan legalisir</small></span><span class="tu-tile-arrow">→</span></a>
-        <a class="tu-service-tile" id="administrasi" href="#administrasi"><span class="tu-service-icon tu-amber">▣</span><span><strong>Administrasi Siswa</strong><small>Surat keterangan dan layanan alumni</small></span><span class="tu-tile-arrow">→</span></a>
-        <a class="tu-service-tile" id="helpdesk" href="#helpdesk"><span class="tu-service-icon tu-blue">⚒</span><span><strong>Helpdesk Internal</strong><small>ATK, fasilitas, dan bantuan teknis</small></span><span class="tu-tile-arrow">→</span></a>
-        <a class="tu-service-tile" id="akses-identitas" href="/tata-usaha/akses"><span class="tu-service-icon tu-teal">♧</span><span><strong>Akses & Identitas</strong><small>Role pengguna dan verifikasi lintas modul</small></span><span class="tu-tile-arrow">→</span></a>
-        <a class="tu-service-tile" id="laporan" href="#laporan"><span class="tu-service-icon tu-violet">▥</span><span><strong>Laporan Operasional</strong><small>Rekap pelayanan dan evaluasi kinerja</small></span><span class="tu-tile-arrow">→</span></a>
-      </div>
     </section>
     <section class="tu-coordination-section">
       <div class="tu-section-heading"><div><span class="tu-section-kicker">CROSS-DIVISION COORDINATION</span><h2>Koordinasi empat bidang Wakasek</h2><p>TU mengelola administrasi dan alur layanan; keputusan substansi tetap pada pejabat berwenang.</p></div></div>
