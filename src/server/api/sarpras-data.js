@@ -182,7 +182,8 @@ async function getSummary(actor) {
   const totals = active.reduce((out, a) => {
     out.aset += qty(a);
     out.nilai += Number(a.nilaiPerolehan || a.nilai || 0);
-    if (!String(a.kodeRuang || "").trim()) out.tanpaRuang += qty(a);\n    const condition = String(a.kondisi || "BELUM_DINILAI").toUpperCase();
+    if (!String(a.kodeRuang || "").trim()) out.tanpaRuang += qty(a);
+    const condition = String(a.kondisi || "BELUM_DINILAI").toUpperCase();
     if (condition === "BAIK") out.baik += qty(a);
     else if (condition === "PERLU_PERBAIKAN" || condition === "RUSAK_RINGAN") out.perluPerbaikan += qty(a);
     else if (condition === "RUSAK_BERAT") out.rusakBerat += qty(a);
@@ -520,7 +521,8 @@ module.exports = async function sarprasData(req, res) {
     const body = req.body && typeof req.body === "object" ? req.body : {};
     let result;
     switch (body.action) {
-      case "createAsset": result = await createAsset(req, actor, body); break;\n      case "createRoom": result = await createRoom(req, actor, body); break;
+      case "createAsset": result = await createAsset(req, actor, body); break;
+      case "createRoom": result = await createRoom(req, actor, body); break;
       case "updateAsset": result = await updateAsset(req, actor, body); break;
       case "moveAsset": result = await moveAsset(req, actor, body); break;
       case "createPurchase": result = await createPurchase(req, actor, body); break;
@@ -541,7 +543,9 @@ module.exports = async function sarprasData(req, res) {
       revision_conflict: "Data sudah berubah. Muat ulang data sebelum menyimpan kembali.",
       not_found: "Data tidak ditemukan.",
       room_not_found: "Ruang belum terdaftar. Tambahkan dahulu pada master lokasi.",
-      duplicate_asset_code: "Kode aset sudah digunakan. Periksa data induk sebelum menyimpan.",\n      invalid_room: "Kode, nama, dan jenis ruang wajib diisi. Kode hanya boleh menggunakan huruf, angka, tanda hubung, atau garis bawah.",\n      duplicate_room: "Kode ruang sudah terdaftar.",
+      duplicate_asset_code: "Kode aset sudah digunakan. Periksa data induk sebelum menyimpan.",
+      invalid_room: "Kode, nama, dan jenis ruang wajib diisi. Kode hanya boleh menggunakan huruf, angka, tanda hubung, atau garis bawah.",
+      duplicate_room: "Kode ruang sudah terdaftar.",
       invalid_asset_status: "Status aset tidak dikenali.",
       asset_room_mismatch: "Aset tidak ditemukan pada ruang yang dipilih."
     }[safeCode] || "Operasi data Sarpras tidak dapat diproses.";
