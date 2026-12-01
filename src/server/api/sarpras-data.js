@@ -391,7 +391,7 @@ async function createPurchase(req, actor, body) {
   if (!nama || !sumberDana || !tanggal || !Number.isFinite(nilai) || nilai < 0) throw apiError("invalid_purchase");
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
-  const purchase = { id, nama, sumberDana, nomorDokumen, tanggal, nilai, penyedia: cleanText(p.penyedia, 160), createdAt: now, createdBy: actor.username, status: "TERCATAT" };
+  const purchase = { id, nama, sumberDana, nomorDokumen, tanggal, nilai, jumlah: Math.max(0, Number(p.jumlah) || 0), hargaSatuan: Math.max(0, Number(p.hargaSatuan) || 0), rekening: cleanText(p.rekening, 120), lokasi: cleanText(p.lokasi, 120), dokumen: cleanText(p.dokumen, 500), penyedia: cleanText(p.penyedia, 160), createdAt: now, createdBy: actor.username, status: "TERCATAT" };
   const event = eventRecord(actor, "PURCHASE_RECORDED", "purchase", id, null, purchase, body.reason, id);
   const result = { success: true, id };
   const writes = [store.createWrite("purchases", id, purchase), ...commonWrites(actor, event, id, result)];
@@ -527,7 +527,7 @@ module.exports = async function sarprasData(req, res) {
     }
     return send(res, 200, { ...result.response, replayed: result.replay });
   } catch (error) {
-    const status = Number(error.status) || (error.code === "firestore_permission_denied" ? 503 : 400);
+    const status = Number(error.status) || (["firestore_permission_denied", "sarpras_firestore_not_configured", "sarpras_firestore_token_failed", "firestore_request_failed", "firestore_collection_too_large"].includes(error.code) ? 503 : 400);
     const safeCode = String(error.code || "sarpras_data_error");
     const message = {
       session_invalid: "Sesi tidak valid atau kedaluwarsa.",
