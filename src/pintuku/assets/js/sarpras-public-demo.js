@@ -92,6 +92,75 @@
     detail.append(heading, paragraph);
   }
 
+  const loadPublishedSummary = async () => {
+    try {
+      const response = await fetch("/api/sarpras-data?op=public-summary", { cache: "no-store" });
+      const payload = await response.json();
+      const data = payload && payload.success ? payload.data : null;
+      if (!data || !data.updatedAt) return;
+      const number = (value) => Number(value || 0).toLocaleString("id-ID");
+      const values = {
+        total: number(data.aset),
+        health: data.indeksKesehatan == null ? unavailable : Number(data.indeksKesehatan).toLocaleString("id-ID") + "%",
+        attention: number(data.perluPenanganan),
+        rooms: number(data.ruangan)
+      };
+      const labels = {
+        total: "Jumlah aset terdaftar dalam inventaris resmi.",
+        health: "Persentase aset berkondisi baik dari aset yang telah tercatat dalam ringkasan.",
+        attention: "Jumlah unit aset yang perlu perbaikan atau tercatat rusak berat.",
+        rooms: "Jumlah ruang yang masuk dalam master data fasilitas."
+      };
+      root.querySelectorAll("[data-kpi]").forEach((button) => {
+        const key = button.dataset.kpi;
+        const value = button.querySelector("strong");
+        const note = button.querySelector("small");
+        if (value && Object.prototype.hasOwnProperty.call(values, key)) value.textContent = values[key];
+        if (note) note.textContent = "Diperbarui " + new Date(data.updatedAt).toLocaleDateString("id-ID");
+        button.setAttribute("aria-label", button.querySelector("span")?.textContent + ": " + (values[key] || unavailable));
+        button.onclick = () => {
+          const panel = $("spDemoDetail");
+          if (!panel) return;
+          panel.replaceChildren();
+          const heading = document.createElement("strong");
+          heading.textContent = (button.querySelector("span")?.textContent || "Indikator") + " · " + (values[key] || unavailable);
+          const paragraph = document.createElement("p");
+          paragraph.textContent = labels[key] + " Ringkasan dipublikasikan " + new Date(data.updatedAt).toLocaleString("id-ID") + ".";
+          panel.append(heading, paragraph);
+        };
+      });
+      const note = $("spDemoDetail");
+      if (note) {
+        note.replaceChildren();
+        const heading = document.createElement("strong");
+        heading.textContent = "Ringkasan resmi tersedia";
+        const paragraph = document.createElement("p");
+        paragraph.textContent = "Data agregat terakhir dipublikasikan " + new Date(data.updatedAt).toLocaleString("id-ID") + ". Rincian identitas aset dan pengguna tidak ditampilkan di portal publik.";
+        note.append(heading, paragraph);
+      }
+      const breakdown = $("spDemoBreakdown");
+      if (breakdown) {
+        breakdown.replaceChildren();
+        [
+          ["Kondisi baik", data.baik],
+          ["Perlu perbaikan", data.perluPerbaikan],
+          ["Rusak berat", data.rusakBerat],
+          ["Belum dinilai", data.belumDinilai]
+        ].forEach(([label, value]) => {
+          const row = document.createElement("p");
+          row.className = "sp-demo-empty";
+          row.textContent = label + ": " + number(value) + " unit";
+          breakdown.append(row);
+        });
+      }
+      const status = document.querySelector(".sarpras-public .sp-note");
+      if (status) status.textContent = "Ringkasan publik · diperbarui " + new Date(data.updatedAt).toLocaleString("id-ID");
+    } catch (_) {
+      // Public page stays truthful and shows unavailable values when the aggregate is offline.
+    }
+  };
+  loadPublishedSummary();
+
   document.querySelectorAll("[data-facility-filter]").forEach((button) => button.addEventListener("click", () => {
     const category = button.dataset.facilityFilter;
     document.querySelectorAll("[data-facility-filter]").forEach((item) => {
