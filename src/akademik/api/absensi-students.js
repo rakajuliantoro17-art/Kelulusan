@@ -25,12 +25,13 @@ module.exports = async (req, res) => {
 
     res.setHeader("Cache-Control", "no-store");
 
-    // Dipakai untuk cetak kartu QR -- data NIS lengkap, jadi dibatasi
-    // untuk sesi admin saja. Nonaktif otomatis kalau ADMIN_USERNAME/
-    // ADMIN_PASSWORD belum diatur di Vercel.
+    // Data NIS lengkap hanya tersedia untuk admin terkonfigurasi.
     const auth = verifyAdmin(req);
-
-    if (auth.configured && !auth.ok) {
+    if (!auth.configured) {
+        res.status(503).json({ success: false, configured: false, message: "Autentikasi admin belum dikonfigurasi.", data: [] });
+        return;
+    }
+    if (!auth.ok) {
         res.status(401).json({ success: false, configured: true, message: "Sesi admin tidak valid, silakan login ulang.", data: [] });
         return;
     }

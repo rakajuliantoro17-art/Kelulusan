@@ -220,6 +220,9 @@ jobs:
       - name: Run Kesiswaan QR SSK1/SSK2 transition test
         run: node --test src/kesiswaan/tests/qr-transisi.test.js
 
+      - name: Run Akademik admin auth fail-closed test
+        run: node --test src/akademik/tests/admin-auth-fail-closed.test.js
+
       - name: Run TU authentication security tests
         run: node --test src/TU/tests/tu-auth-static.test.js
 
