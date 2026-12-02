@@ -89,7 +89,11 @@ module.exports = async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
 
     const auth = verifyAdmin(req);
-    if (auth.configured && !auth.ok) {
+    if (!auth.configured) {
+        res.status(503).json({ success: false, configured: false, message: "Autentikasi admin belum dikonfigurasi.", data: null });
+        return;
+    }
+    if (!auth.ok) {
         res.status(401).json({ success: false, configured: true, message: "Sesi admin tidak valid, silakan login ulang.", data: null });
         return;
     }
