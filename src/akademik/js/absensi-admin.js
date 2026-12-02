@@ -81,7 +81,7 @@ CHANGELOG (v1.1.0):
 
     }
 
-    // Isi QR = kode kartu Kesiswaan (SSK1.<NIS>.<tanda>) sehingga satu kartu
+    // Isi QR = kode kartu Kesiswaan (SSK2.<NIS>.<tanda>; SSK1 lama masih diterima selama masa transisi) sehingga satu kartu
     // dipakai di Kesiswaan dan Akademik. Kalau server tidak mengirim kode
     // (mis. cadangan lama), pakai format JSON lama.
     function qrPayload(student) {

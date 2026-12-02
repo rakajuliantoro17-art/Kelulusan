@@ -83,12 +83,15 @@ module.exports = async (req, res) => {
         return;
     }
 
-    // Hanya sesi admin (lewat js/admin-auth.js di halaman kios) yang boleh
-    // menulis absensi. Kalau ADMIN_USERNAME/ADMIN_PASSWORD belum diatur di
-    // Vercel, proteksi ini otomatis nonaktif (configured === false).
+    // Penulisan absensi selalu memerlukan autentikasi admin yang terkonfigurasi.
     const auth = verifyAdmin(req);
 
-    if (auth.configured && !auth.ok) {
+    if (!auth.configured) {
+        res.status(503).json({ success: false, status: "not_configured", message: "Autentikasi admin belum dikonfigurasi." });
+        return;
+    }
+
+    if (!auth.ok) {
         res.status(401).json({ success: false, status: "unauthorized", message: "Sesi admin tidak valid, silakan login ulang." });
         return;
     }

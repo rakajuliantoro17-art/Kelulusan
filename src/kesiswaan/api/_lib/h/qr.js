@@ -15,20 +15,29 @@ const K = require("../kesiswaan");
 const R = require("../rekomendasi");
 const { verifyAdmin, signingSecret } = require("../../admin-auth");
 
-const PREFIX = "SSK1";
+// Masa transisi: kartu baru memakai SSK2 (tanda tangan 32 hex). Kartu lama SSK1 (10 hex)
+// tetap diterima sampai env QR_LEGACY_OFF=1 diatur (setelah semua kartu dicetak ulang).
+const PREFIX = "SSK2";
 
-function tanda(nis) {
-    return crypto.createHmac("sha256", String(signingSecret()) + "|qr1").update("qr1|" + nis).digest("hex").slice(0, 10).toUpperCase();
+function hmacHex(nis) {
+    return crypto.createHmac("sha256", String(signingSecret()) + "|qr1").update("qr1|" + nis).digest("hex").toUpperCase();
 }
+function tanda(nis) { return hmacHex(nis).slice(0, 32); }
+function tandaLama(nis) { return hmacHex(nis).slice(0, 10); }
+function legacyOff() { return process.env.QR_LEGACY_OFF === "1"; }
 function kodeUntuk(nis) { return `${PREFIX}.${nis}.${tanda(nis)}`; }
 function sama(a, b) {
     const x = Buffer.from(String(a)), y = Buffer.from(String(b));
     return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 function urai(kode) {
-    const m = /^SSK1\.([A-Za-z0-9\-_]{1,24})\.([0-9A-F]{10})$/.exec(String(kode || "").trim());
-    if (!m) return null;
-    return sama(tanda(m[1]), m[2]) ? m[1] : null;
+    const teks = String(kode || "").trim();
+    const baru = /^SSK2\.([A-Za-z0-9\-_]{1,24})\.([0-9A-F]{32})$/.exec(teks);
+    if (baru) return sama(tanda(baru[1]), baru[2]) ? baru[1] : null;
+    if (legacyOff()) return null;
+    const lama = /^SSK1\.([A-Za-z0-9\-_]{1,24})\.([0-9A-F]{10})$/.exec(teks);
+    if (!lama) return null;
+    return sama(tandaLama(lama[1]), lama[2]) ? lama[1] : null;
 }
 
 module.exports = async (req, res) => {
