@@ -1,0 +1,48 @@
+name: SARPRASIN Integration Checks
+
+on:
+  push:
+    branches:
+      - "feat/sarpras-hybrid-data-rbac-transactions"
+  pull_request:
+    paths:
+      - "api/sarpras-data.js"
+      - "api/sarpras-sync.js"
+      - "api/sarpras-migrate.js"
+      - "src/server/api/sarpras-*.js"
+      - "src/server/lib/sarpras-*.js"
+      - "src/pintuku/assets/js/sarpras-*.js"
+      - "src/pintuku/dashboard/sarpras-*.html"
+      - ".github/workflows/sarpras-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sarpras:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check server and browser JavaScript syntax
+        run: |
+          node --check api/sarpras-data.js
+          node --check api/sarpras-sync.js
+          node --check api/sarpras-migrate.js
+          node --check src/server/api/sarpras-auth.js
+          node --check src/server/api/sarpras-data.js
+          node --check src/server/api/sarpras-sync.js
+          node --check src/server/api/sarpras-migrate.js
+          node --check src/server/lib/sarpras-firestore.js
+          node --check src/server/lib/sarpras-sheets-sync.js
+          node --check src/server/lib/sarpras-sheets-read.js
+          node --check src/pintuku/assets/js/sarpras-auth.js
+          node --check src/pintuku/assets/js/sarpras-data.js
+          node --check src/pintuku/assets/js/sarpras-admin.js
+          node --check src/pintuku/assets/js/sarpras-user.js
+          node --check src/pintuku/assets/js/sarpras-shell.js
+      - name: Run SARPRASIN transaction and access tests
+        run: node --test src/server/api/sarpras-data.test.js

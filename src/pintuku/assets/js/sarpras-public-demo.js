@@ -1,77 +1,175 @@
-/* Public Sarpras dashboard — illustrative data only. No operational data is read or written. */
+/* Public Sarpras dashboard — verified-data-only state until a public aggregate API is connected. */
 (() => {
   "use strict";
-  const years = {
-    2026: { total: 1248, health: 85.4, attention: 354, rooms: 42, trend: [80, 81, 82, 83, 84, 85.4], condition: [["Baik", 894], ["Perlu perawatan", 258], ["Rusak", 96]], category: [["Mebel", 420], ["Elektronik", 286], ["Laboratorium", 214], ["Bangunan", 188], ["Lainnya", 140]], roomsData: [["Ruang kelas", 24], ["Laboratorium", 6], ["Kantor", 5], ["Fasilitas umum", 7]] },
-    2025: { total: 1196, health: 84.0, attention: 360, rooms: 40, trend: [76, 77, 79, 81, 82, 84.0], condition: [["Baik", 836], ["Perlu perawatan", 248], ["Rusak", 112]], category: [["Mebel", 405], ["Elektronik", 274], ["Laboratorium", 202], ["Bangunan", 180], ["Lainnya", 135]], roomsData: [["Ruang kelas", 23], ["Laboratorium", 6], ["Kantor", 5], ["Fasilitas umum", 6]] },
-    2024: { total: 1154, health: 82.2, attention: 376, rooms: 39, trend: [70, 73, 75, 78, 80, 82.2], condition: [["Baik", 778], ["Perlu perawatan", 239], ["Rusak", 137]], category: [["Mebel", 390], ["Elektronik", 261], ["Laboratorium", 194], ["Bangunan", 177], ["Lainnya", 132]], roomsData: [["Ruang kelas", 22], ["Laboratorium", 6], ["Kantor", 5], ["Fasilitas umum", 6]] }
-  };
   const $ = (id) => document.getElementById(id);
-  if (!$("spPublicKpis") || !$("spDemoYear")) return;
-  let activeView = "condition";
-  const fmt = (n) => new Intl.NumberFormat("id-ID").format(n);
+  const root = $("spPublicKpis");
+  if (!root) return;
+
+  const unavailable = "Belum tersedia";
+  const cards = [
+    ["total", "Total aset", "Menunggu integrasi inventaris terverifikasi"],
+    ["health", "Indeks kondisi aset", "Menunggu metodologi dan data pemeriksaan tervalidasi"],
+    ["attention", "Aset perlu penanganan", "Menunggu data pemeliharaan dan kondisi aktual"],
+    ["rooms", "Ruang & fasilitas", "Menunggu master data ruang terverifikasi"]
+  ];
   const descriptions = {
-    total: "Jumlah aset contoh yang dipakai untuk mengisi tampilan kartu KPI. Angka inventaris resmi belum tersedia.",
-    health: "Indeks gabungan kondisi aset dalam simulasi. Rumus dan bobot resmi harus ditetapkan melalui kebijakan pengelolaan Sarpras.",
-    attention: "Jumlah contoh aset berstatus perlu perawatan atau rusak. Ini bukan daftar temuan aktual.",
-    rooms: "Jumlah ruang dan fasilitas contoh untuk mendemonstrasikan ringkasan master data."
+    total: "Jumlah aset resmi belum dipublikasikan karena sumber data inventaris publik belum terhubung dan diverifikasi.",
+    health: "Indeks kondisi belum ditampilkan sampai metodologi perhitungan dan hasil pemeriksaan aset disahkan.",
+    attention: "Jumlah aset yang memerlukan penanganan belum tersedia sampai data kondisi dan pemeliharaan tervalidasi.",
+    rooms: "Jumlah ruang dan fasilitas akan ditampilkan setelah master data ruang diverifikasi."
   };
-  function renderKpis(d) {
-    const cards = [
-      ["total", "Total aset simulasi", fmt(d.total), "Contoh jumlah inventaris"],
-      ["health", "Indeks kondisi simulasi", d.health.toFixed(1).replace(".", ",") + "%", "Skor ilustratif berbobot kondisi"],
-      ["attention", "Perlu penanganan", fmt(d.attention), "Perawatan + rusak (contoh)"],
-      ["rooms", "Ruang & fasilitas", fmt(d.rooms), "Contoh master data ruang"]
-    ];
-    $("spPublicKpis").innerHTML = cards.map(([key, label, value, note]) =>
-      '<button type="button" class="sp-public-kpi sp-public-kpi-button" data-kpi="' + key + '" aria-label="Detail ' + label + '">' +
-      '<span>' + label + '</span><strong>' + value + '</strong><small>' + note + '</small><em>Lihat keterangan ↗</em></button>'
-    ).join("");
-    $("spPublicKpis").querySelectorAll("[data-kpi]").forEach((button) => button.addEventListener("click", () => {
-      const key = button.dataset.kpi;
-      $("spDemoDetail").innerHTML = "<strong>" + button.querySelector("span").textContent + "</strong><p>" + descriptions[key] + "</p>";
-      $("spDemoDetail").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
-    }));
-  }
-  function renderTrend(values) {
-    const width = 520, height = 150, pad = 24, min = 60, max = 90;
-    const pts = values.map((v, i) => [pad + i * (width - pad * 2) / (values.length - 1), height - pad - (v - min) / (max - min) * (height - pad * 2)]);
-    const poly = pts.map(p => p.join(",")).join(" ");
-    const labels = ["Jan", "Mar", "Mei", "Jul", "Sep", "Des"];
-    $("spDemoTrend").innerHTML = '<svg viewBox="0 0 520 170" role="img" aria-label="Tren simulasi 6 titik periode">' +
-      '<line x1="24" y1="24" x2="496" y2="24" class="sp-chart-grid"/><line x1="24" y1="75" x2="496" y2="75" class="sp-chart-grid"/><line x1="24" y1="126" x2="496" y2="126" class="sp-chart-grid"/>' +
-      '<polyline points="' + poly + '" class="sp-chart-line"/>' +
-      pts.map((p, i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" class="sp-chart-dot"><title>' + labels[i] + ': ' + values[i].toFixed(1) + '% (simulasi)</title></circle>').join("") +
-      labels.map((l, i) => '<text x="' + pts[i][0] + '" y="163" text-anchor="middle" class="sp-chart-label">' + l + '</text>').join("") +
-      '</svg><div class="sp-trend-foot"><span>Awal periode <b>' + values[0].toFixed(1).replace(".", ",") + '%</b></span><span>Contoh akhir <b>' + values[5].toFixed(1).replace(".", ",") + '%</b></span></div>';
-  }
-  function renderBreakdown(d) {
-    const data = activeView === "condition" ? d.condition : activeView === "category" ? d.category : d.roomsData;
-    const title = activeView === "condition" ? "Kondisi aset" : activeView === "category" ? "Kategori aset" : "Ruang & fasilitas";
-    $("spDemoBreakdownTitle").textContent = title;
-    const max = Math.max(...data.map(x => x[1]));
-    $("spDemoBreakdown").innerHTML = data.map(([name, value], i) =>
-      '<div class="sp-demo-bar-row"><div class="sp-demo-bar-label"><span>' + name + '</span><b>' + fmt(value) + '</b></div><div class="sp-demo-bar-track"><span style="width:' + (value / max * 100).toFixed(1) + '%" class="sp-demo-bar-fill fill-' + (i % 4) + '"></span></div></div>'
-    ).join("");
-  }
-  function render() {
-    const year = $("spDemoYear").value;
-    const data = years[year];
-    renderKpis(data);
-    renderTrend(data.trend);
-    renderBreakdown(data);
-    $("spDemoDetail").innerHTML = "<strong>Periode " + year + " · data simulasi</strong><p>Pilih indikator KPI atau ubah tab komposisi untuk mengeksplorasi contoh data. Seluruh angka di halaman ini bukan data resmi sekolah.</p>";
-  }
-  $("spDemoYear").addEventListener("change", render);
-  document.querySelectorAll("[data-demo-view]").forEach(button => button.addEventListener("click", () => {
-    activeView = button.dataset.demoView;
-    document.querySelectorAll("[data-demo-view]").forEach(item => {
-      const active = item === button;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-pressed", String(active));
+
+  root.replaceChildren();
+  cards.forEach(([key, label, note]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sp-public-kpi sp-public-kpi-button";
+    button.dataset.kpi = key;
+    button.setAttribute("aria-label", "Keterangan " + label);
+    const title = document.createElement("span");
+    title.textContent = label;
+    const value = document.createElement("strong");
+    value.textContent = unavailable;
+    const detail = document.createElement("small");
+    detail.textContent = note;
+    const action = document.createElement("em");
+    action.textContent = "Keterangan data";
+    button.append(title, value, detail, action);
+    button.addEventListener("click", () => {
+      const panel = $("spDemoDetail");
+      if (!panel) return;
+      panel.replaceChildren();
+      const heading = document.createElement("strong");
+      heading.textContent = label + " · belum tersedia";
+      const paragraph = document.createElement("p");
+      paragraph.textContent = descriptions[key];
+      panel.append(heading, paragraph);
     });
-    renderBreakdown(years[$("spDemoYear").value]);
-  }));
+    root.append(button);
+  });
+
+  const trend = $("spDemoTrend");
+  if (trend) {
+    trend.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "sp-demo-empty";
+    message.textContent = "Tren belum ditampilkan. Data historis resmi belum terhubung.";
+    trend.append(message);
+  }
+
+  const breakdown = $("spDemoBreakdown");
+  if (breakdown) {
+    breakdown.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "sp-demo-empty";
+    message.textContent = "Komposisi belum tersedia sampai inventaris dan kondisi aset diverifikasi.";
+    breakdown.append(message);
+  }
+
+  const year = $("spDemoYear");
+  if (year) {
+    year.disabled = true;
+    year.replaceChildren();
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Belum tersedia";
+    year.append(option);
+  }
+
+  document.querySelectorAll("[data-demo-view]").forEach((button) => {
+    button.disabled = true;
+    button.setAttribute("aria-disabled", "true");
+    button.title = "Menunggu data resmi";
+  });
+
+  const detail = $("spDemoDetail");
+  if (detail) {
+    detail.replaceChildren();
+    const heading = document.createElement("strong");
+    heading.textContent = "Data resmi belum tersedia";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "Ringkasan publik akan diaktifkan setelah agregasi Firestore, validasi, dan pembatasan data sensitif selesai diuji.";
+    detail.append(heading, paragraph);
+  }
+
+  const loadPublishedSummary = async () => {
+    try {
+      const response = await fetch("/api/sarpras-data?op=public-summary", { cache: "no-store" });
+      const payload = await response.json();
+      const data = payload && payload.success ? payload.data : null;
+      if (!data || !data.updatedAt) return;
+      const number = (value) => Number(value || 0).toLocaleString("id-ID");
+      const values = {
+        total: number(data.aset),
+        health: data.indeksKesehatan == null ? unavailable : Number(data.indeksKesehatan).toLocaleString("id-ID") + "%",
+        attention: number(data.perluPenanganan),
+        rooms: number(data.ruangan)
+      };
+      const labels = {
+        total: "Jumlah aset terdaftar dalam inventaris resmi.",
+        health: "Persentase aset berkondisi baik dari aset yang telah tercatat dalam ringkasan.",
+        attention: "Jumlah unit aset yang perlu perbaikan atau tercatat rusak berat.",
+        rooms: "Jumlah ruang yang masuk dalam master data fasilitas."
+      };
+      root.querySelectorAll("[data-kpi]").forEach((button) => {
+        const key = button.dataset.kpi;
+        const value = button.querySelector("strong");
+        const note = button.querySelector("small");
+        if (value && Object.prototype.hasOwnProperty.call(values, key)) value.textContent = values[key];
+        if (note) note.textContent = "Diperbarui " + new Date(data.updatedAt).toLocaleDateString("id-ID");
+        button.setAttribute("aria-label", button.querySelector("span")?.textContent + ": " + (values[key] || unavailable));
+        button.onclick = () => {
+          const panel = $("spDemoDetail");
+          if (!panel) return;
+          panel.replaceChildren();
+          const heading = document.createElement("strong");
+          heading.textContent = (button.querySelector("span")?.textContent || "Indikator") + " · " + (values[key] || unavailable);
+          const paragraph = document.createElement("p");
+          paragraph.textContent = labels[key] + " Ringkasan dipublikasikan " + new Date(data.updatedAt).toLocaleString("id-ID") + ".";
+          panel.append(heading, paragraph);
+        };
+      });
+      const note = $("spDemoDetail");
+      if (note) {
+        note.replaceChildren();
+        const heading = document.createElement("strong");
+        heading.textContent = "Ringkasan resmi tersedia";
+        const paragraph = document.createElement("p");
+        paragraph.textContent = "Data agregat terakhir dipublikasikan " + new Date(data.updatedAt).toLocaleString("id-ID") + ". Rincian identitas aset dan pengguna tidak ditampilkan di portal publik.";
+        note.append(heading, paragraph);
+      }
+      const breakdown = $("spDemoBreakdown");
+      if (breakdown) {
+        breakdown.replaceChildren();
+        [
+          ["Kondisi baik", data.baik],
+          ["Perlu perbaikan", data.perluPerbaikan],
+          ["Rusak berat", data.rusakBerat],
+          ["Belum dinilai", data.belumDinilai]
+        ].forEach(([label, value]) => {
+          const row = document.createElement("p");
+          row.className = "sp-demo-empty";
+          row.textContent = label + ": " + number(value) + " unit";
+          breakdown.append(row);
+        });
+      }
+      const sourceStatus = document.querySelector(".sarpras-public .sp-demo-status b");
+      if (sourceStatus) sourceStatus.textContent = "Terhubung · ringkasan resmi terbit";
+      const meta = document.querySelectorAll(".sarpras-public .sp-public-meta span");
+      if (meta.length >= 3) {
+        meta[0].textContent = "Status data resmi: Terverifikasi · agregat Firestore";
+        meta[1].textContent = "Pembaruan data resmi: " + new Date(data.updatedAt).toLocaleString("id-ID");
+        meta[2].textContent = "Sumber data: Ringkasan publik SARPRASIN";
+      }
+      const disclaimer = document.querySelector(".sarpras-public .sp-demo-disclaimer");
+      if (disclaimer) disclaimer.textContent = "Catatan keterbukaan: indikator menampilkan agregat terakhir yang diterbitkan oleh Admin/Wakasek Sarpras. Rincian identitas aset dan transaksi internal tidak dipublikasikan.";
+      const status = document.querySelector(".sarpras-public .sp-note");
+      if (status) status.textContent = "Ringkasan publik · diperbarui " + new Date(data.updatedAt).toLocaleString("id-ID");
+    } catch (_) {
+      // Public page stays truthful and shows unavailable values when the aggregate is offline.
+    }
+  };
+  loadPublishedSummary();
 
   document.querySelectorAll("[data-facility-filter]").forEach((button) => button.addEventListener("click", () => {
     const category = button.dataset.facilityFilter;
@@ -84,5 +182,4 @@
       card.hidden = category !== "all" && card.dataset.facilityCategory !== category;
     });
   }));
-  render();
 })();

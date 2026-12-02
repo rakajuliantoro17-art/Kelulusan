@@ -29,7 +29,7 @@ const ROLE_MAP = new Map([
   ["kepala sekolah", "principal"], ["principal", "principal"],
   ["operator", "operator"], ["operator ruangan", "operator"],
   ["guru", "teacher"], ["teacher", "teacher"],
-  ["wali kelas", "homeroom_teacher"], ["homeroom teacher", "homeroom_teacher"]
+  ["wali kelas", "homeroom_teacher"], ["homeroom teacher", "homeroom_teacher"], ["siswa", "student"], ["student", "student"]
 ]);
 
 function send(res, status, body) {
@@ -111,7 +111,7 @@ async function getGoogleToken(c) {
 }
 async function loadUsers(c) {
   const token = await getGoogleToken(c);
-  const range = encodeURIComponent("Pengguna!A:G");
+  const range = encodeURIComponent("Pengguna!A:K");
   const response = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" +
     encodeURIComponent(c.sheetId) + "/values/" + range + "?valueRenderOption=FORMATTED_VALUE", {
       headers: { Authorization: "Bearer " + token },
@@ -128,15 +128,17 @@ async function loadUsers(c) {
     nama: headers.indexOf("nama"),
     password: headers.indexOf("password"),
     status: headers.indexOf("status"),
-    peran: headers.indexOf("peran")
+    peran: headers.indexOf("peran"),
+    ruangan: ["ruangan", "aksesruangan", "koderuang", "rooms"].map(key => headers.indexOf(key)).find(index => index >= 0) ?? -1
   };
-  if (Object.values(index).some(value => value < 0)) throw new Error("sarpras_user_sheet_headers_invalid");
+  if (["username", "nama", "password", "status", "peran"].some(key => index[key] < 0)) throw new Error("sarpras_user_sheet_headers_invalid");
   return values.slice(1).map(row => ({
     username: String(row[index.username] || "").trim(),
     nama: String(row[index.nama] || "").trim(),
     password: String(row[index.password] || "").trim(),
     status: String(row[index.status] || "").trim().toLowerCase(),
-    peran: String(row[index.peran] || "").trim()
+    peran: String(row[index.peran] || "").trim(),
+    rooms: index.ruangan >= 0 ? String(row[index.ruangan] || "").split(/[;,|]/).map(value => value.trim()).filter(Boolean).slice(0, 100) : []
   })).filter(user => user.username && user.password && !INACTIVE.has(user.status));
 }
 function passwordMatches(stored, given) {
@@ -187,7 +189,8 @@ function publicSession(token, payload) {
     username: payload.u,
     nama: payload.n,
     role: payload.r,
-    roles: [payload.r]
+    roles: [payload.r],
+    rooms: Array.isArray(payload.rooms) ? payload.rooms : []
   };
 }
 async function login(req, res, c) {
@@ -224,7 +227,7 @@ async function login(req, res, c) {
     }
     clearFailure(key);
     const now = Math.floor(Date.now() / 1000);
-    const payload = { u: user.username, n: user.nama || user.username, r: role, iat: now, exp: now + TTL_SECONDS };
+    const payload = { u: user.username, n: user.nama || user.username, r: role, rooms: user.rooms || [], iat: now, exp: now + TTL_SECONDS };
     const token = sign(payload, c.secret);
     return send(res, 200, { success: true, session: publicSession(token, payload) });
   } catch (error) {
