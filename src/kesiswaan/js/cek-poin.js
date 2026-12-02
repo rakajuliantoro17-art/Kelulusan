@@ -115,7 +115,7 @@
         return q ? q.data : "";
     }
     function pakaiKode(t) {
-        const m = /^(SSK1\.[A-Za-z0-9\-_]{1,24})\.([0-9A-Fa-f]{10})$/.exec(String(t || "").trim());
+        const m = /^(SSK[12]\.[A-Za-z0-9\-_]{1,24})\.([0-9A-Fa-f]{10}|[0-9A-Fa-f]{32})$/.exec(String(t || "").trim());
         if (!m) { pesan("QR ini bukan kartu siswa SMAN 1 Sooko."); return false; }
         pesan(""); cari("kode=" + encodeURIComponent(m[1] + "." + m[2].toUpperCase())); return true;
     }

@@ -74,7 +74,7 @@ Format isi QR (dibuat oleh pages/absensi-admin.html):
 
         const raw = String(text || "").trim();
 
-        if (/^SSK1\.[A-Za-z0-9\-_]{1,24}\.[0-9A-F]{10}$/.test(raw)) return { kode: raw };
+        if (/^(SSK1\.[A-Za-z0-9\-_]{1,24}\.[0-9A-F]{10}|SSK2\.[A-Za-z0-9\-_]{1,24}\.[0-9A-F]{32})$/.test(raw)) return { kode: raw };
 
         try {
 
