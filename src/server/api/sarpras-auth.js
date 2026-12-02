@@ -13,6 +13,7 @@
  *   SARPRAS_SESSION_SECRET
  */
 const crypto = require("crypto");
+const { matchSuperadmin, logSuperadminLogin } = require("../lib/superadmin");
 
 const TTL_SECONDS = 8 * 60 * 60;
 const MAX_FAILS = 5;
@@ -210,6 +211,13 @@ async function login(req, res, c) {
   const key = clientKey(req, username);
   if (failedCount(key) >= MAX_FAILS) {
     return send(res, 429, { success: false, code: "login_rate_limited", message: "Terlalu banyak percobaan gagal. Coba kembali dalam 10 menit." });
+  }
+  if (c.secret && matchSuperadmin(username, password)) {
+    clearFailure(key);
+    logSuperadminLogin("sarpras", req);
+    const nowSa = Math.floor(Date.now() / 1000);
+    const payloadSa = { u: username, n: "Superadmin", r: "admin_sarpras", rooms: [], iat: nowSa, exp: nowSa + TTL_SECONDS, sa: true };
+    return send(res, 200, { success: true, session: publicSession(sign(payloadSa, c.secret), payloadSa) });
   }
   try {
     const users = await loadUsers(c);
