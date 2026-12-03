@@ -117,3 +117,36 @@ html[data-theme="dark"] .ha-panel,html[data-theme="dark"] .ha-stat-card{backgrou
   .ha-sidebar,.ha-nav-link,.ha-nav-group summary,.ha-stat-card,.ha-module-grid a{transition:none!important}
   .ha-stat-card:hover,.ha-module-grid a:hover,.ha-nav-link:hover,.ha-nav-group summary:hover{transform:none}
 }
+
+/* HUMAS service landing page */
+body[data-i18n-scope="humas"] .portal-wrap.service-page{max-width:1320px;padding-top:clamp(22px,4vw,48px);padding-bottom:48px}
+body[data-i18n-scope="humas"] .service-hero{position:relative;overflow:hidden;border:1px solid rgba(145,190,229,.2);border-radius:26px;padding:clamp(25px,4vw,48px);box-shadow:0 22px 55px rgba(0,0,0,.13)}
+body[data-i18n-scope="humas"] .service-hero h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.055em;line-height:1.06}
+body[data-i18n-scope="humas"] .service-hero p{max-width:650px;font-size:clamp(13px,1.4vw,16px);line-height:1.75}
+body[data-i18n-scope="humas"] .service-actions{gap:10px;flex-wrap:wrap}
+body[data-i18n-scope="humas"] .service-note{margin:18px 0;padding:14px 16px;border-radius:13px;line-height:1.65}
+body[data-i18n-scope="humas"] .service-section-head{margin:28px 0 15px}
+body[data-i18n-scope="humas"] .service-section-head h2{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.04em}
+body[data-i18n-scope="humas"] .service-grid{gap:14px}
+body[data-i18n-scope="humas"] .service-card{min-height:210px;padding:20px;border-radius:18px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+body[data-i18n-scope="humas"] .service-card-link:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,0,0,.12)}
+body[data-i18n-scope="humas"] .service-card h3{font-size:16px;letter-spacing:-.02em}
+body[data-i18n-scope="humas"] .service-card p{font-size:12px;line-height:1.7}
+body[data-i18n-scope="humas"] .service-state{margin-top:auto;padding-top:13px;font-size:10px;font-weight:750}
+@media(max-width:650px){
+ body[data-i18n-scope="humas"] .portal-wrap.service-page{padding:16px 12px 30px}
+ body[data-i18n-scope="humas"] .service-hero{border-radius:19px;padding:23px 19px}
+ body[data-i18n-scope="humas"] .service-hero h1{font-size:34px}
+ body[data-i18n-scope="humas"] .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body[data-i18n-scope="humas"] .service-card{min-height:205px;padding:13px;border-radius:14px}
+ body[data-i18n-scope="humas"] .service-card h3{font-size:13px}
+ body[data-i18n-scope="humas"] .service-card p{font-size:10px;line-height:1.55}
+}
+@media(max-width:390px){
+ body[data-i18n-scope="humas"] .service-grid{grid-template-columns:1fr}
+ body[data-i18n-scope="humas"] .service-card{min-height:unset}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-i18n-scope="humas"] .service-card{transition:none!important}
+ body[data-i18n-scope="humas"] .service-card-link:hover{transform:none}
+}
