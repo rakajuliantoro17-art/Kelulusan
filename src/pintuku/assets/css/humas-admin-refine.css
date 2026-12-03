@@ -150,3 +150,5 @@ body[data-i18n-scope="humas"] .service-state{margin-top:auto;padding-top:13px;fo
  body[data-i18n-scope="humas"] .service-card{transition:none!important}
  body[data-i18n-scope="humas"] .service-card-link:hover{transform:none}
 }
+
+@media(max-width:900px){.ha-sidebar.is-open{z-index:12}.ha-sidebar-backdrop{z-index:11}}
