@@ -5,9 +5,14 @@
  const setAlert=(kind,title,detail)=>{const box=$("#accessStatus");if(!box)return;box.className="access-alert "+kind;box.querySelector(".access-alert-icon").textContent=kind==="is-ready"?"✓":kind==="is-error"?"!":"i";box.querySelector("strong").textContent=title;box.querySelector("p").textContent=detail;};
  const init=()=>{
   const sidebar=$("#tuSidebar"),toggle=$("#tuMenuToggle"),backdrop=$("#tuSidebarBackdrop");
-  const close=()=>{sidebar?.classList.remove("is-open");backdrop?.classList.remove("is-visible");toggle?.setAttribute("aria-expanded","false");document.body.classList.remove("tu-menu-open");};
-  toggle?.addEventListener("click",()=>{const open=!sidebar.classList.contains("is-open");sidebar.classList.toggle("is-open",open);backdrop?.classList.toggle("is-visible",open);toggle.setAttribute("aria-expanded",String(open));document.body.classList.toggle("tu-menu-open",open);});
-  backdrop?.addEventListener("click",close);sidebar?.querySelectorAll("a").forEach(a=>a.addEventListener("click",close));document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  const isMobile=()=>window.matchMedia("(max-width: 900px)").matches;
+  const focusables=()=>sidebar?[...sidebar.querySelectorAll('a[href],button:not([disabled]),summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0):[];
+  const close=(restore=false)=>{sidebar?.classList.remove("is-open");backdrop?.classList.remove("is-visible");toggle?.setAttribute("aria-expanded","false");document.body.classList.remove("tu-menu-open");if(restore&&isMobile())toggle?.focus({preventScroll:true});};
+  const open=()=>{if(!sidebar||!toggle)return;sidebar.classList.add("is-open");backdrop?.classList.add("is-visible");toggle.setAttribute("aria-expanded","true");document.body.classList.add("tu-menu-open");const first=focusables()[0];if(first&&isMobile())first.focus({preventScroll:true});};
+  toggle?.addEventListener("click",()=>sidebar?.classList.contains("is-open")?close(true):open());
+  backdrop?.addEventListener("click",()=>close(false));sidebar?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>close(true)));
+  document.addEventListener("keydown",e=>{if(!sidebar?.classList.contains("is-open")||!isMobile())return;if(e.key==="Escape"){e.preventDefault();close(true);return;}if(e.key==="Tab"){const items=focusables();if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+  window.addEventListener("resize",()=>{if(!isMobile())close(false);});
   const tabs=[...document.querySelectorAll("[data-access-tab]")];
   tabs.forEach(tab=>tab.addEventListener("click",()=>{const target=tab.dataset.accessTab;tabs.forEach(item=>{const active=item===tab;item.classList.toggle("is-active",active);item.setAttribute("aria-selected",String(active));});document.querySelectorAll(".access-panel").forEach(panel=>{const active=panel.id==="access"+target[0].toUpperCase()+target.slice(1);panel.hidden=!active;panel.classList.toggle("is-active",active);});}));
   const client=window.tuAuth;
