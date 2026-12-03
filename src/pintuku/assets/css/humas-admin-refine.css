@@ -152,3 +152,5 @@ body[data-i18n-scope="humas"] .service-state{margin-top:auto;padding-top:13px;fo
 }
 
 @media(max-width:900px){.ha-sidebar.is-open{z-index:12}.ha-sidebar-backdrop{z-index:11}}
+
+.ha-nav-group>a.active{background:var(--ha-blue-soft);color:var(--ha-blue);font-weight:750}.ha-nav-group>a:focus-visible{outline:3px solid color-mix(in srgb,var(--ha-blue) 55%,transparent);outline-offset:2px}
