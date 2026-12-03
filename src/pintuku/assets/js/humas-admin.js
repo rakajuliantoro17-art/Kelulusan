@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+
   const date = document.getElementById("haAdminDate");
   const day = document.getElementById("haAdminDay");
   if (date && day) {
@@ -11,7 +12,13 @@
   const sidebar = document.getElementById("haSidebar");
   const menu = document.getElementById("haMenuToggle");
   const backdrop = document.getElementById("haSidebarBackdrop");
-  const closeMenu = () => {
+  const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+  const focusableInSidebar = () => sidebar
+    ? [...sidebar.querySelectorAll('a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length > 0)
+    : [];
+
+  const closeMenu = (restoreFocus = false) => {
     if (!sidebar || !menu) return;
     sidebar.classList.remove("is-open");
     menu.setAttribute("aria-expanded", "false");
@@ -20,7 +27,9 @@
       backdrop.classList.remove("is-visible");
       backdrop.setAttribute("aria-hidden", "true");
     }
+    if (restoreFocus && isMobile()) menu.focus({ preventScroll: true });
   };
+
   const openMenu = () => {
     if (!sidebar || !menu) return;
     sidebar.classList.add("is-open");
@@ -30,22 +39,51 @@
       backdrop.classList.add("is-visible");
       backdrop.setAttribute("aria-hidden", "false");
     }
-    const firstLink = sidebar.querySelector("a[href]");
-    if (firstLink && window.matchMedia("(max-width: 900px)").matches) firstLink.focus({ preventScroll: true });
+    const first = focusableInSidebar()[0];
+    if (first && isMobile()) first.focus({ preventScroll: true });
   };
+
   if (sidebar && menu) {
-    menu.addEventListener("click", () => sidebar.classList.contains("is-open") ? closeMenu() : openMenu());
-    if (backdrop) backdrop.addEventListener("click", closeMenu);
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenu(); });
-    document.addEventListener("click", (event) => {
-      if (window.innerWidth <= 900 && sidebar.classList.contains("is-open") &&
-          !sidebar.contains(event.target) && !menu.contains(event.target)) closeMenu();
+    menu.addEventListener("click", () => {
+      if (sidebar.classList.contains("is-open")) closeMenu(true);
+      else openMenu();
     });
-    window.addEventListener("resize", () => { if (window.innerWidth > 900) closeMenu(); });
+    if (backdrop) backdrop.addEventListener("click", () => closeMenu(false));
+
+    document.addEventListener("keydown", (event) => {
+      if (!sidebar.classList.contains("is-open") || !isMobile()) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (event.key === "Tab") {
+        const items = focusableInSidebar();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (isMobile() && sidebar.classList.contains("is-open") &&
+          !sidebar.contains(event.target) && !menu.contains(event.target)) closeMenu(false);
+    });
+    window.addEventListener("resize", () => { if (!isMobile()) closeMenu(false); });
   }
 
   const navLinks = [...document.querySelectorAll(".ha-nav a[href^='#']")];
-  const targets = navLinks.map((link) => document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)))).filter(Boolean);
+  const targets = navLinks
+    .map((link) => document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1))))
+    .filter(Boolean);
+
   const setActive = (targetId) => {
     navLinks.forEach((link) => {
       const active = link.getAttribute("href") === "#" + targetId;
@@ -54,14 +92,17 @@
       else link.removeAttribute("aria-current");
     });
   };
+
   navLinks.forEach((link) => link.addEventListener("click", () => {
-    const id = link.getAttribute("href").slice(1);
-    setActive(id);
-    closeMenu();
+    setActive(link.getAttribute("href").slice(1));
+    closeMenu(true);
   }));
+
   if ("IntersectionObserver" in window && targets.length) {
     const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (visible) setActive(visible.target.id);
     }, { rootMargin: "-18% 0px -68% 0px", threshold: [0, .15, .35, .6] });
     targets.forEach((target) => observer.observe(target));
