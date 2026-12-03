@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/src/pintuku/assets/css/portal.css">
 <link rel="stylesheet" href="/src/pintuku/assets/css/portal-settings.css">
 <link rel="stylesheet" href="/src/pintuku/assets/css/pintuku-glass.css">
-<link rel="stylesheet" href="/src/pintuku/assets/css/humas-admin.css">
+<link rel="stylesheet" href="/src/pintuku/assets/css/humas-admin.css">\n<link rel="stylesheet" href="/src/pintuku/assets/css/humas-admin-refine.css">
 <script>try{var t=localStorage.getItem("pintuku-theme");if(t!=="light"&&t!=="dark")t="light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <script src="/src/shared/assets/registry.js" defer></script>
 <script src="/src/pintuku/assets/js/portal-shell.js" defer></script>
@@ -58,7 +58,7 @@
       <div class="ha-table-scroll"><table class="ha-data-table"><thead><tr><th>IDENTITAS PENGGUNA</th><th>JENIS AKUN</th><th>VERIFIKASI EMAIL</th><th>STATUS REVIEW</th><th>TANGGAL DAFTAR</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="6"><div class="ha-table-empty"><b>Data antrean belum tersedia</b><span>Hubungkan API akun HUMAS untuk menampilkan data aktual. Tindakan setujui/tolak hanya akan tersedia setelah otorisasi server aktif.</span></div></td></tr></tbody></table></div>
       <div class="ha-table-footer"><span>Menampilkan 0 dari — akun</span><span>Halaman — dari —</span></div>
     </section>
-    <section class="ha-lower-grid">
+    <section class="ha-lower-grid" id="reports">
       <article class="ha-panel" id="users"><div class="ha-panel-head"><div><h2>Pengguna & hak akses</h2><p>Pengelolaan role internal dan akun staf HUMAS.</p></div></div><div class="ha-info-row"><span class="ha-info-icon">♙</span><div><b>Kontrol akses berbasis peran</b><small>Staff HUMAS, Wakasek HUMAS, Kepala Sekolah, dan Admin HUMAS.</small></div><span class="ha-soon">Backend belum aktif</span></div></article>
       <article class="ha-panel" id="activity"><div class="ha-panel-head"><div><h2>Aktivitas administrasi</h2><p>Jejak audit untuk keputusan dan perubahan data.</p></div><a href="#activity">Lihat log</a></div><div class="ha-empty-state compact"><span class="ha-empty-icon">◷</span><b>Belum ada log aktivitas dimuat</b><small>Audit trail akan diisi dari catatan server.</small></div></article>
     </section>
@@ -67,5 +67,5 @@
   </div>
 </main>
 </div>
-<div data-portal-footer></div>
+<div class="ha-sidebar-backdrop" id="haSidebarBackdrop" aria-hidden="true"></div>\n<div data-portal-footer></div>
 </body></html>
