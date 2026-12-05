@@ -1,0 +1,150 @@
+/* PINTUKU home — final composition polish for the five-module portal.
+   Visual-only layer. Module routes, visit counters, content and access remain unchanged. */
+body[data-portal-module="home"] .hero {
+  align-items: center;
+}
+body[data-portal-module="home"] .hero-actions .button {
+  min-height: 46px;
+  padding-inline: 18px;
+  border-radius: 14px;
+}
+body[data-portal-module="home"] .hero-aside {
+  min-height: 265px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+body[data-portal-module="home"] .aside-number {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+body[data-portal-module="home"] #modul,
+body[data-portal-module="home"] #tentang {
+  scroll-margin-top: 24px;
+}
+body[data-portal-module="home"] .section-head {
+  align-items: end;
+  margin-bottom: 22px;
+}
+body[data-portal-module="home"] .module-grid {
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 18px;
+}
+body[data-portal-module="home"] .module-card {
+  grid-column: span 2;
+  min-width: 0;
+  min-height: 310px;
+  padding: 24px;
+}
+body[data-portal-module="home"] .module-card:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+body[data-portal-module="home"] .module-card:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+body[data-portal-module="home"] .module-card.humas { --accent: #b9a1ff; }
+body[data-portal-module="home"] .module-card.tata-usaha { --accent: #f2b77d; }
+body[data-portal-module="home"] .module-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+}
+body[data-portal-module="home"] .module-card h3 {
+  margin-top: 19px;
+  font-size: clamp(17px,1.5vw,21px);
+}
+body[data-portal-module="home"] .module-card p {
+  max-width: 460px;
+  font-size: 12px;
+  line-height: 1.75;
+}
+body[data-portal-module="home"] .module-tags {
+  gap: 6px;
+  margin-top: 14px;
+}
+body[data-portal-module="home"] .module-tags span {
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+body[data-portal-module="home"] .module-foot {
+  min-height: 39px;
+  margin-top: auto;
+  padding-top: 17px;
+}
+body[data-portal-module="home"] .status {
+  min-height: 28px;
+  padding: 5px 9px;
+  border: 1px solid var(--portal-border);
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+  font-size: 10px;
+  font-weight: 750;
+}
+body[data-portal-module="home"] .status::before {
+  flex: 0 0 6px;
+}
+body[data-portal-module="home"] .module-go {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb,var(--accent),transparent 72%);
+  border-radius: 11px;
+  background: color-mix(in srgb,var(--accent),transparent 92%);
+}
+body[data-portal-module="home"] .info-strip {
+  gap: 16px;
+}
+body[data-portal-module="home"] .info-item {
+  min-height: 112px;
+  padding: 19px;
+  border-radius: 18px;
+}
+html[data-theme="light"] body[data-portal-module="home"] .module-card.humas { --accent: #7252bd; }
+html[data-theme="light"] body[data-portal-module="home"] .module-card.tata-usaha { --accent: #9a581e; }
+html[data-theme="light"] body[data-portal-module="home"] .status {
+  background: rgba(255,255,255,.58);
+  border-color: rgba(74,101,137,.18);
+}
+@media (max-width: 1100px) {
+  body[data-portal-module="home"] .module-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+  }
+  body[data-portal-module="home"] .module-card,
+  body[data-portal-module="home"] .module-card:nth-child(4),
+  body[data-portal-module="home"] .module-card:nth-child(5) {
+    grid-column: auto;
+    min-height: 300px;
+  }
+  body[data-portal-module="home"] .module-card:last-child {
+    grid-column: 1 / -1;
+    width: calc(50% - 8px);
+    justify-self: center;
+  }
+}
+@media (max-width: 620px) {
+  body[data-portal-module="home"] .hero-aside { min-height: 0; }
+  body[data-portal-module="home"] .module-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 13px;
+  }
+  body[data-portal-module="home"] .module-card,
+  body[data-portal-module="home"] .module-card:nth-child(4),
+  body[data-portal-module="home"] .module-card:nth-child(5),
+  body[data-portal-module="home"] .module-card:last-child {
+    grid-column: auto;
+    width: 100%;
+    min-height: 0;
+    min-height: 260px;
+    justify-self: stretch;
+  }
+  body[data-portal-module="home"] .module-card h3 { margin-top: 16px; }
+  body[data-portal-module="home"] .info-item { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-portal-module="home"] .module-go { transition: none; }
+}
