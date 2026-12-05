@@ -575,7 +575,7 @@ window.Shell = (() => {
         // Presentation-only refinement shared by all Akademik pages.
         // Resolve the module base from this script; do not alter page workflows.
         const moduleBase = SHELL_SCRIPT_SRC
-            ? SHELL_SCRIPT_SRC.replace(/js\\/shell\\.js.*$/, "")
+            ? SHELL_SCRIPT_SRC.replace(/js\/shell\.js.*$/, "")
             : "/akademik/";
         if (!document.querySelector('link[data-akademik-uiux="true"]')) {
             const uiuxStyles = document.createElement("link");
