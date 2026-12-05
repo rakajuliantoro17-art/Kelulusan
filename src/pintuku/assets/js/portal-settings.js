@@ -95,7 +95,7 @@
             window.setTimeout(() => {
               nav.querySelectorAll("a").forEach((item) => item.removeAttribute("aria-current"));
               link.setAttribute("aria-current", "location");
-              document.getElementById("pintukuSettingsTrigger")?.focus({ preventScroll: true });
+              document.getElementById("pintukuSettingsClose")?.click();
             }, 0);
           });
           const title = document.createElement("span");
