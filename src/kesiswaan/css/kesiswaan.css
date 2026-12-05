@@ -883,3 +883,189 @@ body[data-page="cek-poin"] [hidden]{display:none !important}
 .kd-scan-card .qr-frame{inset:14%}
 .kd-scan-card .kd-card-sub{margin:0 0 .6rem}
 .kd-scan-card .kd-btn{padding:.5rem .9rem;font-size:var(--font-sm)}
+
+
+/* ==========================================================
+   PINTUKU UI/UX QUALITY PASS — KESISWAAN / GDS
+   Scope: presentation only. No data, API, auth, or workflow rules.
+   ========================================================== */
+
+:root {
+  --kd-ui-radius-card: 22px;
+  --kd-ui-radius-control: 13px;
+  --kd-ui-focus: #67d5ff;
+  --kd-ui-content-max: 1480px;
+}
+
+html { scroll-padding-top: 5.5rem; }
+body { min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--kd-ui-focus, #67d5ff);
+  outline-offset: 3px;
+}
+:where(button, .kd-btn, .kd-mode, .kd-seg button) { min-height: 42px; }
+:where(input, select, textarea, .kd-input, .kd-select, .kd-textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+:where(.kd-wrap, .app-content, .app-layout, .kd-card, .kd-grid, .kd-toolbar) {
+  min-width: 0;
+}
+.kd-wrap {
+  width: min(94%, var(--kd-ui-content-max));
+  margin-inline: auto;
+}
+.kd-card {
+  border-radius: var(--kd-ui-radius-card);
+  overflow-wrap: anywhere;
+}
+.kd-card-title {
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+.kd-card-sub {
+  line-height: 1.65;
+  max-width: 72ch;
+}
+.kd-toolbar {
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.kd-actions, .kd-eks-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.kd-btn, .kd-mode, .kd-seg button {
+  border-radius: var(--kd-ui-radius-control);
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.kd-btn:active, .kd-mode:active, .kd-seg button:active {
+  transform: translateY(1px);
+}
+.kd-btn:disabled, button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+  transform: none;
+}
+:where(.kd-table-wrap, .table-wrap, .kd-data-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+:where(table) {
+  max-width: 100%;
+}
+:where(.kd-kpi, .kd-card, .kd-search-card, .kd-queue, .kd-form-ok) {
+  overflow-wrap: anywhere;
+}
+.kd-kpi-value, .kd-chip, .kd-badge, .kd-status {
+  font-variant-numeric: tabular-nums;
+}
+.kd-empty, .kd-empty-state {
+  min-height: 140px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: .5rem;
+}
+:where(.kd-input, .kd-select, .kd-textarea, input, select, textarea) {
+  border-radius: var(--kd-ui-radius-control);
+}
+:where(.kd-input, .kd-select, input, select) {
+  min-height: 44px;
+}
+:where(.kd-textarea, textarea) {
+  line-height: 1.55;
+  resize: vertical;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+#adminAlert:empty, #eksAlert:empty, #cpResult:empty {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-card:not(.kd-cekhero):hover {
+    border-color: color-mix(in srgb, var(--primary, #2785c7) 28%, transparent);
+  }
+}
+@media (max-width: 767px) {
+  .kd-wrap {
+    width: min(100% - 1.25rem, var(--kd-ui-content-max));
+    padding-bottom: 2.5rem;
+  }
+  .header .container {
+    width: min(100% - 1.5rem, 100%);
+  }
+  .kd-toolbar {
+    align-items: stretch;
+  }
+  .kd-toolbar > * {
+    min-width: 0;
+  }
+  .kd-seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .kd-seg button {
+    min-width: 0;
+    white-space: normal;
+    padding-inline: .65rem;
+  }
+  .kd-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+  .kd-eks-bar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+  .kd-eks-actions {
+    width: 100%;
+  }
+  .kd-eks-actions .kd-btn {
+    flex: 1 1 auto;
+  }
+  .kd-actions > .kd-btn {
+    flex: 1 1 auto;
+  }
+  .kd-card {
+    border-radius: 18px;
+  }
+}
+@media (max-width: 420px) {
+  .kd-wrap {
+    width: calc(100% - 1rem);
+  }
+  .kd-btn, .kd-mode {
+    min-height: 44px;
+  }
+  .kd-card {
+    padding: 1rem;
+  }
+  .kd-cekhero-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kd-cekhero-form .kd-btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
