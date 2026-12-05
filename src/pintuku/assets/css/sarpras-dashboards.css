@@ -132,3 +132,6 @@ html[data-theme="light"] .sarpras-dashboards .sd-local-nav a:hover,html[data-the
   .sarpras-public .sd-public-nav{left:max(12px,calc((100vw - 1280px)/2 - 164px));width:144px;transform:translateY(-50%)}
   .sarpras-public .sd-public-nav a{font-size:10px;padding:8px 9px}
 }
+
+/* Public navigation is consolidated into the existing bottom-right settings gear. */
+.sarpras-public .sd-public-nav{display:none!important}
