@@ -5,7 +5,10 @@ const root = require("path").join(__dirname, "..", "api") + "/";
 process.env.GOOGLE_SHEET_ID_ABSENSI = "sid";
 delete process.env.ADMIN_USERNAME; delete process.env.ADMIN_PASSWORD;
 const gs = require(root + "_lib/gsheet");
-gs.fetchSheetRows = async () => { throw new Error("tab KELAS_DIGITAL tidak ada"); }; // -> daftar bawaan
+gs.fetchSheetRows = async (nama) => {
+  if (nama !== "KELAS_DIGITAL") throw new Error("tab tidak ada");
+  return [["NIS", "Nama", "Kelas"], ["17813", "GILANG ALVIANO PUTRA", "XI-4"]];
+};
 require(root + "_lib/siswa-sync").ambilSiswa = async () => ({
   sumber: "kesiswaan",
   list: [{ nis: "17813", nama: "GILANG ALVIANO PUTRA", kelas: "XI-4" }, { nis: "99999", nama: "BUKAN ANGGOTA", kelas: "X-1" }]
