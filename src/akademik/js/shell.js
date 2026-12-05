@@ -572,6 +572,19 @@ window.Shell = (() => {
 
         navMount.innerHTML = navbarHTML();
 
+        // Presentation-only refinement shared by all Akademik pages.
+        // Resolve the module base from this script; do not alter page workflows.
+        const moduleBase = SHELL_SCRIPT_SRC
+            ? SHELL_SCRIPT_SRC.replace(/js\\/shell\\.js.*$/, "")
+            : "/akademik/";
+        if (!document.querySelector('link[data-akademik-uiux="true"]')) {
+            const uiuxStyles = document.createElement("link");
+            uiuxStyles.rel = "stylesheet";
+            uiuxStyles.href = moduleBase + "css/akademik-uiux.css";
+            uiuxStyles.dataset.akademikUiux = "true";
+            document.head.appendChild(uiuxStyles);
+        }
+
         const { overlay, sidebar } = buildLayout(navMount);
 
         renderFooter();
