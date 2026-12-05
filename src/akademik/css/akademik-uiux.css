@@ -150,3 +150,200 @@ body[data-page] .app-navbar a:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ==========================================================
+   KELAS DIGITAL — targeted UI refinement
+   Page: pages/kelas-digital.html (data-page="absensi-rekap")
+   Presentation only; all existing IDs and JS hooks are preserved.
+   ========================================================== */
+body[data-page="absensi-rekap"] .absensi-rekap-main {
+  width: min(100% - 32px, 1180px);
+  margin: clamp(20px, 3vw, 36px) auto 48px;
+  padding: 0;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-links {
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-links a:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-card {
+  border-radius: 22px;
+  padding: clamp(16px, 2.2vw, 26px);
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-field {
+  min-width: 0;
+  gap: 7px;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-field label {
+  font-size: .82rem;
+  letter-spacing: .01em;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 13px;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-actions {
+  gap: 10px;
+  align-items: center;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-btn {
+  min-height: 44px;
+  padding: 10px 17px;
+  border-radius: 13px;
+  letter-spacing: .01em;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-stat {
+  min-width: 0;
+  padding: 18px;
+  border-radius: 16px;
+  text-align: left;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-stat strong {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-table-wrap {
+  width: 100%;
+  border: 1px solid var(--border-light);
+  border-radius: 15px;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-table {
+  min-width: 920px;
+  margin: 0;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-table td {
+  white-space: nowrap;
+}
+
+body[data-page="absensi-rekap"] .absensi-rekap-empty {
+  margin: 0;
+  padding: 28px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  line-height: 1.6;
+}
+
+body[data-page="absensi-rekap"] #kdStatus {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="absensi-rekap"] #kdCatatan {
+  margin: 14px 0 0;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  body[data-page="absensi-rekap"] .absensi-rekap-main {
+    width: min(100% - 24px, 100%);
+    margin-top: 18px;
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-card {
+    padding: 15px;
+    border-radius: 18px;
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  body[data-page="absensi-rekap"] .absensi-rekap-main {
+    width: calc(100% - 20px);
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-btn {
+    width: 100%;
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-summary {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-stat {
+    padding: 15px;
+  }
+
+  body[data-page="absensi-rekap"] .absensi-rekap-links a {
+    min-height: 42px;
+    padding-inline: 11px;
+    font-size: .8rem;
+  }
+}
