@@ -87,7 +87,9 @@
             input.focus();
             return;
         }
-        cari("nis=" + encodeURIComponent(key));
+        const nisnEl = document.getElementById("nisn");
+        const nisn = nisnEl ? nisnEl.value.replace(/\D/g, "") : "";
+        cari("nis=" + encodeURIComponent(key) + (nisn ? "&nisn=" + encodeURIComponent(nisn) : ""));
     });
 
     /* ---------- Pindai QR kartu (diproses di perangkat; hanya teks QR yang dikirim) ---------- */
