@@ -1,0 +1,152 @@
+/* ==========================================================
+   Akademik UI/UX refinement layer — PINTUKU
+   Presentation only. No state, API, authentication or workflow changes.
+   Loaded by the shared Academic shell on every module page.
+   ========================================================== */
+
+body[data-page] {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-page] .app-content {
+  min-width: 0;
+}
+
+body[data-page] :is(main, .app-content > header, .app-content > .container, .app-content > .rekap-topbar, .app-content > .rekap-hero) {
+  min-width: 0;
+}
+
+body[data-page] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font: inherit;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+body[data-page] textarea { min-height: 112px; }
+
+body[data-page] :is(button, .button, input[type="button"], input[type="submit"], input[type="reset"]) {
+  min-height: 42px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 650;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+body[data-page] :is(button, .button, input[type="button"], input[type="submit"], input[type="reset"]):active {
+  transform: translateY(1px);
+}
+
+body[data-page] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid rgba(245, 184, 55, .82);
+  outline-offset: 3px;
+}
+
+body[data-page] :is(.search-card, .result-card, .nilai-card, .absensi-admin-card, .absensi-rekap-card, .absensi-scan-card, .jd-panel, .jd-result, .rapor-card, .profil-card, .prestasi-card, .tka-card, .rasionalisasi-card) {
+  min-width: 0;
+  border-radius: 20px;
+}
+
+body[data-page] :is(table, .nilai-table, .absensi-rekap-table) {
+  max-width: 100%;
+}
+
+body[data-page] :is(.table-wrap, .table-responsive, .nilai-table-wrap, .absensi-rekap-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body[data-page] :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+body[data-page] :is(.header, .page-header, .section-header) h1 {
+  text-wrap: balance;
+}
+
+body[data-page] :is(.header, .page-header, .section-header) p {
+  max-width: 70ch;
+  line-height: 1.7;
+}
+
+body[data-page] :is(.container, .main-container, .page-container, main) {
+  box-sizing: border-box;
+}
+
+body[data-page] img, body[data-page] video, body[data-page] canvas {
+  max-width: 100%;
+}
+
+body[data-page] :is(.error-card, .empty-state, .jd-empty, .loading-box, [role="status"]) {
+  overflow-wrap: anywhere;
+}
+
+body[data-page] :is(.app-sidebar a, .app-navbar a, .shell-footer a) {
+  text-decoration-thickness: from-font;
+  text-underline-offset: .18em;
+}
+
+body[data-page] .app-sidebar a:focus-visible,
+body[data-page] .app-navbar a:focus-visible {
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  body[data-page] :is(main, .app-content > .container) {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body[data-page] :is(.header, .page-header) {
+    overflow-wrap: anywhere;
+  }
+
+  body[data-page] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  body[data-page] :is(.absensi-admin-toolbar, .absensi-rekap-filters, .absensi-scan-setup-grid) {
+    min-width: 0;
+  }
+
+  body[data-page] :is(.absensi-admin-grid, .service-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-page] :is(.nilai-page-tabs, .jd-pills) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  body[data-page] :is(.app-content > header, .app-content > main) {
+    scroll-margin-top: calc(var(--shell-navbar-h, 64px) + 16px);
+  }
+}
+
+@media (max-width: 380px) {
+  body[data-page] :is(.search-card, .result-card, .nilai-card, .absensi-admin-card, .absensi-rekap-card, .absensi-scan-card) {
+    padding-inline: 14px;
+  }
+
+  body[data-page] :is(h1, .header h1) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page] *,
+  body[data-page] *::before,
+  body[data-page] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
