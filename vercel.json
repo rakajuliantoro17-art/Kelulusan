@@ -60,6 +60,14 @@
   ],
   "rewrites": [
     {
+      "source": "/humas/admin/",
+      "destination": "/src/pintuku/dashboard/humas-admin.html"
+    },
+    {
+      "source": "/humas/admin",
+      "destination": "/src/pintuku/dashboard/humas-admin.html"
+    },
+    {
       "source": "/tata-usaha/akses/",
       "destination": "/src/pintuku/dashboard/tata-usaha-access.html"
     },
