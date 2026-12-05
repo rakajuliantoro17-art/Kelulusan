@@ -1,0 +1,93 @@
+/* Shared TU workspace refinement for Front Office and Access Governance. */
+.tu-fo-page .tu-sidebar,.tu-access-page .tu-sidebar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.tu-fo-page .tu-topbar,.tu-access-page .tu-topbar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.tu-fo-page .tu-content,.tu-access-page .tu-content{max-width:1480px}
+.tu-fo-page .tu-section-heading h2,.tu-access-page .tu-section-heading h2{letter-spacing:-.035em}
+.tu-fo-page .fo-hero,.tu-access-page .access-hero{border-radius:24px;box-shadow:0 18px 44px rgba(0,0,0,.13)}
+.tu-fo-page .fo-workspace-tabs{gap:11px;margin:24px 0 28px}
+.tu-fo-page .fo-tab{min-height:82px;border-radius:15px;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.tu-fo-page .fo-tab:hover{transform:translateY(-2px);border-color:rgba(128,190,241,.35)}
+.tu-fo-page .fo-tab b{font-size:12px}
+.tu-fo-page .fo-tab small{font-size:10px;line-height:1.45}
+.tu-fo-page .fo-stat-grid{gap:12px;margin:17px 0}
+.tu-fo-page .fo-stat{min-height:94px;padding:17px;border-radius:16px;transition:transform .18s ease,border-color .18s ease}
+.tu-fo-page .fo-stat:hover{transform:translateY(-2px);border-color:rgba(128,190,241,.3)}
+.tu-fo-page .fo-stat small{font-size:10px}
+.tu-fo-page .fo-stat strong{font-size:27px}
+.tu-fo-page .fo-panel{padding:20px;border-radius:18px}
+.tu-fo-page .fo-panel-head h3{font-size:16px}
+.tu-fo-page .fo-panel-head p{font-size:11px;line-height:1.6}
+.tu-fo-page .fo-prototype-notice{border-radius:13px;padding:13px 15px;font-size:11px}
+.tu-fo-page .fo-primary-btn,.tu-fo-page .fo-secondary-btn{min-height:45px;border-radius:12px;font-size:11px}
+.tu-fo-page .fo-search input,.tu-fo-page .fo-form input,.tu-fo-page .fo-form select,.tu-fo-page .fo-form textarea,.tu-fo-page .fo-kiosk-form input,.tu-fo-page .fo-kiosk-form select{min-height:45px;border-radius:11px;font-size:12px}
+.tu-fo-page .fo-empty{padding:42px 16px}
+.tu-fo-page .fo-empty strong{font-size:14px}
+.tu-fo-page .fo-empty p{font-size:11px}
+.tu-fo-page .fo-note{padding:16px;border-radius:15px}
+.tu-fo-page .fo-note strong{font-size:11px}
+.tu-fo-page .fo-note p{font-size:10px;line-height:1.65}
+.tu-fo-page .fo-notification-panel{border-color:rgba(123,178,224,.2)}
+.tu-access-page .access-alert,.tu-access-page .access-summary,.tu-access-page .access-tabs,.tu-access-page .access-panel{border-radius:17px}
+.tu-access-page .access-summary{padding:17px}
+.tu-access-page .access-summary strong{font-size:14px}
+.tu-access-page .access-summary small{font-size:10px;line-height:1.6}
+.tu-access-page .access-tabs{gap:8px;padding:7px}
+.tu-access-page .access-tab{min-height:46px;border-radius:11px;font-size:11px}
+.tu-access-page .access-panel{padding:22px}
+.tu-access-page .access-panel-head h2{font-size:21px;letter-spacing:-.035em}
+.tu-access-page .access-panel-head p{font-size:11px;line-height:1.7}
+.tu-access-page .access-role-grid{gap:11px}
+.tu-access-page .access-role-grid article{min-height:118px;padding:15px;border-radius:15px}
+.tu-access-page .access-role-grid b{font-size:12px}
+.tu-access-page .access-role-grid span{font-size:10px;line-height:1.55}
+.tu-access-page .access-role-grid small{font-size:9px}
+.tu-access-page .access-empty{padding:18px;border-radius:15px}
+.tu-access-page .access-empty strong{font-size:12px}
+.tu-access-page .access-empty p{font-size:10px;line-height:1.7}
+.tu-access-page .access-policy-list>div{padding:15px;border-radius:14px}
+.tu-access-page .access-policy-list section b{font-size:11px}
+.tu-access-page .access-policy-list p{font-size:10px;line-height:1.65}
+.tu-fo-page button:focus-visible,.tu-fo-page a:focus-visible,.tu-fo-page input:focus-visible,.tu-fo-page select:focus-visible,.tu-fo-page textarea:focus-visible,
+.tu-access-page button:focus-visible,.tu-access-page a:focus-visible,.tu-access-page input:focus-visible,.tu-access-page select:focus-visible{
+ outline:3px solid rgba(112,180,237,.72);outline-offset:2px
+}
+@media(max-width:1050px){
+ .tu-fo-page .fo-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tu-fo-page .fo-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .tu-fo-page .tu-content,.tu-access-page .tu-content{padding:15px 12px 26px}
+ .tu-fo-page .fo-hero,.tu-access-page .access-hero{border-radius:19px}
+ .tu-fo-page .fo-workspace-tabs{gap:8px;margin:17px 0 20px}
+ .tu-fo-page .fo-tab{min-height:75px;padding:10px;border-radius:12px;grid-template-columns:29px 1fr}
+ .tu-fo-page .fo-tab b{font-size:10px}
+ .tu-fo-page .fo-tab small{font-size:8px}
+ .tu-fo-page .fo-stat-grid{gap:8px}
+ .tu-fo-page .fo-stat{gap:9px;min-height:83px;padding:11px;border-radius:13px}
+ .tu-fo-page .fo-stat-symbol{flex-basis:32px;width:32px;height:32px}
+ .tu-fo-page .fo-stat small{font-size:8px}
+ .tu-fo-page .fo-stat strong{font-size:22px}
+ .tu-fo-page .fo-stat div>span{font-size:8px}
+ .tu-fo-page .fo-panel{padding:14px;border-radius:15px}
+ .tu-fo-page .fo-panel-head{align-items:flex-start;flex-direction:column}
+ .tu-fo-page .fo-register-tools{width:100%;display:grid;grid-template-columns:1fr auto}
+ .tu-fo-page .fo-search{min-width:0}
+ .tu-fo-page .fo-note-grid{grid-template-columns:1fr}
+ .tu-access-page .access-summary-grid{grid-template-columns:1fr}
+ .tu-access-page .access-panel{padding:15px}
+ .tu-access-page .access-panel-head{gap:10px}
+ .tu-access-page .access-panel-head h2{font-size:18px}
+ .tu-access-page .access-role-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .tu-access-page .access-role-grid article{min-height:112px;padding:12px}
+ .tu-access-page .access-tabs{display:grid;grid-template-columns:1fr}
+ .tu-access-page .access-tab{justify-content:flex-start}
+}
+@media(max-width:390px){
+ .tu-fo-page .fo-workspace-tabs{grid-template-columns:1fr}
+ .tu-fo-page .fo-register-tools{grid-template-columns:1fr}
+ .tu-access-page .access-role-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .tu-fo-page .fo-tab,.tu-fo-page .fo-stat{transition:none!important}
+ .tu-fo-page .fo-tab:hover,.tu-fo-page .fo-stat:hover{transform:none}
+}
