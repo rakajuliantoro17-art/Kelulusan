@@ -72,7 +72,7 @@
 
     if (document.body.dataset.portalModule === "sarpras") {
       const body = document.getElementById("pintukuSettingsDrawer")?.querySelector(".ps-body");
-      if (body && document.body.classList.contains("sarpras-public") && !body.querySelector("[data-sarpras-section-nav]")) {
+      if (body && document.querySelector(".sarpras-public") && !body.querySelector("[data-sarpras-section-nav]")) {
         const heading = document.createElement("div");
         heading.className = "ps-sub";
         heading.textContent = "NAVIGASI HALAMAN";
