@@ -72,6 +72,43 @@
 
     if (document.body.dataset.portalModule === "sarpras") {
       const body = document.getElementById("pintukuSettingsDrawer")?.querySelector(".ps-body");
+      if (body && document.body.classList.contains("sarpras-public") && !body.querySelector("[data-sarpras-section-nav]")) {
+        const heading = document.createElement("div");
+        heading.className = "ps-sub";
+        heading.textContent = "NAVIGASI HALAMAN";
+        const nav = document.createElement("nav");
+        nav.className = "ps-public-nav";
+        nav.dataset.sarprasSectionNav = "true";
+        nav.setAttribute("aria-label", "Navigasi portal publik SARPRASIN");
+        const sections = [
+          ["Ringkasan KPI", "#public-kpi-title"],
+          ["Fasilitas", "#fasilitas-publik"],
+          ["Pemeliharaan", "#pemeliharaan-publik"],
+          ["Pendanaan", "#pendanaan-publik"],
+          ["Laporan publik", "#laporan-publik"]
+        ];
+        sections.forEach(([label, href]) => {
+          const link = document.createElement("a");
+          link.className = "ps-link";
+          link.href = href;
+          link.addEventListener("click", () => {
+            window.setTimeout(() => {
+              nav.querySelectorAll("a").forEach((item) => item.removeAttribute("aria-current"));
+              link.setAttribute("aria-current", "location");
+              document.getElementById("pintukuSettingsTrigger")?.focus({ preventScroll: true });
+            }, 0);
+          });
+          const title = document.createElement("span");
+          title.textContent = label;
+          const arrow = document.createElement("span");
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "↗";
+          link.append(title, arrow);
+          nav.append(link);
+        });
+        body.prepend(nav);
+        body.prepend(heading);
+      }
       if (body && !body.querySelector("[data-sarpras-access-entry]")) {
         const heading = document.createElement("div");
         heading.className = "ps-sub";
