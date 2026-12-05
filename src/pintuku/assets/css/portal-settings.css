@@ -47,3 +47,9 @@ html[data-theme="light"] .ps-toggle{border-color:rgba(74,101,137,.25);background
 html[data-theme="light"] .ps-language{border-color:rgba(74,101,137,.2);background:rgba(63,111,161,.05)}
 html[data-theme="light"] .ps-language-switch{border-color:rgba(74,101,137,.2);background:rgba(25,48,76,.06)}
 html[data-theme="light"] .ps-language-switch button[aria-pressed="true"]{color:#fff;background:#28649c}
+
+/* SARPRASIN public section links live inside the existing bottom-right settings gear. */
+.ps-public-nav{display:grid;gap:7px}
+.ps-public-nav .ps-link{min-height:42px;padding:11px 13px}
+.ps-public-nav .ps-link:hover{border-color:rgba(82,214,143,.3);background:rgba(82,214,143,.1)}
+html[data-theme="light"] .ps-public-nav .ps-link:hover{background:rgba(82,214,143,.12)}
