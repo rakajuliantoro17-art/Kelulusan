@@ -291,3 +291,18 @@ Source-code audit of the current Akademik dispatcher and handlers found material
 Added `src/shared/integration/akademik-read-adapter.js` as a pure policy helper. It accepts only GET `announcements` requests from a server-authenticated Supabase principal, and allowlists `judul`, `isi`, `tanggal`, and `prioritas`. It does not fetch source data, create tokens, or expose an HTTP route. Contract tests reject student, attendance, write, and visitor-stat operations.
 
 **Release gate:** no private Akademik data may be exposed through the gateway until the source identity model is upgraded beyond the shared HMAC administrator credential, per-operation scopes are specified, and negative authorization tests pass. The public announcement policy remains a helper only; runtime wiring is deferred with the Supabase registry blocker.
+
+## 17. Stage 3 — SARPRASIN public aggregate read policy
+
+Source audit of `src/server/api/sarpras-data.js` confirms that `GET /api/sarpras-data?op=public-summary` is deliberately public and reads only the published `publicSummary/latest` document. The publisher writes aggregate counts and health indicators; it does not intentionally publish personal data, asset values, serial numbers, or transaction detail.
+
+Added `src/shared/integration/sarpras-read-adapter.js` as a pure gateway policy and sanitizer:
+- Only GET `public-summary` is admitted for a server-validated Supabase principal.
+- Output is allowlisted to aggregate counts, health index, open maintenance count, and publication timestamp.
+- Firestore metadata and unexpected fields (including identifiers, asset values, and user data) are stripped.
+- Invalid, negative, malformed, or out-of-range values fail closed.
+- Private operations (`assets`, `rooms`, `summary`, `reports`, `history`) and all writes are excluded.
+
+The existing SARPRASIN HMAC session and role checks remain the source application's authorization boundary. This adapter does not translate a Supabase identity into a SARPRASIN account, does not mint a SARPRASIN token, does not call Firestore, and is not a runtime route. The existing public endpoint itself remains public as designed; any gateway projection must still sanitize its response with this helper.
+
+**Release gate:** no private asset, room, maintenance, or audit data is exposed cross-module until an explicit verified identity mapping and role/scope bridge is available. Firestore production credentials and data remain untouched.
