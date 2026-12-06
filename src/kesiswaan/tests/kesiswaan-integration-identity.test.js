@@ -47,3 +47,12 @@ test("allows the configured fallback administrator only when uniquely matched", 
 test("rejects malformed or excessive source usernames", () => {
   assert.equal(resolveIntegrationAccount("x".repeat(65), []), null);
 });
+
+test("fails closed for unknown roles instead of upgrading them to komisi", () => {
+  assert.equal(resolveIntegrationAccount("guru01", [
+    { username: "guru01", aktif: true, peran: "guru" }
+  ]), null);
+  assert.equal(resolveIntegrationAccount("guru01", [
+    { username: "guru01", aktif: true, peran: "walikelas,superadmin" }
+  ]), null);
+});

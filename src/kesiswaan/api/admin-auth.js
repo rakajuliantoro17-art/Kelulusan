@@ -391,6 +391,24 @@ async function handleLogin(req, res) {
  * needed by the PINTUKU integration gateway. This is a server-side helper,
  * not an HTTP endpoint and never returns credentials or session tokens.
  */
+function parseIntegrationRoles(value) {
+    const tokens = String(value || "").toLowerCase()
+        .split(/[,;/|]+/)
+        .map((token) => token.trim().replace(/\\s+/g, "-"))
+        .filter(Boolean);
+    if (!tokens.length) return ["komisi"];
+
+    const roles = new Set();
+    for (const token of tokens) {
+        if (EKSEKUTIF_ALIAS.includes(token)) roles.add("eksekutif");
+        else if (KESISWAAN_ALIAS.includes(token)) roles.add("kesiswaan");
+        else if (WALI_ALIAS.includes(token)) roles.add("walikelas");
+        else if (token === "komisi" || token === "komisi-disiplin") roles.add("komisi");
+        else return null;
+    }
+    return [...roles];
+}
+
 function resolveIntegrationAccount(username, users, fallbackAdmin = null) {
     const requested = String(username || "").trim().toLowerCase();
     if (!requested || requested.length > 64 || !Array.isArray(users)) return null;
@@ -406,9 +424,11 @@ function resolveIntegrationAccount(username, users, fallbackAdmin = null) {
     if (candidates.length !== 1) return null;
 
     const account = candidates[0];
+    const roles = parseIntegrationRoles(account.peran);
+    if (!roles || !roles.length) return null;
     return Object.freeze({
         username: String(account.username).trim(),
-        roles: Object.freeze(parsePeran(account.peran)),
+        roles: Object.freeze(roles),
         classes: Object.freeze(Array.isArray(account.kelas)
             ? [...new Set(account.kelas.map((value) => String(value || "").trim().toUpperCase()).filter(Boolean))].slice(0, 6)
             : [])
