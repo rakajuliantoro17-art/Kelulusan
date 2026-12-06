@@ -160,7 +160,7 @@ window.Shell = (() => {
                 </a>
 
             </div>
-            <span class="pintuku-online-indicator" role="status"><i aria-hidden="true"></i> Online</span>
+            <span class="pintuku-online-indicator" role="status" style="display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(34,197,94,.25);border-radius:999px;background:rgba(34,197,94,.09);color:#86efac;font-size:11px;font-weight:800;white-space:nowrap"><i aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.13)"></i> Online</span>
 
         </nav>
 
