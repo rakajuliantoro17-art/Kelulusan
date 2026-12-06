@@ -1,11 +1,14 @@
 "use strict";
 
+const ALL_ROLES = Object.freeze(["komisi", "kesiswaan", "eksekutif", "walikelas"]);
+
+// These policies mirror the authorization checks in the existing Kesiswaan
+// handlers. Keep this allowlist aligned with the source API contract.
 const READ_POLICIES = Object.freeze({
-  stats: Object.freeze({ roles: ["komisi", "kesiswaan", "eksekutif"], scope: "aggregate" }),
-  ringkasan: Object.freeze({ roles: ["komisi", "kesiswaan", "eksekutif"], scope: "aggregate" }),
-  eksekutif: Object.freeze({ roles: ["komisi", "eksekutif"], scope: "executive_summary" }),
-  walikelas: Object.freeze({ roles: ["komisi", "walikelas"], scope: "assigned_classes" }),
-  dashboard: Object.freeze({ roles: ["komisi", "kesiswaan"], scope: "kesiswaan_workspace" })
+  dashboard: Object.freeze({ roles: ALL_ROLES, scope: "public_aggregate" }),
+  ringkasan: Object.freeze({ roles: ["komisi"], scope: "sensitive_case_management" }),
+  eksekutif: Object.freeze({ roles: ["eksekutif"], scope: "executive_summary" }),
+  walikelas: Object.freeze({ roles: ["komisi", "kesiswaan", "walikelas"], scope: "class_data" })
 });
 
 function adapterError(code, status = 403) {
@@ -14,7 +17,7 @@ function adapterError(code, status = 403) {
 
 function normalizeRoles(value) {
   if (!Array.isArray(value)) throw adapterError("source_roles_unavailable", 503);
-  const allowed = new Set(["komisi", "kesiswaan", "eksekutif", "walikelas"]);
+  const allowed = new Set(ALL_ROLES);
   return [...new Set(value.map(role => String(role || "").trim().toLowerCase()).filter(role => allowed.has(role)))];
 }
 
@@ -22,9 +25,9 @@ function normalizeRoles(value) {
  * Build a read-only execution plan after the caller has:
  * 1) authenticated the Supabase principal,
  * 2) resolved the exact verified Kesiswaan identity link,
- * 3) loaded the active Kesiswaan account from the module's source of truth.
+ * 3) loaded the active Kesiswaan account and authoritative roles/classes.
  *
- * This module does not fetch data, sign tokens, or mutate source records.
+ * This helper does not fetch data, sign module tokens, or mutate records.
  */
 function createKesiswaanReadPlan(input = {}) {
   if (String(input.method || "").toUpperCase() !== "GET") {
@@ -48,15 +51,24 @@ function createKesiswaanReadPlan(input = {}) {
   if (!policy) throw adapterError("read_operation_not_allowed", 400);
 
   const roles = normalizeRoles(input.roles);
-  if (!roles.some(role => policy.roles.includes(role))) throw adapterError("kesiswaan_operation_forbidden", 403);
+  if (!roles.some(role => policy.roles.includes(role))) {
+    throw adapterError("kesiswaan_operation_forbidden", 403);
+  }
 
   const kelas = Array.isArray(account.kelas)
-    ? [...new Set(account.kelas.map(value => String(value || "").trim()).filter(Boolean))]
+    ? [...new Set(account.kelas.map(value => String(value || "").trim().toUpperCase()).filter(Boolean))]
     : [];
+  const broadClassAccess = roles.includes("komisi") || roles.includes("kesiswaan");
 
-  if (policy.scope === "assigned_classes" && !kelas.length && !roles.includes("komisi")) {
+  if (policy.scope === "class_data" && !broadClassAccess && !kelas.length) {
     throw adapterError("class_scope_missing", 403);
   }
+
+  const scope = policy.scope === "class_data"
+    ? (broadClassAccess
+      ? { type: "all_classes", classes: [] }
+      : { type: "assigned_classes", classes: kelas })
+    : { type: policy.scope, classes: [] };
 
   return Object.freeze({
     source: "kesiswaan",
@@ -69,8 +81,8 @@ function createKesiswaanReadPlan(input = {}) {
     sourceSubject: account.username,
     roles: Object.freeze(roles),
     scope: Object.freeze({
-      type: policy.scope,
-      classes: policy.scope === "assigned_classes" ? Object.freeze(kelas) : Object.freeze([])
+      type: scope.type,
+      classes: Object.freeze(scope.classes)
     }),
     readOnly: true
   });
