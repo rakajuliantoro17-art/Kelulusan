@@ -276,3 +276,18 @@ This helper is **not** a login mechanism, HTTP endpoint, Supabase authenticator,
 The public `dashboard` operation remains a separate public aggregate source handler (no student names). Sensitive `ringkasan`, executive `eksekutif`, and class-scoped `walikelas` handlers retain their existing source authorization rules. The helper does not activate any source or make these routes available through the integration gateway.
 
 **Release gate:** runtime wiring remains blocked until the Supabase registry schema/RLS/grants are inspected and the database connection is available. Project metadata currently reports `ACTIVE_HEALTHY`, but the table-inspection request still times out; this is not evidence that the registry is ready.
+
+## 16. Stage 2 — Akademik public read policy
+
+Source-code audit of the current Akademik dispatcher and handlers found materially different access contracts:
+
+- `announcements` is intentionally public and returns only rows marked `Aktif=Y`. It is the only operation admitted by the initial Akademik integration read policy.
+- `nilai`, `kenaikan`, and `kelulusan` perform student lookups using student identifiers and return student-specific data. They are excluded from cross-module reads until a verified student/guardian/teacher scope and source-side authorization contract exist.
+- `absensi-rekap` and `absensi-students` return identifiable student/attendance data and require the existing Akademik HMAC admin session. The current single-admin credential is not a per-person federated identity and must not be mapped to arbitrary Supabase principals.
+- `absensi` is a write operation and is excluded from read adapters.
+- `stats` is a visitor counter, not an academic business KPI.
+- `kelas-summary` returns student names/identifiers and assessment data; `kelas-list` is not admitted by the initial policy pending a defined purpose and scope.
+
+Added `src/shared/integration/akademik-read-adapter.js` as a pure policy helper. It accepts only GET `announcements` requests from a server-authenticated Supabase principal, and allowlists `judul`, `isi`, `tanggal`, and `prioritas`. It does not fetch source data, create tokens, or expose an HTTP route. Contract tests reject student, attendance, write, and visitor-stat operations.
+
+**Release gate:** no private Akademik data may be exposed through the gateway until the source identity model is upgraded beyond the shared HMAC administrator credential, per-operation scopes are specified, and negative authorization tests pass. The public announcement policy remains a helper only; runtime wiring is deferred with the Supabase registry blocker.
