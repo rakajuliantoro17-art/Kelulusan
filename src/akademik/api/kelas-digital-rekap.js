@@ -8,7 +8,7 @@ kelas X dan XI), untuk guru pengampu. Hanya sesi admin/staf.
 
 Anggota: tab "KELAS_DIGITAL" di spreadsheet absensi
 (kolom A NIS, B Nama, C Kelas, D Catatan). Kalau tab belum ada atau
-kosong, dipakai daftar bawaan data/kelas-digital.json.
+kosong, daftar anggota kosong (tidak ada daftar bawaan di repo).
 Kehadiran: tab "ABSENSI" (A Tanggal, C NIS, F Mapel, G Jam Ke, H Status).
 
 Query: dari=YYYY-MM-DD, sampai=YYYY-MM-DD, mapel=teks (opsional)
@@ -42,9 +42,9 @@ async function muatAnggota(spreadsheetId) {
             if (nis && nama) list.push({ nis, nama, kelas: String(rows[i][2] || "").trim() });
         }
         if (list.length) return { list, sumber: "tab KELAS_DIGITAL" };
-    } catch (e) { /* tab belum ada: pakai daftar bawaan */ }
-    const seed = require("../data/kelas-digital.json").map((s) => ({ nis: cleanNIS(s.nis), nama: s.nama, kelas: s.kelas }));
-    return { list: seed, sumber: "daftar bawaan" };
+    } catch (e) { /* tab belum ada atau tidak terbaca */ }
+    // Tidak ada daftar bawaan di kode: data siswa tidak boleh ada di repo publik.
+    return { list: [], sumber: "tab KELAS_DIGITAL belum diisi" };
 }
 
 function rekap(anggota, absensiRows, dari, sampai, mapelFilter) {

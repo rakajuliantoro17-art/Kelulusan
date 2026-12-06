@@ -31,7 +31,15 @@ window.KD = (() => {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeout || (window.CONFIG && CONFIG.API_TIMEOUT) || 12000);
         try {
-            const r = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+            // Sesi staf Kesiswaan (bila ada) ikut dikirim ke API same-origin, agar staf bisa cek per NIS.
+            const opts = { signal: ctrl.signal, cache: "no-store" };
+            try {
+                if (String(url).charAt(0) === "/") {
+                    const sesi = JSON.parse(sessionStorage.getItem("kesiswaan-admin-session") || "null");
+                    if (sesi && sesi.token && sesi.exp && Date.now() < sesi.exp * 1000) opts.headers = { Authorization: "Bearer " + sesi.token };
+                }
+            } catch (e) { /* tanpa sesi staf */ }
+            const r = await fetch(url, opts);
             let body = {};
             try { body = await r.json(); } catch (e) { /* bukan JSON */ }
             if (!r.ok || body.success === false) {

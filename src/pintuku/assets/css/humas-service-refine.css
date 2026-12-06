@@ -1,0 +1,48 @@
+/* HUMAS service pages refinement — accessibility, touch ergonomics, and small-screen resilience. */
+:where(.hk-page,.hp-page,.ha-page){min-width:0}
+:where(.hk-page,.hp-page,.ha-page) :where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid rgba(137,202,255,.9);
+  outline-offset:3px;
+  box-shadow:0 0 0 5px rgba(87,164,224,.16);
+}
+:where(.hk-page,.hp-page,.ha-page) :where(.hk-btn,.hk-row-action,.hk-dialog-close,.hk-pagination button,.hk-action-grid button,.hk-login-form button,.hp-action-btn,.ha-action){
+  min-height:44px;
+}
+:where(.hk-page,.hp-page,.ha-page) :where(input,select,textarea){
+  max-width:100%;
+  min-height:44px;
+  box-sizing:border-box;
+}
+:where(.hk-page,.hp-page,.ha-page) :where(input,select,textarea)::placeholder{color:#8ea4bd;opacity:1}
+:where(.hk-page,.hp-page,.ha-page) :where(button,a){-webkit-tap-highlight-color:transparent}
+:where(.hk-page,.hp-page,.ha-page) :where(.hk-table-wrap,.hk-panel,.hk-dialog,.hp-support-card,.ha-contact-card){min-width:0}
+.hk-dialog{overscroll-behavior:contain}
+.hk-dialog form{scrollbar-gutter:stable}
+.hk-table-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+.hp-support-controls :where(input,select){min-height:44px;max-width:100%}
+.hp-action-btn,.ha-action,.hk-row-action{white-space:normal}
+@media(max-width:640px){
+  :where(.hk-page,.hp-page,.ha-page) :where(.hk-panel-head,.hk-pagination,.hk-contact-head){gap:10px}
+  :where(.hk-page,.hp-page,.ha-page) :where(.hk-panel-head,.hk-contact-head){align-items:flex-start}
+  .hk-dialog{max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px)}
+  .hk-dialog form{max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);padding:16px}
+  .hk-dialog-actions{bottom:-16px}
+  .hk-table-wrap{margin-inline:-2px}
+}
+@media(max-width:420px){
+  :where(.hk-page,.hp-page,.ha-page) :where(.hk-hero,.hp-hero,.ha-hero){border-radius:18px}
+  :where(.hk-page,.hp-page,.ha-page) :where(.hk-kpi,.hp-kpi,.ha-kpi){min-width:0}
+  :where(.hk-page,.hp-page,.ha-page) :where(.hk-kpi strong,.hp-kpi strong,.ha-kpi strong){overflow-wrap:anywhere}
+}
+@media(hover:hover){
+  :where(.hk-page,.hp-page,.ha-page) :where(.hk-btn,.hk-row-action,.hp-action-btn,.ha-action){transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+  :where(.hk-page,.hp-page,.ha-page) :where(.hk-btn,.hk-row-action,.hp-action-btn,.ha-action):hover{transform:translateY(-1px)}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.hk-page,.hp-page,.ha-page) *, :where(.hk-page,.hp-page,.ha-page) *::before, :where(.hk-page,.hp-page,.ha-page) *::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}

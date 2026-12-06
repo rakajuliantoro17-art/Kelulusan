@@ -35,7 +35,7 @@
         <h1 id="sarpras-title">Sarana sekolah terawat, layanan semakin bermanfaat.</h1>
         <p>SARPRASIN merupakan portal pengelolaan sarana dan prasarana SMAN 1 Sooko untuk mendukung inventarisasi, pemantauan kondisi aset, pemeliharaan, dan tata kelola fasilitas sekolah secara tertib dan terintegrasi.</p>
         <div class="service-actions">
-          <a class="button button-primary" href="#layanan">Jelajahi layanan <span aria-hidden="true">↗</span></a>
+          <a class="button button-primary" href="#fasilitas-publik">Jelajahi layanan <span aria-hidden="true">↗</span></a>
           <a class="button button-quiet" href="/">Kembali ke PINTUKU</a>
         </div>
       </div>
@@ -49,7 +49,7 @@
       </div>
     </section>
 
-    <nav class="sd-local-nav sd-public-nav" aria-label="Navigasi portal publik"><a href="#public-kpi-title">Ringkasan KPI</a><a href="#support-title">Pendanaan &amp; kolaborasi</a><a href="#services-title">Layanan</a><a href="#portal-akses-title">Akses portal</a></nav>
+    <nav class="sd-local-nav sd-public-nav" aria-label="Navigasi portal publik"><a href="#public-kpi-title" aria-current="location">Ringkasan KPI</a><a href="#fasilitas-publik">Fasilitas</a><a href="#pemeliharaan-publik">Pemeliharaan</a><a href="#pendanaan-publik">Pendanaan</a><a href="#laporan-publik">Laporan publik</a></nav>
 <section class="sp-section" aria-labelledby="public-kpi-title">
       <div class="sp-section-title"><div><span class="sp-hero-kicker">OPEN SCHOOL FACILITY DATA</span><h2 id="public-kpi-title">Ringkasan Sarana &amp; Prasarana Sekolah</h2></div><p>Ikhtisar agregat untuk warga sekolah, masyarakat, calon mitra, donatur, dan program CSR. Detail analisis dan indikator manajerial tersedia pada portal Eksekutif.</p></div>
       <div class="sp-demo-banner" role="note" aria-label="Status data resmi">
@@ -94,21 +94,64 @@
       </div>
       <div class="sp-public-note"><strong>Prinsip akuntabilitas:</strong> setiap peluang dukungan ke depan akan dilengkapi identifikasi kebutuhan, kondisi awal, estimasi biaya/RAB, target penerima manfaat, dokumentasi, status pendanaan, serta laporan realisasi. Prioritas dan angka baru dipublikasikan setelah verifikasi dan persetujuan sekolah.</div>
     </section>
-    <section id="layanan" class="sp-section" aria-labelledby="services-title">
+    <section id="fasilitas-publik" class="sp-section" aria-labelledby="services-title">
       <div class="sp-section-title">
-        <h2 id="services-title">Ruang lingkup layanan Sarpras</h2>
-        <p>Fitur ditampilkan sebagai informasi layanan. Akses transaksi dan data operasional akan dibuka setelah integrasi tiap portal selesai diuji.</p>
+        <div><span class="sp-hero-kicker">PETA FASILITAS SEKOLAH</span><h2 id="services-title">Fasilitas sekolah</h2></div>
+        <p>Jelajahi kelompok fasilitas. Rincian jumlah, kondisi, dan lokasi baru ditampilkan setelah inventaris resmi diverifikasi dan dipublikasikan.</p>
+      </div>
+      <div class="sp-demo-tabs" role="group" aria-label="Filter kelompok fasilitas">
+        <button type="button" class="is-active" data-facility-filter="all" aria-pressed="true">Semua</button>
+        <button type="button" data-facility-filter="ruang" aria-pressed="false">Ruang belajar</button>
+        <button type="button" data-facility-filter="lab" aria-pressed="false">Laboratorium</button>
+        <button type="button" data-facility-filter="perpus" aria-pressed="false">Perpustakaan</button>
+        <button type="button" data-facility-filter="olahraga" aria-pressed="false">Olahraga</button>
+        <button type="button" data-facility-filter="umum" aria-pressed="false">Fasilitas umum</button>
       </div>
       <div class="sp-service-grid">
-        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▤</span><div><strong>Inventaris aset</strong><p>Pendataan barang, identitas aset, kategori, lokasi, dan penanggung jawab.</p></div></article>
-        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">⌂</span><div><strong>Data ruang &amp; fasilitas</strong><p>Informasi ruang belajar, laboratorium, fasilitas umum, dan kelengkapannya.</p></div></article>
-        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">⌁</span><div><strong>Pemeliharaan</strong><p>Pencatatan kebutuhan perawatan, kerusakan, tindak lanjut, dan riwayat pekerjaan.</p></div></article>
-        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▦</span><div><strong>Audit QR</strong><p>Identifikasi aset melalui kode QR untuk membantu pemeriksaan dan validasi inventaris.</p></div></article>
-        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">◫</span><div><strong>Pengadaan</strong><p>Dokumentasi usulan kebutuhan, proses pengadaan, dan persetujuan sesuai kewenangan.</p></div></article>
-        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▥</span><div><strong>Laporan &amp; monitoring</strong><p>Ringkasan kondisi aset dan laporan pengelolaan untuk kebutuhan sekolah.</p></div></article>
+        <article class="sp-service-card" data-facility-category="ruang"><span class="sp-service-icon" aria-hidden="true">▤</span><div><strong>Ruang belajar</strong><p>Ruang kelas dan ruang pendukung kegiatan pembelajaran.</p><span class="sp-demo-tag">Data terverifikasi belum tersedia</span></div></article>
+        <article class="sp-service-card" data-facility-category="lab"><span class="sp-service-icon" aria-hidden="true">⌬</span><div><strong>Laboratorium</strong><p>Fasilitas praktik dan pembelajaran berbasis eksperimen.</p><span class="sp-demo-tag">Data terverifikasi belum tersedia</span></div></article>
+        <article class="sp-service-card" data-facility-category="perpus"><span class="sp-service-icon" aria-hidden="true">▥</span><div><strong>Perpustakaan</strong><p>Ruang literasi, koleksi, dan fasilitas pendukung membaca.</p><span class="sp-demo-tag">Data terverifikasi belum tersedia</span></div></article>
+        <article class="sp-service-card" data-facility-category="olahraga"><span class="sp-service-icon" aria-hidden="true">◈</span><div><strong>Fasilitas olahraga</strong><p>Sarana aktivitas jasmani, olahraga, dan kegiatan sekolah.</p><span class="sp-demo-tag">Data terverifikasi belum tersedia</span></div></article>
+        <article class="sp-service-card" data-facility-category="umum"><span class="sp-service-icon" aria-hidden="true">⌂</span><div><strong>Sanitasi &amp; drainase</strong><p>Fasilitas kebersihan, sanitasi, dan pengelolaan aliran air.</p><span class="sp-demo-tag">Data terverifikasi belum tersedia</span></div></article>
+        <article class="sp-service-card" data-facility-category="umum"><span class="sp-service-icon" aria-hidden="true">⊞</span><div><strong>Area bersama &amp; aksesibilitas</strong><p>Area layanan, sirkulasi, dan fasilitas yang digunakan bersama.</p><span class="sp-demo-tag">Data terverifikasi belum tersedia</span></div></article>
       </div>
     </section>
 
+    <section id="pemeliharaan-publik" class="sp-section" aria-labelledby="maintenance-public-title">
+      <div class="sp-section-title"><div><span class="sp-hero-kicker">PERAWATAN &amp; KESELAMATAN</span><h2 id="maintenance-public-title">Pemeliharaan fasilitas</h2></div><p>Informasi pemeliharaan publik hanya memuat ringkasan pekerjaan yang telah diverifikasi dan disetujui untuk dipublikasikan.</p></div>
+      <div class="sp-demo-banner" role="status">
+        <span class="sp-demo-pulse" aria-hidden="true"></span>
+        <div><strong>RINGKASAN PEMELIHARAAN BELUM TERSEDIA</strong><p>Data tiket, prioritas, progres, dan penyelesaian pekerjaan belum diterbitkan sebagai informasi publik. Rincian internal tetap berada di workspace berwenang.</p></div>
+      </div>
+      <div class="sp-service-grid">
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">⌁</span><div><strong>Perawatan berkala</strong><p>Jadwal pemeriksaan dan perawatan fasilitas yang telah disahkan.</p><span class="sp-demo-tag">Menunggu publikasi data</span></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">⚑</span><div><strong>Penanganan kerusakan</strong><p>Ringkasan tindak lanjut laporan kerusakan fasilitas sekolah.</p><span class="sp-demo-tag">Menunggu publikasi data</span></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">✓</span><div><strong>Riwayat penyelesaian</strong><p>Dokumentasi pekerjaan yang selesai dan telah diverifikasi.</p><span class="sp-demo-tag">Menunggu publikasi data</span></div></article>
+      </div>
+    </section>
+
+    <section id="pendanaan-publik" class="sp-section" aria-labelledby="support-title">
+      <div class="sp-section-title"><div><span class="sp-hero-kicker">PENDANAAN &amp; KEMITRAAN</span><h2 id="support-title">Pendanaan dan kolaborasi</h2></div><p>Informasi ini disiapkan sebagai dasar keterbukaan dan calon kemitraan, bukan permintaan dana tanpa dokumen pendukung.</p></div>
+      <div class="sp-support-grid">
+        <article class="sp-support-card"><span>01</span><div><strong>Perawatan &amp; keselamatan fasilitas</strong><p>Prioritas perbaikan sarana yang berdampak pada keamanan dan kenyamanan kegiatan belajar.</p></div></article>
+        <article class="sp-support-card"><span>02</span><div><strong>Penguatan ruang belajar &amp; laboratorium</strong><p>Peningkatan kelayakan ruang, peralatan pembelajaran, dan dukungan praktik peserta didik.</p></div></article>
+        <article class="sp-support-card"><span>03</span><div><strong>Lingkungan sekolah berkelanjutan</strong><p>Pengembangan fasilitas sanitasi, drainase, energi, penghijauan, dan aksesibilitas.</p></div></article>
+      </div>
+      <div class="sp-public-note"><strong>Prinsip akuntabilitas:</strong> setiap peluang dukungan ke depan akan dilengkapi identifikasi kebutuhan, kondisi awal, estimasi biaya/RAB, target penerima manfaat, dokumentasi, status pendanaan, serta laporan realisasi. Prioritas dan angka baru dipublikasikan setelah verifikasi dan persetujuan sekolah.</div>
+    </section>
+
+    <section id="laporan-publik" class="sp-section" aria-labelledby="reports-public-title">
+      <div class="sp-section-title"><div><span class="sp-hero-kicker">TRANSPARANSI &amp; AKUNTABILITAS</span><h2 id="reports-public-title">Laporan publik</h2></div><p>Dokumen publik akan tersedia setelah disahkan oleh sekolah. Informasi pribadi, detail keamanan aset, dan transaksi internal tidak ditampilkan.</p></div>
+      <div class="sp-demo-banner" role="status">
+        <span class="sp-demo-pulse" aria-hidden="true"></span>
+        <div><strong>DOKUMEN PUBLIK BELUM DITERBITKAN</strong><p>Belum ada laporan terverifikasi yang dapat ditampilkan pada portal ini. Dokumen akan ditautkan setelah proses pemeriksaan dan persetujuan selesai.</p></div>
+      </div>
+      <div class="sp-service-grid">
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▤</span><div><strong>Ringkasan inventaris</strong><p>Rekap agregat aset dan fasilitas yang telah diverifikasi.</p><span class="sp-demo-tag">Belum diterbitkan</span></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▥</span><div><strong>Laporan pemeliharaan</strong><p>Rekap pekerjaan pemeliharaan yang telah disetujui untuk publik.</p><span class="sp-demo-tag">Belum diterbitkan</span></div></article>
+        <article class="sp-service-card"><span class="sp-service-icon" aria-hidden="true">▧</span><div><strong>Ringkasan pendanaan</strong><p>Informasi sumber pendanaan dan realisasi yang telah disahkan.</p><span class="sp-demo-tag">Belum diterbitkan</span></div></article>
+      </div>
+    </section>
 
     <section class="sp-section" id="portal-akses" aria-labelledby="portal-akses-title">
       <div class="sp-section-title"><div><span class="sp-hero-kicker">PINTU AKSES SARPRASIN</span><h2 id="portal-akses-title">Pilih portal sesuai kebutuhan</h2></div><p>Setiap portal memiliki ruang kerja dan kewenangan yang berbeda. Akses internal memerlukan akun yang telah diaktifkan oleh administrator Sarpras.</p></div>

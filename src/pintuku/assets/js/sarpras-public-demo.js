@@ -182,4 +182,28 @@
       card.hidden = category !== "all" && card.dataset.facilityCategory !== category;
     });
   }));
+
+  // Keep the public section rail in sync with the section currently in view.
+  const publicNav = document.querySelector(".sarpras-public .sd-public-nav");
+  if (publicNav && "IntersectionObserver" in window) {
+    const navLinks = Array.from(publicNav.querySelectorAll('a[href^="#"]'));
+    const observed = navLinks.map((link) => ({
+      link,
+      target: document.querySelector(link.getAttribute("href"))
+    })).filter((item) => item.target);
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (!visible.length) return;
+      const currentId = visible[0].target.id;
+      navLinks.forEach((link) => {
+        if (link.getAttribute("href") === "#" + currentId) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    observed.forEach((item) => observer.observe(item.target));
+  }
 })();

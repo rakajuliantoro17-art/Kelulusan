@@ -1,0 +1,267 @@
+/* Wali Kelas — visual alignment with the PINTUKU glass dashboard system.
+   Presentation only: no selectors or behaviour tied to data/auth logic. */
+body[data-page="walikelas"] {
+  --wk-accent: #78d7b0;
+  --wk-accent-soft: rgba(120,215,176,.14);
+  --wk-line: rgba(190,220,238,.16);
+  --wk-muted: rgba(231,241,250,.72);
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(45,126,164,.18), transparent 38%),
+    var(--background);
+}
+body[data-page="walikelas"] .header {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2rem,4vw,3.4rem) 20px clamp(1.6rem,3vw,2.4rem);
+  text-align: left;
+  background:
+    radial-gradient(circle at 78% 12%, rgba(120,215,176,.16), transparent 27%),
+    linear-gradient(125deg, rgba(10,45,77,.96), rgba(12,69,99,.82));
+  border-bottom: 1px solid var(--wk-line);
+}
+body[data-page="walikelas"] .header .container {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  align-items: flex-start;
+  gap: .35rem;
+}
+body[data-page="walikelas"] .header .logo {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  padding: 7px;
+  margin: 0 0 .65rem;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 17px;
+  background: rgba(255,255,255,.12);
+  box-shadow: inset 0 1px rgba(255,255,255,.22), 0 10px 26px rgba(0,0,0,.14);
+}
+body[data-page="walikelas"] .header .kd-eyebrow {
+  color: #a9efd2;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+body[data-page="walikelas"] .header h1 {
+  margin: .3rem 0 .2rem;
+  color: #f5fbff;
+  font-size: clamp(1.8rem,3.4vw,2.65rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+body[data-page="walikelas"] .header h1 span {
+  display: inline;
+  color: #8de0bc;
+}
+body[data-page="walikelas"] .header p {
+  max-width: 700px;
+  margin: .65rem 0 0;
+  color: rgba(239,248,255,.76);
+  font-size: .92rem;
+  line-height: 1.7;
+}
+body[data-page="walikelas"] .kd-wrap {
+  width: min(94%, 1180px);
+  gap: 1rem;
+  padding-top: 1.2rem;
+  padding-bottom: 3rem;
+}
+body[data-page="walikelas"] .kd-eks-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem;
+  padding: 13px 15px;
+  border: 1px solid var(--wk-line);
+  border-radius: 17px;
+  background: linear-gradient(135deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 12px 30px rgba(0,0,0,.10);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+body[data-page="walikelas"] .kd-eks-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+body[data-page="walikelas"] .kd-chip {
+  min-height: 31px;
+  padding: .42rem .8rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 750;
+}
+body[data-page="walikelas"] .kd-chip--live {
+  color: #a9f0ce;
+  border-color: rgba(82,214,143,.35);
+  background: rgba(82,214,143,.12);
+}
+body[data-page="walikelas"] .kd-btn--sm {
+  min-height: 39px;
+  padding: .48rem .9rem;
+  border: 1px solid rgba(174,213,239,.22);
+  border-radius: 11px;
+  background: rgba(255,255,255,.08);
+  color: #eff8ff;
+  font-weight: 750;
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+body[data-page="walikelas"] .kd-btn--sm:hover {
+  transform: translateY(-1px);
+  border-color: rgba(120,215,176,.48);
+  background: rgba(120,215,176,.12);
+}
+body[data-page="walikelas"] .kd-select {
+  min-height: 39px;
+  border: 1px solid var(--wk-line);
+  border-radius: 11px;
+  background: rgba(255,255,255,.08);
+  color: inherit;
+}
+body[data-page="walikelas"] .wk-sum,
+body[data-page="walikelas"] .wk-card,
+body[data-page="walikelas"] #wkBody > .kd-card,
+body[data-page="walikelas"] #wkBody > .kd-grid > .kd-card {
+  border: 1px solid var(--wk-line);
+  border-radius: 19px;
+  background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.035));
+  box-shadow: inset 0 1px rgba(255,255,255,.09), 0 15px 38px rgba(0,0,0,.12);
+}
+body[data-page="walikelas"] .wk-sum {
+  border-left: 3px solid var(--wk-accent);
+}
+body[data-page="walikelas"] .kd-card-title {
+  margin-bottom: .45rem;
+  font-size: clamp(1rem,1.5vw,1.16rem);
+  letter-spacing: -.025em;
+}
+body[data-page="walikelas"] .kd-card-sub {
+  color: var(--wk-muted);
+  line-height: 1.65;
+}
+body[data-page="walikelas"] .kd-tny-main {
+  max-width: 900px;
+  color: #f4f9ff;
+  font-size: clamp(.95rem,1.4vw,1.08rem);
+  line-height: 1.75;
+}
+body[data-page="walikelas"] .kd-esum {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 9px;
+  margin-top: 1rem;
+}
+body[data-page="walikelas"] .kd-esum-i {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid rgba(190,220,238,.12);
+  border-radius: 13px;
+  background: rgba(3,20,37,.22);
+}
+body[data-page="walikelas"] .kd-esum-i span {
+  display: block;
+  color: var(--wk-muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+body[data-page="walikelas"] .kd-esum-i strong {
+  display: block;
+  margin-top: .35rem;
+  color: #f5fbff;
+  font-size: clamp(1.1rem,2vw,1.55rem);
+  font-variant-numeric: tabular-nums;
+}
+body[data-page="walikelas"] .wk-h {
+  margin: .2rem 0 -.2rem;
+}
+body[data-page="walikelas"] .wk-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 13px;
+}
+body[data-page="walikelas"] .wk-card {
+  padding: 17px;
+  border-left: 3px solid rgba(120,215,176,.45);
+}
+body[data-page="walikelas"] .wk-card[data-s="bad"] { border-left-color: #ff7777; }
+body[data-page="walikelas"] .wk-card[data-s="warn"] { border-left-color: #f4c96c; }
+body[data-page="walikelas"] .wk-top {
+  align-items: center;
+  gap: .75rem;
+}
+body[data-page="walikelas"] .wk-nama {
+  color: #f5fbff;
+  font-size: .98rem;
+  line-height: 1.4;
+}
+body[data-page="walikelas"] .kd-ekpi-badge {
+  flex: 0 0 auto;
+  padding: .32rem .65rem;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 800;
+}
+body[data-page="walikelas"] .wk-list {
+  padding-left: 1.15rem;
+  color: var(--wk-muted);
+  line-height: 1.65;
+}
+body[data-page="walikelas"] .wk-saran {
+  padding: 11px 12px;
+  border: 1px solid rgba(120,215,176,.17);
+  border-radius: 12px;
+  background: var(--wk-accent-soft);
+  color: #e9fff4;
+  line-height: 1.65;
+}
+body[data-page="walikelas"] .kd-bars {
+  display: grid;
+  gap: 13px;
+}
+body[data-page="walikelas"] .kd-bar-track {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.10);
+}
+body[data-page="walikelas"] .kd-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#4bbd91,#8de0bc);
+}
+body[data-page="walikelas"] :is(button,select,a):focus-visible {
+  outline: 2px solid #8de0bc;
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  body[data-page="walikelas"] .kd-esum { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  body[data-page="walikelas"] .header { padding: 1.65rem 17px 1.45rem; }
+  body[data-page="walikelas"] .header .container { width: 100%; }
+  body[data-page="walikelas"] .header .logo { width: 48px; height: 48px; border-radius: 14px; }
+  body[data-page="walikelas"] .header p { font-size: .82rem; }
+  body[data-page="walikelas"] .kd-wrap { width: min(94%, 600px); padding-top: .85rem; gap: .8rem; }
+  body[data-page="walikelas"] .kd-eks-bar { align-items: stretch; padding: 12px; }
+  body[data-page="walikelas"] .kd-eks-actions { width: 100%; }
+  body[data-page="walikelas"] .kd-eks-actions > * { flex: 1 1 auto; }
+  body[data-page="walikelas"] .kd-eks-actions .kd-btn { min-width: 92px; }
+  body[data-page="walikelas"] .wk-grid { grid-template-columns: 1fr; }
+  body[data-page="walikelas"] .wk-top { align-items: flex-start; }
+  body[data-page="walikelas"] .wk-card { padding: 14px; }
+}
+@media (max-width: 380px) {
+  body[data-page="walikelas"] .kd-esum { grid-template-columns: 1fr 1fr; gap: 7px; }
+  body[data-page="walikelas"] .kd-esum-i { padding: 10px; }
+  body[data-page="walikelas"] .kd-eks-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  body[data-page="walikelas"] .kd-eks-actions select { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="walikelas"] *,
+  body[data-page="walikelas"] *::before,
+  body[data-page="walikelas"] *::after { scroll-behavior: auto !important; transition: none !important; }
+}
