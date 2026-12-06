@@ -253,3 +253,26 @@ Added `src/shared/integration/kesiswaan-read-adapter.js` as a pure policy adapte
 - The adapter does not invoke source handlers, issue module tokens, or write records. Runtime wiring remains deferred until the live identity registry and source credentials can be verified.
 
 Tests cover policy parity, sensitive-role restrictions, executive restrictions, class scoping, method restrictions, identity mismatch, and inactive accounts. This remains a policy helper only, not a live API adapter.
+
+
+## 15. Kesiswaan source identity lookup — integration prerequisite
+
+The Kesiswaan dispatcher is exposed through `/api/kesiswaan?op=...`. Its source handlers retain their own HMAC-session authorization. The integration gateway must not forward a Supabase bearer token to those handlers or treat a browser-supplied role as proof of Kesiswaan authorization.
+
+Added server-side helpers in `src/kesiswaan/api/admin-auth.js`:
+
+- `loadIntegrationAccount(username)` reads the active `Pengguna` tab only through the existing Google service-account path, then resolves the exact username.
+- It returns only `username`, normalized `roles`, and normalized `classes`; password, display name, and session token are never returned.
+- Duplicate/ambiguous matches, missing accounts, and unavailable sheet accounts fail closed. The configured fallback administrator is eligible only when both `ADMIN_SESSION_SECRET` and `ADMIN_PASSWORD` are configured.
+- `resolveIntegrationAccount` is a pure helper tested for exact matching, inactive/missing accounts, ambiguity, role/class normalization, fallback-admin uniqueness, and secret-field exclusion.
+
+This helper is **not** a login mechanism, HTTP endpoint, Supabase authenticator, or identity-link verifier. The future gateway must still:
+1. Validate the caller's Supabase access token server-side against the same project.
+2. Load the exact verified identity-link and enabled-source records from the registry.
+3. Resolve the mapped Kesiswaan username with `loadIntegrationAccount`.
+4. Apply the operation policy using source-authoritative roles/classes and the requested resource scope.
+5. Return only the allowlisted fields; private responses use `Cache-Control: no-store`.
+
+The public `dashboard` operation remains a separate public aggregate source handler (no student names). Sensitive `ringkasan`, executive `eksekutif`, and class-scoped `walikelas` handlers retain their existing source authorization rules. The helper does not activate any source or make these routes available through the integration gateway.
+
+**Release gate:** runtime wiring remains blocked until the Supabase registry schema/RLS/grants are inspected and the database connection is available. Project metadata currently reports `ACTIVE_HEALTHY`, but the table-inspection request still times out; this is not evidence that the registry is ready.
