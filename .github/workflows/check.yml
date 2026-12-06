@@ -247,5 +247,8 @@ jobs:
       - name: Run PINTUKU integration contract tests
         run: node --test src/shared/integration/contract.test.js
 
+      - name: Run PINTUKU identity resolver tests
+        run: node --test src/shared/integration/identity-resolver.test.js
+
       - name: Success
         run: echo "Integrated project verification completed."
