@@ -386,6 +386,43 @@ async function handleLogin(req, res) {
 
 }
 
+/**
+ * Return only the authoritative, non-secret Kesiswaan identity attributes
+ * needed by the PINTUKU integration gateway. This is a server-side helper,
+ * not an HTTP endpoint and never returns credentials or session tokens.
+ */
+function resolveIntegrationAccount(username, users, fallbackAdmin = null) {
+    const requested = String(username || "").trim().toLowerCase();
+    if (!requested || requested.length > 64 || !Array.isArray(users)) return null;
+
+    const candidates = users.filter((user) =>
+        user && user.aktif !== false &&
+        String(user.username || "").trim().toLowerCase() === requested
+    );
+    if (fallbackAdmin &&
+        String(fallbackAdmin.username || "").trim().toLowerCase() === requested) {
+        candidates.push(fallbackAdmin);
+    }
+    if (candidates.length !== 1) return null;
+
+    const account = candidates[0];
+    return Object.freeze({
+        username: String(account.username).trim(),
+        roles: Object.freeze(parsePeran(account.peran)),
+        classes: Object.freeze(Array.isArray(account.kelas)
+            ? [...new Set(account.kelas.map((value) => String(value || "").trim().toUpperCase()).filter(Boolean))].slice(0, 6)
+            : [])
+    });
+}
+
+async function loadIntegrationAccount(username) {
+    const fallbackAdmin = process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_PASSWORD
+        ? { username: adminUsername(), peran: "komisi", kelas: [] }
+        : null;
+    const users = await loadUsers();
+    return resolveIntegrationAccount(username, users, fallbackAdmin);
+}
+
 function handleVerify(req, res) {
 
     const result = verifyAdmin(req, null);
@@ -412,6 +449,8 @@ module.exports = async function handler(req, res) {
 
 module.exports.verifyAdmin = verifyAdmin;
 module.exports.parsePeran = parsePeran;
+module.exports.resolveIntegrationAccount = resolveIntegrationAccount;
+module.exports.loadIntegrationAccount = loadIntegrationAccount;
 module.exports.signingSecret = signingSecret;
 module.exports.signToken = signToken;
 module.exports.upstash = upstash;
