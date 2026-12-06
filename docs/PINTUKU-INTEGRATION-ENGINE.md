@@ -306,3 +306,16 @@ Added `src/shared/integration/sarpras-read-adapter.js` as a pure gateway policy 
 The existing SARPRASIN HMAC session and role checks remain the source application's authorization boundary. This adapter does not translate a Supabase identity into a SARPRASIN account, does not mint a SARPRASIN token, does not call Firestore, and is not a runtime route. The existing public endpoint itself remains public as designed; any gateway projection must still sanitize its response with this helper.
 
 **Release gate:** no private asset, room, maintenance, or audit data is exposed cross-module until an explicit verified identity mapping and role/scope bridge is available. Firestore production credentials and data remain untouched.
+
+## 17. Stage 4 — TU active unit directory read policy
+
+The TU core API authenticates the caller with Supabase Auth, loads active `tu.user_roles` server-side, and admits only explicit TU business roles to the workspace. `GET /api/tu?op=units` returns active organizational units; `context` additionally returns the caller's role assignments and is therefore not admitted as a cross-module operation.
+
+Added `src/shared/integration/tu-read-adapter.js` as a pure policy and projection helper:
+- Only GET `units` is allowed.
+- The gateway must independently validate the Supabase principal and resolve active source roles from the private TU role registry.
+- Only `principal`, `head_tu`, `fo_coordinator`, `fo_receptionist`, `unit_officer`, and `tu_operator` qualify. Teacher, homeroom teacher, and system operator alone are rejected, matching the source workspace admission rule.
+- Unit output is projected to the six directory fields; unexpected internal fields are discarded.
+- Visits, notifications, context, auth, writes, and all other operations remain excluded.
+
+The helper does not call Supabase or expose an endpoint. TU's spreadsheet-backed legacy login remains separate and is not accepted as a federated identity. The live role registry, schema exposure, grants, and RLS still require database verification before runtime gateway wiring.
