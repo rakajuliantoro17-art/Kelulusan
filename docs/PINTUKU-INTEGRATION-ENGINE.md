@@ -239,3 +239,16 @@ Added in `src/shared/integration/identity-resolver.js`:
 Tests in `src/shared/integration/identity-resolver.test.js` cover valid mappings and negative cases.
 
 **Important boundary:** this is a pure, dependency-injected resolver and is not yet connected to a live database or route. The calling API must authenticate the source token, load the registry/link server-side, and perform source-specific authorization before constructing an integration actor. No identity source is activated by this change.
+
+
+## 14. Stage 2 — Kesiswaan read adapter policy
+
+Added `src/shared/integration/kesiswaan-read-adapter.js` as a pure policy adapter:
+- Only HTTP GET plans are accepted.
+- It requires a canonical Supabase principal linked through a verified Kesiswaan identity link.
+- The external subject must match the active Kesiswaan source account loaded by the caller.
+- Read operations are allowlisted: `stats`, `ringkasan`, `eksekutif`, `walikelas`, and `dashboard`.
+- Executive access is limited to aggregate/executive summary; wali kelas is limited to assigned classes; Kesiswaan and commission roles retain their documented module scopes.
+- It does not invoke source handlers, issue module tokens, or write records. Runtime wiring is deferred until the live identity registry and Kesiswaan source credentials can be verified.
+
+Tests cover method restrictions, identity mismatch, inactive accounts, role boundaries, and class scope.
