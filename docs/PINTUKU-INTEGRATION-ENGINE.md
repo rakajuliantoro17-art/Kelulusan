@@ -243,12 +243,13 @@ Tests in `src/shared/integration/identity-resolver.test.js` cover valid mappings
 
 ## 14. Stage 2 — Kesiswaan read adapter policy
 
-Added `src/shared/integration/kesiswaan-read-adapter.js` as a pure policy adapter:
-- Only HTTP GET plans are accepted.
-- It requires a canonical Supabase principal linked through a verified Kesiswaan identity link.
-- The external subject must match the active Kesiswaan source account loaded by the caller.
-- Read operations are allowlisted: `stats`, `ringkasan`, `eksekutif`, `walikelas`, and `dashboard`.
-- Executive access is limited to aggregate/executive summary; wali kelas is limited to assigned classes; Kesiswaan and commission roles retain their documented module scopes.
-- It does not invoke source handlers, issue module tokens, or write records. Runtime wiring is deferred until the live identity registry and Kesiswaan source credentials can be verified.
+Added `src/shared/integration/kesiswaan-read-adapter.js` as a pure policy adapter. A follow-up source-code parity audit corrected the allowlist to match the actual Kesiswaan handlers:
+- Only HTTP GET plans are accepted; verified Supabase principal, verified identity link, and exact active Kesiswaan username match remain mandatory.
+- `dashboard` maps to the public aggregate dashboard and contains no student names.
+- `ringkasan` is restricted to `komisi`; the source handler uses its default `verifyAdmin()` requirement and returns student identifiers/names and case follow-up details.
+- `eksekutif` is restricted to `eksekutif`; the source handler explicitly verifies that role.
+- `walikelas` allows `walikelas`, `komisi`, and `kesiswaan`; wali kelas is restricted to assigned classes, while Komisi/Kesiswaan retain the source handler's all-class scope.
+- `stats` is deliberately excluded: the existing Kesiswaan `stats` endpoint is a visitor/page-view counter, not a Kesiswaan business KPI read API.
+- The adapter does not invoke source handlers, issue module tokens, or write records. Runtime wiring remains deferred until the live identity registry and source credentials can be verified.
 
-Tests cover method restrictions, identity mismatch, inactive accounts, role boundaries, and class scope.
+Tests cover policy parity, sensitive-role restrictions, executive restrictions, class scoping, method restrictions, identity mismatch, and inactive accounts. This remains a policy helper only, not a live API adapter.
