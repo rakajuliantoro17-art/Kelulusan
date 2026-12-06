@@ -143,7 +143,7 @@ window.Shell = (() => {
 
         return `
 
-        <nav class="app-navbar">
+        <nav class="app-navbar" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
 
             <div class="app-navbar-left">
 
@@ -160,6 +160,7 @@ window.Shell = (() => {
                 </a>
 
             </div>
+            <span class="pintuku-online-indicator" role="status"><i aria-hidden="true"></i> Online</span>
 
         </nav>
 
