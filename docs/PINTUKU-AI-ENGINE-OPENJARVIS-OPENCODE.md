@@ -183,3 +183,139 @@ OpenJarvis belum boleh mengakses modul sampai semua prasyarat ini terpenuhi:
 - PINTUKU Integration Engine: `docs/PINTUKU-INTEGRATION-ENGINE.md`
 
 Dokumen ini adalah rancangan teknis. Dokumen ini tidak mengaktifkan layanan, mengubah database, menambah environment variable, atau memberikan izin akses produksi.
+
+
+## 12. HUMAS Communication Engine — n8n dan Nod
+
+### 12.1 Klarifikasi repositori dan keputusan produk
+
+URL `https://github.com/n8n-io/nod` adalah repositori **Nod**, bukan platform otomasi workflow **n8n**. Keduanya merupakan produk berbeda dan tidak boleh dipertukarkan dalam rancangan implementasi.
+
+| Komponen | Peran yang disarankan | Bukan untuk |
+|---|---|---|
+| n8n (`https://github.com/n8n-io/n8n`) | Orkestrasi workflow HUMAS: jadwal, antrean, retry, integrasi kanal, dan sinkronisasi status | Menjadi sumber otorisasi atau pemilik data wali murid |
+| Nod (`https://github.com/n8n-io/nod`) | Asisten desktop/operator opsional untuk membantu menyiapkan, meninjau, atau menjalankan tugas yang disetujui operator | Mesin broadcast massal, backend selalu aktif, atau pemegang akses database wali murid |
+| OpenJarvis | Asisten percakapan berbasis tool allowlist untuk membantu menyusun dan merangkum komunikasi | Mengirim pesan tanpa approval dan validasi penerima |
+| PINTUKU Integration Gateway | Identitas actor, otorisasi penerima, persetujuan, validasi payload, audit, dan batas akses | Dilewati oleh workflow atau agent |
+
+**Keputusan arsitektur:** gunakan n8n sebagai kandidat workflow engine HUMAS. Nod hanya opsi pendamping operator setelah evaluasi keamanan dan kesiapan platform. Nod bukan pengganti n8n. Tidak ada integrasi yang diaktifkan oleh dokumen ini.
+
+### 12.2 Posisi arsitektur
+
+```text
+HUMAS Dashboard (PINTUKU)
+        |
+        v
+PINTUKU Integration Gateway
+  |-- validasi sesi dan actor
+  |-- role + scope penerima
+  |-- approval dan policy pengiriman
+  |-- template/payload validation
+  |-- idempotency + audit
+        |
+        v
+n8n Workflow Engine (private network)
+  |-- schedule / webhook trigger
+  |-- queue, retry, backoff
+  |-- provider adapter
+  |-- delivery status + response callback
+        |
+        +--> WhatsApp Business Platform (official API)
+        +--> Email provider
+        +--> Kanal lain yang disetujui sekolah
+
+Operator assistant (opsional):
+Nod / OpenJarvis
+        |
+        +--> hanya melalui HUMAS Gateway tools
+             tidak ada akses langsung ke database penerima
+```
+
+n8n tidak boleh menentukan sendiri siapa yang berhak menerima pesan. Gateway harus memberikan daftar penerima yang sudah disaring berdasarkan actor, tujuan, kelas/kelompok, dan persetujuan. Workflow hanya memproses job bertanda tangan/beridentitas yang valid dan tidak menerima query bebas untuk mengambil seluruh kontak.
+
+### 12.3 Use case HUMAS tahap awal
+
+1. Pengumuman sekolah kepada wali murid berdasarkan kelas atau kelompok yang berwenang.
+2. Undangan rapat wali murid, sosialisasi, dan kegiatan sekolah.
+3. Konfirmasi kehadiran/RSVP dan rekap respons.
+4. Pengingat agenda dan perubahan jadwal.
+5. Komunikasi kepada instansi, mitra, komite, alumni, dan pemangku kepentingan eksternal.
+6. Monitoring status antrean, terkirim, gagal, respons, dan kebutuhan tindak lanjut.
+7. Laporan komunikasi per kegiatan/periode, termasuk jumlah penerima dan status pengiriman.
+
+### 12.4 Alur pengiriman yang wajib
+
+1. Petugas HUMAS membuat draft berdasarkan template atau menulis pesan baru.
+2. Actor memilih tujuan komunikasi dan kelompok penerima yang tersedia sesuai scope-nya.
+3. Gateway memvalidasi sumber kontak, status izin/landasan komunikasi, jumlah penerima, kanal, dan batas frekuensi.
+4. Sistem menampilkan preview pesan, jumlah penerima, contoh penerima, jadwal, serta estimasi batch.
+5. Pejabat/petugas berwenang menyetujui pengiriman sesuai matriks kewenangan sekolah.
+6. Gateway membuat job dengan idempotency key dan metadata approval; n8n menerima job terbatas tersebut.
+7. n8n mengirim melalui kanal resmi, menerapkan rate limit dan retry terkontrol.
+8. Provider callback memperbarui status pengiriman/respons melalui endpoint Gateway yang tervalidasi.
+9. HUMAS Dashboard menampilkan hasil dan audit trail.
+
+Pesan massal tidak boleh dikirim hanya karena agent menyarankannya. AI boleh membantu menyusun draft atau merangkum respons, tetapi tidak boleh mengesahkan penerima maupun menyetujui pengiriman.
+
+### 12.5 Kanal dan kepatuhan
+
+- Untuk WhatsApp, prioritaskan **WhatsApp Business Platform/Cloud API resmi**, bukan otomasi WhatsApp Web atau akun personal.
+- Ketersediaan fitur template, kategori pesan, opt-in, jendela layanan, rate limit, biaya, dan verifikasi akun harus dikonfirmasi terhadap kebijakan Meta/provider yang berlaku saat implementasi.
+- Nomor wali murid harus berasal dari sumber data sekolah yang sah dan memiliki dasar pemrosesan/izin komunikasi yang sesuai. Jangan mengimpor kontak pribadi dari perangkat petugas.
+- Sediakan mekanisme koreksi nomor, opt-out bila relevan, daftar blokir, dan pencatatan preferensi kanal.
+- Untuk email, gunakan akun/domain institusi dan kontrol SPF, DKIM, DMARC sesuai konfigurasi domain.
+- Hindari menyertakan nilai, catatan disiplin, data kesehatan, atau informasi pribadi sensitif pada pesan massal. Arahkan penerima ke kanal autentikasi bila informasi individual diperlukan.
+- Simpan hanya metadata komunikasi yang diperlukan; tetapkan retensi dan akses laporan.
+
+### 12.6 Reliability dan kontrol operasional
+
+- n8n dijalankan sebagai layanan server terkelola/private, bukan pada browser petugas. Untuk skala produksi, evaluasi queue mode, worker, database persistence, backup, monitoring, dan high availability sesuai volume terukur.
+- Gunakan webhook authentication/signature, TLS, secret store, network allowlist, dan credential terpisah per provider.
+- Terapkan idempotency, deduplication, retry dengan exponential backoff, dead-letter/failure queue, timeout, dan batas batch.
+- Pisahkan status `queued`, `processing`, `accepted`, `sent`, `delivered`, `read` (jika tersedia), `failed`, dan `replied`; jangan menyamakan respons HTTP sukses dengan pesan yang sudah diterima penerima.
+- Buat kill switch per kanal dan global; petugas dapat menghentikan batch yang belum diproses.
+- Audit minimal mencakup actor, approver, tujuan, template/version, jumlah penerima, provider message ID, waktu, status, retry, dan correlation ID. Hindari menyimpan isi pesan/payload pribadi lebih lama dari kebutuhan.
+- n8n credential tidak boleh memiliki akses langsung ke seluruh tabel HUMAS, kontak, atau data siswa. Gunakan Gateway sebagai satu-satunya sumber job dan data penerima.
+
+### 12.7 Tahapan implementasi
+
+**H0 — desain dan data dummy**
+- Tetapkan jenis komunikasi, matriks role/approval, template, dan definisi status.
+- Buat workflow n8n dengan penerima dummy dan provider mock.
+- Uji duplicate prevention, retry, timeout, callback, kill switch, serta audit.
+
+**H1 — pilot kanal terbatas**
+- Pilih satu use case non-sensitif dan satu kelompok uji yang menyetujui pilot.
+- Gunakan kanal resmi, daftar penerima yang diverifikasi, approval manusia, dan batas batch kecil.
+- Ukur delivery rate, failure rate, response rate, latency, biaya per pesan, dan beban operasional.
+
+**H2 — perluasan terkontrol**
+- Tambahkan use case/kelompok setelah evaluasi pilot.
+- Integrasikan laporan status ke HUMAS Dashboard melalui Gateway.
+- Uji pemulihan kegagalan provider dan pencabutan akses.
+
+**H3 — asisten operator**
+- Evaluasi Nod dan/atau OpenJarvis untuk membuat draft, merangkum respons, dan membantu pencarian SOP.
+- Semua tindakan tetap menggunakan tool Gateway yang sama; tidak ada akses langsung ke kontak atau izin kirim.
+
+### 12.8 Kriteria penerimaan HUMAS Communication Engine
+
+- Petugas tidak dapat mengirim ke kelas/kelompok di luar kewenangannya.
+- Job tanpa approval yang valid ditolak Gateway.
+- Retry tidak menyebabkan pesan ganda.
+- Status provider disinkronkan secara autentik dan dapat ditelusuri.
+- Pengiriman dapat dihentikan melalui kill switch.
+- Nomor kontak dan konten sensitif tidak terekspos ke agent atau workflow di luar kebutuhan minimum.
+- Pengiriman menggunakan kanal resmi dan kebijakan provider yang berlaku.
+- Pilot menggunakan data dummy/kelompok uji sebelum perluasan.
+- Tidak ada perubahan UI/UX, database produksi, secret, environment, atau deployment produksi dalam tahap blueprint ini.
+
+### 12.9 Referensi
+
+- Nod (repositori yang ditanyakan): https://github.com/n8n-io/nod
+- n8n Workflow Automation: https://github.com/n8n-io/n8n
+- n8n Webhook documentation: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/
+- n8n queue mode: https://docs.n8n.io/hosting/scaling/queue-mode/
+- WhatsApp Business Platform: https://developers.facebook.com/docs/whatsapp/
+
+Dokumen ini memperluas rancangan arsitektur saja. Tidak membuat workflow aktif, mengirim pesan, menghubungkan nomor wali murid, menyimpan credential provider, atau mengaktifkan Nod/n8n.
