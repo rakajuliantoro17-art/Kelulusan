@@ -35,6 +35,13 @@
   const lm=el("span","sp-logo-mark","SP");lm.setAttribute("aria-hidden","true");logo.append(lm,el("span","sp-logo-text","SARPRASIN"));
   const spacer=el("span","sp-top-spacer");
   const right=el("div","sp-top-right");
+  const online=el("span","sp-online-status","Online");
+  online.setAttribute("role","status");
+  online.setAttribute("aria-label","Status layanan Online");
+  online.style.cssText="display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(34,197,94,.25);border-radius:999px;background:rgba(34,197,94,.09);color:#86efac;font-size:11px;font-weight:800;white-space:nowrap";
+  const onlineDot=el("i");onlineDot.setAttribute("aria-hidden","true");onlineDot.style.cssText="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.13)";
+  online.prepend(onlineDot);
+  right.append(online);
   if(auth){
    const nama=auth.user&&auth.user.nama||auth.user&&auth.user.username||"Pengguna";
    const who=el("span","sp-top-who");who.append(el("strong",null,nama),el("small",null,LABEL[role]||role));
