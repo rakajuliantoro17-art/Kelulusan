@@ -154,3 +154,8 @@ body[data-i18n-scope="humas"] .service-state{margin-top:auto;padding-top:13px;fo
 @media(max-width:900px){.ha-sidebar.is-open{z-index:12}.ha-sidebar-backdrop{z-index:11}}
 
 .ha-nav-group>a.active{background:var(--ha-blue-soft);color:var(--ha-blue);font-weight:750}.ha-nav-group>a:focus-visible{outline:3px solid color-mix(in srgb,var(--ha-blue) 55%,transparent);outline-offset:2px}
+
+/* Status layanan dashboard HUMAS. */
+.ha-preview-pill.ha-online-pill{border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.09);color:#15803d}
+.ha-preview-pill.ha-online-pill i{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.13),0 0 12px rgba(34,197,94,.35)}
+html[data-theme="dark"] .ha-preview-pill.ha-online-pill{color:#86efac}
