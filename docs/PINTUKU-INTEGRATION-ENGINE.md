@@ -225,3 +225,17 @@ This blueprint is documentation-only. It does not:
 - apply Supabase migrations or trigger production deployment changes.
 
 The next implementation PR must be scoped to one stage and must include its contract tests, negative authorization tests, and rollback plan.
+
+
+## 13. Stage 1 implementation — identity resolver foundation
+
+Added in `src/shared/integration/identity-resolver.js`:
+- External module identities (Akademik, Kesiswaan, SARPRASIN) resolve only through an exact, server-loaded `tu.identity_links` row whose status is `verified`, with valid Supabase Auth UUID, verifier UUID, and verification timestamp.
+- Source must be explicitly enabled in the server-loaded `tu.integration_sources` registry.
+- Missing, pending, revoked, duplicate, malformed, or disabled mappings fail closed.
+- No matching by email, display name, or browser-provided role is permitted.
+- HUMAS and TU use their already validated Supabase Auth user UUID directly because they share the same Supabase project; their own domain authorization checks remain mandatory.
+
+Tests in `src/shared/integration/identity-resolver.test.js` cover valid mappings and negative cases.
+
+**Important boundary:** this is a pure, dependency-injected resolver and is not yet connected to a live database or route. The calling API must authenticate the source token, load the registry/link server-side, and perform source-specific authorization before constructing an integration actor. No identity source is activated by this change.
