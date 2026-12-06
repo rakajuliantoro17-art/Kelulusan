@@ -1,0 +1,227 @@
+# PINTUKU — Integration Engine Blueprint
+
+Tanggal: 6 Desember 2026  
+Basis audit: `main` commit `808037fd39498b4305d5223c227d33860750d344`
+
+## 1. Tujuan
+
+Membangun lapisan integrasi yang memungkinkan modul Kesiswaan, Akademik, SARPRASIN, Tata Usaha, dan HUMAS bertukar data serta menjalankan alur lintas-modul secara aman, terukur, dan dapat diaudit.
+
+Integration Engine bukan pengganti backend masing-masing modul. Engine bertindak sebagai **orchestrator dan adapter layer**. Setiap modul tetap menjadi pemilik data, autentikasi, aturan bisnis, dan keputusan transaksi pada domainnya.
+
+## 2. Temuan kondisi saat ini
+
+| Modul | Identitas / autentikasi saat ini | Sumber data / pemilik domain |
+|---|---|---|
+| Kesiswaan | Token sesi HMAC dan role Kesiswaan | Google Sheets dan handler API Kesiswaan |
+| Akademik | Token sesi HMAC admin dan otorisasi handler | Google Sheets dan handler API Akademik |
+| SARPRASIN | Akun spreadsheet; token sesi HMAC | Firebase Authentication/Firestore sesuai layanan yang sudah berjalan; Google Sheets untuk akun |
+| Tata Usaha | Supabase Auth; role pada schema `tu` | Supabase PostgreSQL schema `tu` |
+| HUMAS | Supabase Auth; role pada schema `humas` | Supabase PostgreSQL schema `humas` |
+
+Catatan arsitektur:
+- HUMAS dan TU memakai project Supabase yang sama, tetapi domain dan tabel otorisasinya terpisah.
+- Dokumen TU Foundation menyatakan tabel `tu.identity_links`, `tu.integration_sources`, dan `tu.integration_sync_logs` sudah menjadi fondasi. Sumber awal Akademik, Kesiswaan, dan SARPRASIN dirancang disabled sampai kontrak autentikasi dan otorisasi diverifikasi.
+- `tu.identity_links` memetakan subject eksternal ke Supabase Auth UUID melalui verifikasi eksplisit. Tidak boleh melakukan auto-link berdasarkan nama atau email.
+- HUMAS dan TU tidak perlu dipaksa masuk ke identity-link eksternal jika permintaan sudah tervalidasi sebagai user Supabase pada project yang sama; otorisasi bisnis masing-masing schema tetap wajib diperiksa.
+
+## 3. Prinsip desain yang tidak boleh dilanggar
+
+1. **Domain ownership:** data induk tetap ditulis oleh modul pemiliknya.
+2. **Federated identity:** identitas lintas modul hanya diakui setelah verifikasi eksplisit.
+3. **Least privilege:** hak akses dihitung per operasi, target data, dan konteks; role dari satu modul tidak otomatis memberi hak di modul lain.
+4. **Deny by default:** sumber belum aktif, identitas belum terverifikasi, token invalid, atau otorisasi tidak lengkap berarti akses ditolak.
+5. **Read first:** tahap awal integrasi lintas modul bersifat read-only dan dibatasi pada field yang memang dibutuhkan.
+6. **No distributed transaction assumption:** tidak ada klaim transaksi atomik lintas Google Sheets, Firestore, dan PostgreSQL.
+7. **Auditable:** setiap operasi integrasi memiliki correlation ID, actor, source, operation, outcome, waktu, dan referensi record.
+8. **No secrets in browser or repository:** kredensial provider hanya di environment server-side.
+9. **Preserve module contracts:** endpoint dan sesi lama tetap kompatibel selama masa transisi.
+10. **No silent data overwrite:** sinkronisasi harus memiliki aturan konflik, revision/version, dan riwayat perubahan.
+
+## 4. Target logical architecture
+
+```text
+PINTUKU Shell / Module UI
+          |
+          v
+Integration API Gateway (Vercel Serverless)
+          |
+          +-- Identity Resolver
+          |      +-- Verified TU identity links
+          |      +-- Supabase Auth validation for HUMAS/TU
+          |      +-- Module-specific session validation adapters
+          |
+          +-- Policy / Authorization Engine
+          |      +-- actor identity
+          |      +-- source role
+          |      +-- target domain permission
+          |      +-- purpose and data scope
+          |
+          +-- Module Adapters
+          |      +-- Kesiswaan API / Sheets
+          |      +-- Akademik API / Sheets
+          |      +-- SARPRASIN API / Firestore
+          |      +-- TU API / PostgreSQL
+          |      +-- HUMAS API / PostgreSQL
+          |
+          +-- Integration Audit / Sync Registry
+                 +-- correlation ID
+                 +-- bounded result metadata
+                 +-- status and safe error code
+```
+
+Gateway tidak boleh meneruskan token pengguna ke sumber lain secara membabi buta. Setiap adapter harus memvalidasi kredensial sesuai kontrak sumber dan hanya meminta data minimum yang diperlukan.
+
+## 5. Canonical integration envelope
+
+Setiap adapter menggunakan envelope internal dengan bentuk konseptual berikut:
+
+- `request_id`: UUID unik untuk satu permintaan.
+- `correlation_id`: UUID untuk menghubungkan beberapa langkah dalam satu alur.
+- `source`: kode sumber yang di-allowlist.
+- `operation`: operasi yang di-allowlist.
+- `actor`: identitas hasil validasi server, bukan input tepercaya dari browser.
+- `scope`: filter dan batas data yang sudah diotorisasi.
+- `pagination`: page/cursor dan limit maksimum.
+- `occurred_at`: waktu ISO-8601.
+- `result`: data minimum atau status operasi.
+- `error`: kode aman tanpa token, secret, stack trace, atau payload sensitif.
+
+Envelope ini adalah kontrak internal, bukan format untuk mengirim kredensial atau data siswa secara massal.
+
+## 6. Identitas dan hak akses lintas modul
+
+### 6.1 Identitas kanonis
+
+- Gunakan UUID Supabase Auth sebagai principal kanonis hanya untuk akun yang memang telah tervalidasi pada project Supabase yang sama.
+- Untuk akun Akademik, Kesiswaan, dan SARPRASIN yang berasal dari sistem autentikasi berbeda, gunakan identity link yang diverifikasi oleh petugas berwenang.
+- External subject harus berupa identifier stabil yang ditetapkan sumber (misalnya ID akun internal), bukan nama tampilan.
+- Perubahan username, email, atau nama tidak boleh otomatis memindahkan kepemilikan identity link.
+- Satu external subject tidak boleh tertaut ke dua principal aktif.
+- Pencabutan identity link harus segera menutup akses lintas modul pada permintaan berikutnya.
+
+### 6.2 Authorization matrix
+
+Hak akses harus dievaluasi sebagai kombinasi:
+
+`principal + source + operation + resource scope + business context`
+
+Contoh:
+- Wali kelas hanya dapat meminta data siswa pada kelas yang memang ditugaskan oleh sumber Kesiswaan.
+- Petugas SARPRASIN hanya dapat mengakses ruang yang menjadi lingkup tugasnya.
+- Petugas HUMAS tidak memperoleh hak untuk mengubah data Akademik hanya karena memiliki akun portal.
+- System operator hanya memperoleh hak teknis yang secara eksplisit diberikan; tidak memperoleh hak persetujuan bisnis.
+- Kepala sekolah dapat melihat ringkasan eksekutif sesuai kebijakan sumber, tetapi tidak otomatis memperoleh seluruh data mentah.
+
+Role label yang dikirim browser tidak pernah menjadi bukti otorisasi. Setiap adapter tetap menjalankan pemeriksaan otoritatif pada sumbernya.
+
+## 7. Strategi integrasi per tahap
+
+### Stage 0 — Audit dan kontrak (sedang dikerjakan)
+
+- Petakan API, skema, sumber autentikasi, role, dan data yang boleh dibagikan.
+- Cocokkan migration files dengan keadaan database Supabase aktual.
+- Tetapkan canonical envelope, error contract, correlation ID, timeout, pagination, dan logging.
+- Tidak mengaktifkan sumber baru dan tidak melakukan write lintas modul.
+
+### Stage 1 — Identity and registry foundation
+
+- Audit langsung tabel `tu.identity_links`, `tu.integration_sources`, dan `tu.integration_sync_logs`.
+- Verifikasi constraint, RLS, grants, indexes, dan status sumber aktual.
+- Tetapkan workflow verifikasi/pencabutan identity link.
+- Tambahkan HUMAS sebagai sumber identity eksternal hanya jika secara teknis diperlukan; jangan menggandakan identitas Supabase yang sudah sama.
+- Semua source tetap disabled sampai security tests lulus.
+
+### Stage 2 — Read-only adapters
+
+Urutan implementasi:
+1. Kesiswaan
+2. Akademik
+3. SARPRASIN
+4. Tata Usaha
+5. HUMAS
+
+Setiap adapter harus:
+- Memiliki allowlist endpoint dan field.
+- Memvalidasi actor dan scope pada server.
+- Memiliki timeout, pagination, batas ukuran response, dan safe error mapping.
+- Menggunakan cache hanya untuk data publik/non-sensitif dengan TTL eksplisit.
+- Menulis metadata audit, bukan salinan payload sensitif.
+- Memiliki contract test dan negative authorization test.
+
+### Stage 3 — Cross-module read models
+
+- Bangun ringkasan lintas modul dari adapter yang sudah lolos Stage 2.
+- Data turunan harus menyimpan sumber, waktu pembaruan, dan status freshness.
+- Jangan menyalin seluruh database modul ke satu tabel pusat.
+- Tampilkan status stale/unavailable secara eksplisit; jangan menganggap kegagalan sumber sebagai nilai nol.
+
+### Stage 4 — Cross-module workflows and writes
+
+- Setiap perubahan tetap dieksekusi oleh command API milik domain sumber.
+- Gunakan transactional RPC di dalam satu database bila satu domain Supabase; gunakan transaksi/commit batch sesuai kemampuan Firestore; gunakan mekanisme aman milik Google Sheets untuk domain terkait.
+- Untuk alur yang melintasi lebih dari satu sumber, gunakan pola saga/outbox dengan idempotency key, checkpoint, retry terkontrol, dan compensating action.
+- Jangan menjanjikan atomic commit lintas provider.
+- Audit event harus tercatat bersama perubahan domain jika sumber mendukung transaksi atomik.
+- Tidak ada hard delete untuk histori aset, transaksi, dan audit yang harus dipertahankan.
+
+### Stage 5 — Notifications and operational monitoring
+
+- Gunakan event/outbox yang sudah committed sebagai pemicu notifikasi.
+- Notifikasi tidak boleh memuat NIS/NISN, nomor telepon, dokumen rahasia, atau data sensitif yang tidak diperlukan.
+- Tambahkan correlation ID, status delivery, retry policy, dan dead-letter handling.
+- Tidak menggunakan polling agresif; utamakan refresh saat navigasi, aksi, atau interval yang memang dibutuhkan.
+
+## 8. Transaksi lintas modul
+
+Tidak ada satu transaksi database yang dapat menjamin atomicity antara Google Sheets, Firestore, dan PostgreSQL. Karena itu:
+
+1. Validasi izin dan prasyarat semua langkah sebelum memulai.
+2. Buat satu correlation ID dan idempotency key untuk perintah bisnis.
+3. Jalankan command pada domain pemilik data.
+4. Simpan hasil setiap langkah sebagai checkpoint.
+5. Jika langkah berikutnya gagal, tandai workflow sebagai `partial_failed` dan jalankan kompensasi yang sudah didefinisikan; jangan menghapus histori.
+6. Sediakan rekonsiliasi manual untuk kasus yang tidak dapat dikompensasi otomatis.
+7. Tampilkan status akhir yang jujur: `succeeded`, `pending`, `partial_failed`, atau `failed`.
+
+## 9. Security, performance, and privacy gates
+
+- Token dan secret tidak boleh dicatat pada log.
+- Data privat menggunakan `Cache-Control: no-store`.
+- Batasi payload, concurrency, pagination, timeout, dan rate.
+- Gunakan explicit field selection; hindari `select=*`.
+- Jangan melakukan N+1 request untuk dashboard; gunakan aggregate read endpoint yang terukur.
+- Jangan melakukan role caching sebagai otoritas keamanan.
+- Uji IDOR/BOLA, role escalation, stale identity link, revoked user, replay, duplicate submit, dan cross-tenant/unit scope.
+- Terapkan RLS dan revoke grants yang sesuai pada schema Supabase; service credential tetap server-side.
+- Tidak ada migrasi Production otomatis dari deployment Vercel.
+
+## 10. Implementation sequence and release gates
+
+| Gate | Deliverable | Syarat lulus |
+|---|---|---|
+| G0 | Architecture and source inventory | API, auth, role, data owner, secrets, and dependency map reviewed |
+| G1 | Identity/registry foundation | Live schema verified; mapping flow tested; default deny proven |
+| G2 | Read-only adapters | Contract tests and negative access tests pass per module |
+| G3 | Cross-module read models | Freshness, provenance, privacy, and failure states tested |
+| G4 | Workflow engine | Idempotency, retry, checkpoint, compensation, and audit tests pass |
+| G5 | Release | Preview smoke tests, security review, backup/rollback plan, explicit production gate |
+
+Production database migrations, source activation, and live cross-module writes are separate release actions. A passing code build alone does not authorize them.
+
+## 11. Known blockers / validation required
+
+- Direct Supabase schema inspection was attempted for the connected project, but the database connection timed out. The project metadata reports `ACTIVE_HEALTHY`, but this does not prove that the live schema, grants, or migration state match the repository.
+- The actual production values of `tu.integration_sources` and verified identity links have not been read.
+- Current Google Sheets, Firestore, and Supabase environment variables are not exposed to this audit and must not be requested in chat.
+- The current module-specific authentication contracts are intentionally different. No central SSO claim should be made until a separately designed migration and session strategy is implemented.
+
+## 12. Current change boundary
+
+This blueprint is documentation-only. It does not:
+- change UI, API runtime, authentication, RBAC, data schemas, environment variables, or provider configuration;
+- activate any integration source;
+- read or write production student, asset, partner, visitor, or staff records;
+- apply Supabase migrations or trigger production deployment changes.
+
+The next implementation PR must be scoped to one stage and must include its contract tests, negative authorization tests, and rollback plan.
