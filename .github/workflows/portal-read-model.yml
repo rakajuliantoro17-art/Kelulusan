@@ -1,0 +1,37 @@
+name: Portal Read Model
+
+on:
+  push:
+    branches:
+      - feat/portal-cross-module-read-model
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  portal-read-model:
+    name: Verify Cross-module Read Model
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check Read Model Syntax
+        run: |
+          node --check src/shared/integration/portal-read-model.js
+          node --check src/shared/integration/portal-read-model.test.js
+      - name: Run Cross-module Read Model Tests
+        run: node --test src/shared/integration/portal-read-model.test.js
+      - name: Run Gateway and Policy Tests
+        run: |
+          node --test src/shared/integration/gateway.test.js
+          node --test src/shared/integration/contract.test.js
+          node --test src/shared/integration/identity-resolver.test.js
+          node --test src/shared/integration/kesiswaan-read-adapter.test.js
+          node --test src/shared/integration/akademik-read-adapter.test.js
+          node --test src/shared/integration/sarpras-read-adapter.test.js
+          node --test src/shared/integration/tu-read-adapter.test.js
+          node --test src/shared/integration/humas-read-adapter.test.js
