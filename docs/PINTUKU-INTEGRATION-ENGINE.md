@@ -291,3 +291,16 @@ Source-code audit of the current Akademik dispatcher and handlers found material
 Added `src/shared/integration/akademik-read-adapter.js` as a pure policy helper. It accepts only GET `announcements` requests from a server-authenticated Supabase principal, and allowlists `judul`, `isi`, `tanggal`, and `prioritas`. It does not fetch source data, create tokens, or expose an HTTP route. Contract tests reject student, attendance, write, and visitor-stat operations.
 
 **Release gate:** no private Akademik data may be exposed through the gateway until the source identity model is upgraded beyond the shared HMAC administrator credential, per-operation scopes are specified, and negative authorization tests pass. The public announcement policy remains a helper only; runtime wiring is deferred with the Supabase registry blocker.
+
+## 17. Stage 4 — TU active unit directory read policy
+
+The TU core API authenticates the caller with Supabase Auth, loads active `tu.user_roles` server-side, and admits only explicit TU business roles to the workspace. `GET /api/tu?op=units` returns active organizational units; `context` additionally returns the caller's role assignments and is therefore not admitted as a cross-module operation.
+
+Added `src/shared/integration/tu-read-adapter.js` as a pure policy and projection helper:
+- Only GET `units` is allowed.
+- The gateway must independently validate the Supabase principal and resolve active source roles from the private TU role registry.
+- Only `principal`, `head_tu`, `fo_coordinator`, `fo_receptionist`, `unit_officer`, and `tu_operator` qualify. Teacher, homeroom teacher, and system operator alone are rejected, matching the source workspace admission rule.
+- Unit output is projected to the six directory fields; unexpected internal fields are discarded.
+- Visits, notifications, context, auth, writes, and all other operations remain excluded.
+
+The helper does not call Supabase or expose an endpoint. TU's spreadsheet-backed legacy login remains separate and is not accepted as a federated identity. The live role registry, schema exposure, grants, and RLS still require database verification before runtime gateway wiring.
