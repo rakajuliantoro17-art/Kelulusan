@@ -29,3 +29,17 @@ test("terkonfigurasi: tanpa token ditolak tapi configured=true", () => {
     assert.strictEqual(r.ok, false);
     assert.strictEqual(r.configured, true);
 });
+
+function minta(a, payload) {
+    return { headers: { authorization: "Bearer " + a.signToken(payload) } };
+}
+
+test("hanya admin env yang lolos; token guru Kesiswaan ditolak", () => {
+    const a = muat({ ADMIN_PASSWORD: "x", ADMIN_SESSION_SECRET: "s".repeat(40), ADMIN_USERNAME: "raka" });
+    const exp = Math.floor(Date.now() / 1000) + 600;
+    assert.strictEqual(a.verifyAdmin(minta(a, { u: "raka", exp })).ok, true);
+    assert.strictEqual(a.verifyAdmin(minta(a, { u: "raka", r: "komisi", k: [], exp })).ok, true);
+    assert.strictEqual(a.verifyAdmin(minta(a, { u: "bu.wali", r: "walikelas", k: ["X-1"], exp })).ok, false);
+    assert.strictEqual(a.verifyAdmin(minta(a, { u: "pak.kes", r: "kesiswaan", exp })).ok, false);
+    assert.strictEqual(a.verifyAdmin(minta(a, { u: "raka", r: "walikelas", k: ["X-1"], exp })).ok, false);
+});

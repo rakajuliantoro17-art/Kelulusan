@@ -138,6 +138,15 @@ function verifyAdmin(req) {
         return { ok: false, configured: true };
     }
 
+    // Hanya akun admin dari env yang boleh. Token akun per-guru dari Kesiswaan memakai
+    // secret yang sama, jadi harus ditolak di sini: username harus admin, peran kosong/"komisi",
+    // dan tidak boleh membawa daftar kelas (wali kelas).
+    const peran = String(payload.r || "komisi").trim().toLowerCase();
+    const punyaKelas = Array.isArray(payload.k) && payload.k.length > 0;
+    if (String(payload.u || "").toLowerCase() !== adminUsername().toLowerCase() || peran !== "komisi" || punyaKelas) {
+        return { ok: false, configured: true, forbidden: true };
+    }
+
     return { ok: true, configured: true, username: payload.u, expiresAt: payload.exp };
 
 }
@@ -308,3 +317,4 @@ module.exports = async function handler(req, res) {
 
 module.exports.verifyAdmin = verifyAdmin;
 module.exports.authConfigured = authConfigured;
+module.exports.signToken = signToken;
