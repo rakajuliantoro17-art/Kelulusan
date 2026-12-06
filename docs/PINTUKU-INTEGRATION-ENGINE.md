@@ -319,3 +319,16 @@ Added `src/shared/integration/tu-read-adapter.js` as a pure policy and projectio
 - Visits, notifications, context, auth, writes, and all other operations remain excluded.
 
 The helper does not call Supabase or expose an endpoint. TU's spreadsheet-backed legacy login remains separate and is not accepted as a federated identity. The live role registry, schema exposure, grants, and RLS still require database verification before runtime gateway wiring.
+
+## 18. Stage 5 — HUMAS dashboard aggregate read policy
+
+The HUMAS API validates Supabase Auth identity and loads active `humas.user_roles` server-side before protected operations. Its `GET dashboard` operation requires one of `staff_humas`, `vice_principal_humas`, or `principal`, then calls the database `dashboard_summary()` RPC. The migration defines six aggregate counters only; partner, agreement, alumni, permit, protocol, contact, and workflow detail endpoints are not admitted.
+
+Added `src/shared/integration/humas-read-adapter.js`:
+- Only GET `dashboard` is allowed for a validated Supabase UUID and an active HUMAS read role.
+- The output is projected to six documented aggregate integer fields.
+- Unexpected data, partner contact details, raw agreements, and other fields are discarded.
+- Malformed, negative, fractional, or incomplete aggregate results fail closed.
+- All other HUMAS operations and writes are excluded.
+
+The adapter is a pure policy/sanitizer, not a route and not a database client. Runtime wiring remains blocked until the Supabase HUMAS schema, migration state, grants, RLS, and active role registry can be verified. HUMAS source migrations remain source files only; no production DDL or data changes are performed here.
