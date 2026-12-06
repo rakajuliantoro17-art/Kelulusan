@@ -95,7 +95,29 @@ function normalizeError(error) {
     conflict: [409, "conflict"],
     timeout: [504, "source_timeout"],
     upstream_unavailable: [503, "source_unavailable"],
-    source_disabled: [503, "source_disabled"]
+    source_disabled: [503, "source_disabled"],
+    method_not_allowed: [405, "method_not_allowed"],
+    unexpected_request_field: [400, "unexpected_request_field"],
+    read_operation_not_allowed: [403, "forbidden"],
+    invalid_actor: [401, "unauthenticated"],
+    invalid_pagination: [400, "invalid_request"],
+    invalid_correlation_id: [400, "invalid_request"],
+    invalid_timestamp: [400, "invalid_request"],
+    identity_link_not_found: [403, "forbidden"],
+    identity_link_ambiguous: [403, "forbidden"],
+    identity_link_revoked: [403, "forbidden"],
+    identity_link_not_verified: [403, "forbidden"],
+    identity_link_integrity_error: [503, "source_unavailable"],
+    identity_registry_unavailable: [503, "source_unavailable"],
+    kesiswaan_account_unavailable: [403, "forbidden"],
+    kesiswaan_operation_forbidden: [403, "forbidden"],
+    class_scope_missing: [403, "forbidden"],
+    tu_business_role_required: [403, "forbidden"],
+    humas_read_role_required: [403, "forbidden"],
+    source_response_invalid: [502, "source_response_invalid"],
+    sarpras_public_summary_invalid: [502, "source_response_invalid"],
+    tu_units_invalid: [502, "source_response_invalid"],
+    humas_dashboard_invalid: [502, "source_response_invalid"]
   };
   const mapped = known[code] || [500, "integration_internal_error"];
   return Object.freeze({ status: mapped[0], code: mapped[1] });
