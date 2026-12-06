@@ -307,7 +307,7 @@ The existing SARPRASIN HMAC session and role checks remain the source applicatio
 
 **Release gate:** no private asset, room, maintenance, or audit data is exposed cross-module until an explicit verified identity mapping and role/scope bridge is available. Firestore production credentials and data remain untouched.
 
-## 17. Stage 4 — TU active unit directory read policy
+## 18. Stage 4 — TU active unit directory read policy
 
 The TU core API authenticates the caller with Supabase Auth, loads active `tu.user_roles` server-side, and admits only explicit TU business roles to the workspace. `GET /api/tu?op=units` returns active organizational units; `context` additionally returns the caller's role assignments and is therefore not admitted as a cross-module operation.
 
@@ -320,7 +320,7 @@ Added `src/shared/integration/tu-read-adapter.js` as a pure policy and projectio
 
 The helper does not call Supabase or expose an endpoint. TU's spreadsheet-backed legacy login remains separate and is not accepted as a federated identity. The live role registry, schema exposure, grants, and RLS still require database verification before runtime gateway wiring.
 
-## 18. Stage 5 — HUMAS dashboard aggregate read policy
+## 19. Stage 5 — HUMAS dashboard aggregate read policy
 
 The HUMAS API validates Supabase Auth identity and loads active `humas.user_roles` server-side before protected operations. Its `GET dashboard` operation requires one of `staff_humas`, `vice_principal_humas`, or `principal`, then calls the database `dashboard_summary()` RPC. The migration defines six aggregate counters only; partner, agreement, alumni, permit, protocol, contact, and workflow detail endpoints are not admitted.
 
