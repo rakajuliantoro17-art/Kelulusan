@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createKesiswaanReadPlan } = require("./kesiswaan-read-adapter");
+const { READ_POLICIES, createKesiswaanReadPlan } = require("./kesiswaan-read-adapter");
 
 const identity = {
   subject: "9c859d0b-c7bd-4f49-9a44-6f19c6a4e9ad",
@@ -28,7 +28,12 @@ function plan(overrides = {}) {
   });
 }
 
-test("creates read-only wali kelas plan scoped to assigned classes", () => {
+test("policy allowlist mirrors real Kesiswaan read handlers, not visitor counters", () => {
+  assert.deepEqual(Object.keys(READ_POLICIES).sort(), ["dashboard", "eksekutif", "ringkasan", "walikelas"]);
+  assert.throws(() => plan({ operation: "stats", roles: ["komisi"] }), { code: "read_operation_not_allowed" });
+});
+
+test("creates wali kelas plan scoped only to assigned classes", () => {
   const result = plan();
   assert.equal(result.readOnly, true);
   assert.equal(result.scope.type, "assigned_classes");
@@ -36,16 +41,30 @@ test("creates read-only wali kelas plan scoped to assigned classes", () => {
   assert.equal(result.actor.subject, identity.subject);
 });
 
-test("allows executive roles only for aggregate and executive summaries", () => {
-  assert.equal(plan({ operation: "stats", roles: ["eksekutif"] }).scope.type, "aggregate");
-  assert.equal(plan({ operation: "eksekutif", roles: ["eksekutif"] }).scope.type, "executive_summary");
-  assert.throws(() => plan({ operation: "dashboard", roles: ["eksekutif"] }), { code: "kesiswaan_operation_forbidden" });
-  assert.throws(() => plan({ operation: "walikelas", roles: ["eksekutif"] }), { code: "kesiswaan_operation_forbidden" });
+test("commission and Kesiswaan roles retain all-class access for wali kelas handler", () => {
+  for (const role of ["komisi", "kesiswaan"]) {
+    const result = plan({ roles: [role], sourceAccount: { ...sourceAccount, kelas: [] } });
+    assert.equal(result.scope.type, "all_classes");
+    assert.deepEqual(result.scope.classes, []);
+  }
 });
 
-test("allows Kesiswaan staff workspace only to Kesiswaan or commission roles", () => {
-  assert.equal(plan({ operation: "dashboard", roles: ["kesiswaan"] }).scope.type, "kesiswaan_workspace");
-  assert.equal(plan({ operation: "dashboard", roles: ["komisi"] }).scope.type, "kesiswaan_workspace");
+test("executive endpoint is restricted to executive role only", () => {
+  assert.equal(plan({ operation: "eksekutif", roles: ["eksekutif"] }).scope.type, "executive_summary");
+  assert.throws(() => plan({ operation: "eksekutif", roles: ["komisi"] }), { code: "kesiswaan_operation_forbidden" });
+  assert.throws(() => plan({ operation: "eksekutif", roles: ["kesiswaan"] }), { code: "kesiswaan_operation_forbidden" });
+});
+
+test("sensitive ringkasan endpoint is restricted to commission role", () => {
+  assert.equal(plan({ operation: "ringkasan", roles: ["komisi"] }).scope.type, "sensitive_case_management");
+  assert.throws(() => plan({ operation: "ringkasan", roles: ["kesiswaan"] }), { code: "kesiswaan_operation_forbidden" });
+  assert.throws(() => plan({ operation: "ringkasan", roles: ["eksekutif"] }), { code: "kesiswaan_operation_forbidden" });
+});
+
+test("public dashboard aggregate remains available to every known source role", () => {
+  for (const role of ["komisi", "kesiswaan", "eksekutif", "walikelas"]) {
+    assert.equal(plan({ operation: "dashboard", roles: [role] }).scope.type, "public_aggregate");
+  }
 });
 
 test("rejects every non-GET request", () => {
@@ -69,12 +88,6 @@ test("rejects unsupported operations and unrecognized roles", () => {
   assert.throws(() => plan({ roles: ["guru"] }), { code: "kesiswaan_operation_forbidden" });
 });
 
-test("requires class scope for wali kelas", () => {
+test("requires assigned class scope for wali kelas accounts", () => {
   assert.throws(() => plan({ sourceAccount: { ...sourceAccount, kelas: [] } }), { code: "class_scope_missing" });
-});
-
-test("does not expand class scope for aggregate operations", () => {
-  const result = plan({ operation: "stats", roles: ["kesiswaan"] });
-  assert.equal(result.scope.type, "aggregate");
-  assert.deepEqual(result.scope.classes, []);
 });
