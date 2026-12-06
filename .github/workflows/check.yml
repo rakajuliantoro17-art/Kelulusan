@@ -262,6 +262,9 @@ jobs:
       - name: Run PINTUKU Akademik read adapter tests
         run: node --test src/shared/integration/akademik-read-adapter.test.js
 
+      - name: Run PINTUKU HUMAS read adapter tests
+        run: node --test src/shared/integration/humas-read-adapter.test.js
+
       - name: Run PINTUKU SARPRASIN read adapter tests
         run: node --test src/shared/integration/sarpras-read-adapter.test.js
 
