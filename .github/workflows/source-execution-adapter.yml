@@ -1,0 +1,38 @@
+name: Source Execution Adapter
+
+on:
+  push:
+    branches:
+      - feat/source-execution-adapter-registry
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  source-execution-adapter:
+    name: Verify Source Execution Adapter
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check Adapter Syntax
+        run: |
+          node --check src/shared/integration/source-execution-adapter.js
+          node --check src/shared/integration/source-execution-adapter.test.js
+      - name: Run Adapter Security Tests
+        run: node --test src/shared/integration/source-execution-adapter.test.js
+      - name: Run Existing Integration Tests
+        run: |
+          node --test src/shared/integration/gateway.test.js
+          node --test src/shared/integration/portal-read-model.test.js
+          node --test src/shared/integration/contract.test.js
+          node --test src/shared/integration/identity-resolver.test.js
+          node --test src/shared/integration/kesiswaan-read-adapter.test.js
+          node --test src/shared/integration/akademik-read-adapter.test.js
+          node --test src/shared/integration/sarpras-read-adapter.test.js
+          node --test src/shared/integration/tu-read-adapter.test.js
+          node --test src/shared/integration/humas-read-adapter.test.js
