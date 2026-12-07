@@ -1,0 +1,36 @@
+name: Identity Permission Registry
+
+on:
+  push:
+    branches:
+      - feat/identity-permission-registry
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  identity-permission-registry:
+    name: Verify Identity Permission Registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check Registry Syntax
+        run: |
+          node --check src/shared/integration/permission-registry.js
+          node --check src/shared/integration/permission-registry.test.js
+      - name: Run Registry Security Tests
+        run: node --test src/shared/integration/permission-registry.test.js
+      - name: Run Existing Integration Tests
+        run: |
+          node --test src/shared/integration/identity-resolver.test.js
+          node --test src/shared/integration/kesiswaan-read-adapter.test.js
+          node --test src/shared/integration/tu-read-adapter.test.js
+          node --test src/shared/integration/humas-read-adapter.test.js
+          node --test src/shared/integration/gateway.test.js
+          node --test src/shared/integration/portal-read-model.test.js
+          node --test src/shared/integration/source-execution-adapter.test.js
