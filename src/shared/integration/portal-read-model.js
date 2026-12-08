@@ -3,9 +3,7 @@
 const crypto = require("crypto");
 
 const READS = Object.freeze({
-  akademik: new Set(["announcements"]),
   kesiswaan: new Set(["dashboard", "ringkasan", "eksekutif", "walikelas"]),
-  sarpras: new Set(["public-summary"]),
   tu: new Set(["units"]),
   humas: new Set(["dashboard"])
 });
@@ -20,7 +18,9 @@ function modelError(code, status = 400) {
  * modules, operations, roles, classes, or filters.
  *
  * resolveDashboardReads(request) must authenticate the caller and derive the
- * permitted module operations from authoritative role/scope records.
+ * permitted private module operations from authoritative role/scope records.
+ * Public Akademik announcements and SARPRASIN public-summary are deliberately
+ * consumed from their existing direct public endpoints, not this read model.
  * gateway.handle() remains responsible for authenticating and authorizing each
  * source read again at its own boundary.
  */
