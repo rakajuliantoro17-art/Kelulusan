@@ -3,15 +3,11 @@
 const { createRequestContext, createSafeAuditMetadata, normalizeError } = require("./contract");
 const { resolveExternalIdentity, resolveSameProjectIdentity } = require("./identity-resolver");
 const { createKesiswaanReadPlan } = require("./kesiswaan-read-adapter");
-const { createAkademikReadPlan } = require("./akademik-read-adapter");
-const { createSarprasReadPlan } = require("./sarpras-read-adapter");
 const { createTuReadPlan } = require("./tu-read-adapter");
 const { createHumasReadPlan } = require("./humas-read-adapter");
 
 const OPERATIONS = Object.freeze({
-  akademik: new Set(["announcements"]),
   kesiswaan: new Set(["dashboard", "ringkasan", "eksekutif", "walikelas"]),
-  sarpras: new Set(["public-summary"]),
   tu: new Set(["units"]),
   humas: new Set(["dashboard"])
 });
@@ -23,8 +19,6 @@ function gatewayError(code, status = 400) {
 function buildReadPlan(source, operation, authz) {
   const common = { method: "GET", operation, identity: authz.identity };
   switch (source) {
-    case "akademik":
-      return createAkademikReadPlan(common);
     case "kesiswaan":
       return createKesiswaanReadPlan({
         ...common,
@@ -32,8 +26,6 @@ function buildReadPlan(source, operation, authz) {
         sourceAccount: authz.sourceAccount,
         roles: authz.roles
       });
-    case "sarpras":
-      return createSarprasReadPlan(common);
     case "tu":
       return createTuReadPlan({ ...common, sourceRoles: authz.sourceRoles });
     case "humas":
@@ -51,6 +43,9 @@ function buildReadPlan(source, operation, authz) {
  * identity links, active account and authoritative roles from trusted stores.
  * executeRead() must call only the source's existing read-only API. A sanitizer
  * is mandatory for every source before data can leave the gateway.
+ *
+ * Public Akademik announcements and SARPRASIN public-summary remain on their
+ * existing direct public endpoints and are intentionally outside this authenticated gateway.
  *
  * This module deliberately contains no database credentials, provider clients,
  * environment assumptions, or write/command/sync routes.

@@ -99,3 +99,20 @@ The following are still required:
 ## Release boundary
 
 This audit is documentation-only. It does not change application routes, runtime handlers, module UI, environment variables, provider credentials, database schema, RLS/grants, production records, or source enablement. No production deployment or cross-module data transfer is performed.
+
+
+## Architecture decision — public projections stay direct
+
+Decision recorded: **Option A**. Akademik `announcements` and SARPRASIN `public-summary` remain on their existing public source endpoints and are excluded from the authenticated Integration Gateway and Portal Read Model.
+
+Rationale:
+- Both source operations are intentionally public and already have narrow, source-owned projections.
+- Requiring external per-person identity links for these public reads would create a false authorization dependency.
+- Adding anonymous traffic to the authenticated gateway would require a separate public aggregation boundary, including anonymous rate limits, response-size controls, and abuse monitoring.
+- Keeping the paths separate avoids changing Kesiswaan's verified identity-link requirements or TU/HUMAS role enforcement.
+
+Implementation boundary:
+- The authenticated Gateway and Portal Read Model accept only private, authenticated module reads: Kesiswaan, TU, and HUMAS.
+- The permission registry continues to document Akademik and SARPRASIN's public projection policies as `public_direct_source`; this does not make them Gateway operations.
+- Existing public source routes are not modified by this change.
+- This is a routing boundary decision, not a claim that either source is connected to the live cross-module runtime.

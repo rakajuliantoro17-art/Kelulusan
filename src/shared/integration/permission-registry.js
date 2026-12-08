@@ -22,7 +22,7 @@ function freezePolicy(source, operation, identityMode, allowedRoles, scope, sour
 
 const POLICIES = Object.freeze({
   akademik: Object.freeze({
-    announcements: freezePolicy("akademik", "announcements", "verified_portal_identity", [], "published_announcements")
+    announcements: freezePolicy("akademik", "announcements", "public_direct_source", [], "published_announcements")
   }),
   kesiswaan: Object.freeze(Object.fromEntries(
     Object.entries(KESISWAAN_POLICIES).map(([operation, policy]) => [
@@ -31,7 +31,7 @@ const POLICIES = Object.freeze({
     ])
   )),
   sarpras: Object.freeze({
-    "public-summary": freezePolicy("sarpras", "public-summary", "verified_portal_identity", [], "published_public_aggregate")
+    "public-summary": freezePolicy("sarpras", "public-summary", "public_direct_source", [], "published_public_aggregate")
   }),
   tu: Object.freeze({
     units: freezePolicy("tu", "units", "same_project_supabase_identity", TU_ACCESS_ROLES, "active_unit_directory")
@@ -65,7 +65,7 @@ function getPermissionPolicy(input = {}) {
  */
 function checkPermissionPreconditions(input = {}) {
   const policy = getPermissionPolicy(input);
-  if (input.identityVerified !== true) {
+  if (policy.identityMode !== "public_direct_source" && input.identityVerified !== true) {
     throw permissionError("verified_identity_required", 401);
   }
 
@@ -82,7 +82,7 @@ function checkPermissionPreconditions(input = {}) {
     source: policy.source,
     operation: policy.operation,
     scope: policy.scope,
-    finalAuthorization: "source_module"
+    finalAuthorization: policy.identityMode === "public_direct_source" ? "source_endpoint" : "source_module"
   });
 }
 

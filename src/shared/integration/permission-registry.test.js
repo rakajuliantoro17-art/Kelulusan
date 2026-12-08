@@ -32,19 +32,34 @@ test("reuses the exact TU and HUMAS source adapter role lists", () => {
   ]);
 });
 
-test("requires verified identity even for policies without a module role list", () => {
+test("requires verified identity for authenticated module policies", () => {
   assert.throws(() => checkPermissionPreconditions({
-    source: "akademik", operation: "announcements", identityVerified: false
+    source: "humas", operation: "dashboard", identityVerified: false, sourceRoles: ["staff_humas"]
   }), { code: "verified_identity_required", status: 401 });
   assert.deepEqual(checkPermissionPreconditions({
-    source: "akademik", operation: "announcements", identityVerified: true
+    source: "humas", operation: "dashboard", identityVerified: true, sourceRoles: ["staff_humas"]
+  }), {
+    allowed: true,
+    source: "humas",
+    operation: "dashboard",
+    scope: "humas_dashboard_aggregate",
+    finalAuthorization: "source_module"
+  });
+});
+
+test("keeps public direct-source policies outside per-person identity checks", () => {
+  assert.deepEqual(checkPermissionPreconditions({
+    source: "akademik", operation: "announcements"
   }), {
     allowed: true,
     source: "akademik",
     operation: "announcements",
     scope: "published_announcements",
-    finalAuthorization: "source_module"
+    finalAuthorization: "source_endpoint"
   });
+  assert.equal(getPermissionPolicy({
+    source: "sarpras", operation: "public-summary"
+  }).identityMode, "public_direct_source");
 });
 
 test("rejects roles not authorized by the source-owned policy", () => {
