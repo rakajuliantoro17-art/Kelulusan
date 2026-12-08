@@ -12,7 +12,7 @@ test("aggregates only server-authorized reads and preserves per-module results",
   const calls = [];
   const model = createPortalReadModel({
     resolveDashboardReads: async () => [
-      { source: "akademik", operation: "announcements" },
+      { source: "tu", operation: "units" },
       { source: "humas", operation: "dashboard" }
     ],
     gateway: {
@@ -26,7 +26,7 @@ test("aggregates only server-authorized reads and preserves per-module results",
   assert.equal(result.status, 200);
   assert.equal(result.body.partial, false);
   assert.equal(result.body.availableModules, 2);
-  assert.deepEqual(Object.keys(result.body.modules).sort(), ["akademik", "humas"]);
+  assert.deepEqual(Object.keys(result.body.modules).sort(), ["humas", "tu"]);
   assert.equal(calls.length, 2);
   assert.equal(calls[0].body.correlationId, calls[1].body.correlationId);
   assert.equal(Object.hasOwn(calls[0].body, "role"), false);
@@ -36,20 +36,20 @@ test("aggregates only server-authorized reads and preserves per-module results",
 test("returns partial data when one authorized source is unavailable", async () => {
   const model = createPortalReadModel({
     resolveDashboardReads: async () => [
-      { source: "akademik", operation: "announcements" },
-      { source: "sarpras", operation: "public-summary" }
+      { source: "tu", operation: "units" },
+      { source: "humas", operation: "dashboard" }
     ],
     gateway: {
-      handle: async input => input.body.source === "akademik"
-        ? { status: 200, body: { ok: true, data: [{ judul: "Info" }] } }
+      handle: async input => input.body.source === "tu"
+        ? { status: 200, body: { ok: true, data: [{ nama: "Unit" }] } }
         : { status: 503, body: { ok: false, error: "source_unavailable" } }
     }
   });
   const result = await model.handle(request());
   assert.equal(result.status, 200);
   assert.equal(result.body.partial, true);
-  assert.equal(result.body.modules.akademik.status, "available");
-  assert.equal(result.body.modules.sarpras.status, "unavailable");
+  assert.equal(result.body.modules.tu.status, "available");
+  assert.equal(result.body.modules.humas.status, "unavailable");
 });
 
 test("does not let the browser select module reads", async () => {
@@ -69,7 +69,9 @@ test("rejects malformed, duplicate, and browser-extended authorization policies"
     [{ source: "humas", operation: "dashboard" }, { source: "humas", operation: "dashboard" }],
     [{ source: "tu", operation: "delete" }],
     [{ source: "tu", operation: "units", role: "principal" }],
-    [{ source: "unknown", operation: "dashboard" }]
+    [{ source: "unknown", operation: "dashboard" }],
+    [{ source: "akademik", operation: "announcements" }],
+    [{ source: "sarpras", operation: "public-summary" }]
   ]) {
     const model = createPortalReadModel({ gateway, resolveDashboardReads: async () => policy });
     const result = await model.handle(request());
