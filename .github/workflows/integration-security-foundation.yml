@@ -1,0 +1,26 @@
+name: Integration Security Foundation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/shared/integration/**"
+      - ".github/workflows/integration-security-foundation.yml"
+  push:
+    branches: [feat/integration-security-foundation-1-3]
+
+jobs:
+  security-foundation:
+    name: Verify Security Foundation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax checks
+        run: |
+          for file in src/shared/integration/*.js; do node --check "$file"; done
+      - name: Integration security tests
+        run: |
+          node --test src/shared/integration/*test.js
