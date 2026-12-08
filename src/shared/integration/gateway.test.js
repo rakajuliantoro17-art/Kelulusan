@@ -152,6 +152,7 @@ test("rejects construction without a sanitizer for every source", () => {
     loadAuthorizationContext: async () => ({}),
     executeRead: async () => ({}),
     sanitizers: {},
-    audit: async () => {}
+    audit: async () => {},
+    rateLimit: async () => ({ allowed: true })
   }), { code: "gateway_sanitizer_missing" });
 });
