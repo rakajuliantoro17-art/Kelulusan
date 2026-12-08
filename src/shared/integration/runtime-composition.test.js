@@ -41,6 +41,7 @@ function base(overrides = {}) {
       tu: sanitizeTuUnits,
       humas: sanitizeHumasDashboard
     },
+    rateLimit: async () => ({ allowed: true, retryAfterSeconds: 60 }),
     audit: async metadata => {
       assert.equal(metadata.source, "tu");
       assert.equal(metadata.status, "succeeded");
