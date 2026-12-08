@@ -34,7 +34,7 @@ function setup(overrides = {}) {
       calls.push({ source, operation, plan });
       return { data: { safe: true }, recordsSeen: 1 };
     },
-    sanitizers: Object.fromEntries(["akademik", "kesiswaan", "sarpras", "tu", "humas"].map(
+    sanitizers: Object.fromEntries(["kesiswaan", "tu", "humas"].map(
       source => [source, async data => ({ safe: data.safe === true })]
     )),
     audit: async metadata => { auditRows.push(metadata); },
@@ -78,6 +78,16 @@ test("fails closed when a source is disabled", async () => {
   assert.equal(calls.length, 0);
 });
 
+test("rejects public direct-source operations outside the authenticated gateway", async () => {
+  const { gateway, calls } = setup();
+  for (const [source, operation] of [["akademik", "announcements"], ["sarpras", "public-summary"]]) {
+    const result = await gateway.handle({ method: "POST", body: { source, operation } });
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error, "invalid_source");
+  }
+  assert.equal(calls.length, 0);
+});
+
 test("rejects unsupported operations before invoking source adapters", async () => {
   const { gateway, calls } = setup();
   const result = await gateway.handle({ method: "POST", body: { source: "tu", operation: "delete" } });
@@ -109,7 +119,7 @@ test("requires an exact verified external identity for Kesiswaan", async () => {
 test("sanitizes source data before returning it", async () => {
   const { gateway } = setup({
     executeRead: async () => ({ data: { safe: true, secret: "must-not-leak" }, recordsSeen: 1 }),
-    sanitizers: Object.fromEntries(["akademik", "kesiswaan", "sarpras", "tu", "humas"].map(
+    sanitizers: Object.fromEntries(["kesiswaan", "tu", "humas"].map(
       source => [source, async data => ({ safe: data.safe === true })]
     ))
   });
