@@ -47,6 +47,21 @@ test("requires verified identity even for policies without a module role list", 
   });
 });
 
+test("keeps public direct-source policies outside per-person identity checks", () => {
+  assert.deepEqual(checkPermissionPreconditions({
+    source: "akademik", operation: "announcements"
+  }), {
+    allowed: true,
+    source: "akademik",
+    operation: "announcements",
+    scope: "published_announcements",
+    finalAuthorization: "source_endpoint"
+  });
+  assert.equal(getPermissionPolicy({
+    source: "sarpras", operation: "public-summary"
+  }).identityMode, "public_direct_source");
+});
+
 test("rejects roles not authorized by the source-owned policy", () => {
   assert.throws(() => checkPermissionPreconditions({
     source: "tu", operation: "units", identityVerified: true, sourceRoles: ["guru"]
