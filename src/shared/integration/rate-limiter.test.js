@@ -10,7 +10,7 @@ test("fails closed when shared store or trusted key is unavailable",async()=>{
  const limit=createDistributedRateLimiter({keyForRequest:async()=>"x",consume:async()=>null});
  await assert.rejects(limit({source:"tu"}),{code:"rate_limit_store_unavailable"});
 });
-test("rejects invalid policy and missing dependencies",()=>{
+test("rejects invalid policy and missing dependencies",async()=>{
  assert.throws(()=>createDistributedRateLimiter({}),{code:"rate_limiter_dependencies_required"});
- assert.throws(()=>createDistributedRateLimiter({keyForRequest:async()=>"x",consume:async()=>({allowed:true}),limits:{tu:{limit:0,windowSeconds:2}}})({source:"tu"}),{code:"rate_limit_policy_invalid"});
+ const invalid=createDistributedRateLimiter({keyForRequest:async()=>"x",consume:async()=>({allowed:true}),limits:{tu:{limit:0,windowSeconds:2}}});\n await assert.rejects(invalid({source:"tu"}),{code:"rate_limit_policy_invalid"});
 });
