@@ -51,12 +51,12 @@ function buildReadPlan(source, operation, authz) {
  * environment assumptions, or write/command/sync routes.
  */
 function createIntegrationGateway(dependencies = {}) {
-  const { authenticate, loadAuthorizationContext, executeRead, sanitizers, audit } = dependencies;
+  const { authenticate, loadAuthorizationContext, executeRead, sanitizers, audit, rateLimit } = dependencies;
   if (typeof authenticate !== "function" ||
       typeof loadAuthorizationContext !== "function" ||
       typeof executeRead !== "function" ||
       !sanitizers || typeof sanitizers !== "object" ||
-      typeof audit !== "function") {
+      typeof audit !== "function" || typeof rateLimit !== "function") {
     throw gatewayError("gateway_dependencies_incomplete", 500);
   }
 
@@ -87,6 +87,15 @@ function createIntegrationGateway(dependencies = {}) {
       const operation = String(body.operation || "").trim().toLowerCase();
       if (!Object.hasOwn(OPERATIONS, source)) throw gatewayError("invalid_source");
       if (!OPERATIONS[source].has(operation)) throw gatewayError("read_operation_not_allowed", 403);
+
+      // Distributed rate limiting runs before authentication and must derive its
+      // key from trusted platform metadata, never a browser-supplied identity.
+      const limit = await rateLimit({ request, source, operation });
+      if (!limit || limit.allowed !== true) {
+        const error = gatewayError("rate_limit_exceeded", 429);
+        error.retryAfterSeconds = Number.isSafeInteger(limit && limit.retryAfterSeconds) ? limit.retryAfterSeconds : 60;
+        throw error;
+      }
 
       // Authentication is always performed by the server-side module verifier.
       const principal = await authenticate(request);
@@ -167,7 +176,8 @@ function createIntegrationGateway(dependencies = {}) {
           ok: false,
           requestId: context && context.requestId || null,
           correlationId: context && context.correlationId || null,
-          error: normalized.code
+          error: normalized.code,
+          ...(normalized.status === 429 && Number.isSafeInteger(error && error.retryAfterSeconds) ? { retryAfterSeconds: error.retryAfterSeconds } : {})
         })
       });
     }
