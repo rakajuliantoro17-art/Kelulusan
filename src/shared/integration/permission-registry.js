@@ -65,7 +65,7 @@ function getPermissionPolicy(input = {}) {
  */
 function checkPermissionPreconditions(input = {}) {
   const policy = getPermissionPolicy(input);
-  if (input.identityVerified !== true) {
+  if (policy.identityMode !== "public_direct_source" && input.identityVerified !== true) {
     throw permissionError("verified_identity_required", 401);
   }
 
@@ -82,7 +82,7 @@ function checkPermissionPreconditions(input = {}) {
     source: policy.source,
     operation: policy.operation,
     scope: policy.scope,
-    finalAuthorization: "source_module"
+    finalAuthorization: policy.identityMode === "public_direct_source" ? "source_endpoint" : "source_module"
   });
 }
 
