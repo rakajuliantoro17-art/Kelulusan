@@ -14,8 +14,12 @@ function count(value) {
   return value;
 }
 function decimal(value) {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw invalid();
+  if (typeof value !== "number" || !Number.isFinite(value)) throw invalid();
   return value;
+}
+function strings(value) {
+  if (!Array.isArray(value) || value.length > 500) throw invalid();
+  return Object.freeze(value.map(v=>text(v)));
 }
 function rows(value, project) {
   if (!Array.isArray(value) || value.length > 500) throw invalid();
@@ -44,7 +48,7 @@ function sanitizeDashboard(value) {
 function sanitizeExecutive(value) {
   const x = object(value), ringkas = object(x.ringkas);
   if (!Array.isArray(x.kpi) || !Array.isArray(x.tren) || !Array.isArray(x.distTingkat) ||
-      !Array.isArray(x.statusPembinaan) || !Array.isArray(x.kelasTeratas) ||
+      !x.statusPembinaan || typeof x.statusPembinaan !== "object" || Array.isArray(x.statusPembinaan) || !Array.isArray(x.kelasTeratas) ||
       !Array.isArray(x.jenisTeratas) || !Array.isArray(x.kategori)) throw invalid();
   return Object.freeze({
     ta:text(x.ta), hariIni:text(x.hariIni), jumlahSiswa:count(x.jumlahSiswa),
@@ -53,7 +57,7 @@ function sanitizeExecutive(value) {
     tren:Object.freeze(rows(x.tren,r=>Object.freeze({key:text(r.key),label:text(r.label),jumlah:count(r.jumlah),poin:count(r.poin)}))),
     distTingkat:Object.freeze(rows(x.distTingkat,r=>Object.freeze({label:text(r.label),warna:text(r.warna),jumlah:count(r.jumlah)}))),
     tanpaPelanggaran:count(x.tanpaPelanggaran),
-    statusPembinaan:Object.freeze(rows(x.statusPembinaan,r=>Object.freeze({status:text(r.status),jumlah:count(r.jumlah)}))),
+    statusPembinaan:Object.freeze(Object.fromEntries(Object.entries(x.statusPembinaan).map(([key,value])=>[text(key),count(value)]))),
     kelasTeratas:Object.freeze(rows(x.kelasTeratas,r=>Object.freeze({kelas:text(r.kelas),jumlah:count(r.jumlah),per100:decimal(r.per100)}))),
     jenisTeratas:Object.freeze(rows(x.jenisTeratas,r=>Object.freeze({jenis:text(r.jenis),jumlah:count(r.jumlah)}))),
     kategori:Object.freeze(rows(x.kategori,r=>Object.freeze({kategori:text(r.kategori),jumlah:count(r.jumlah)}))),
@@ -96,8 +100,8 @@ function sanitizeHomeroom(value) {
     ringkasan:text(x.ringkasan),
     jenisTeratas:Object.freeze(rows(x.jenisTeratas,r=>Object.freeze({jenis:text(r.jenis),jumlah:count(r.jumlah)}))),
     hariTerbanyak:x.hariTerbanyak===null?null:Object.freeze({hari:text(object(x.hariTerbanyak).hari),jumlah:count(x.hariTerbanyak.jumlah)}),
-    perhatian:Object.freeze(rows(x.perhatian,r=>Object.freeze({nis:text(r.nis),nama:text(r.nama),poin:count(r.poin),tingkat:text(r.tingkat),poinMinggu:count(r.poinMinggu),level:count(r.level),alasan:Object.freeze(rows(r.alasan,v=>text(v))),saran:Object.freeze(rows(r.saran,v=>text(v)))}))),
-    apresiasi:Object.freeze({jumlah:count(apresiasi.jumlah),nama:Object.freeze(rows(apresiasi.nama,v=>text(v)))}),
+    perhatian:Object.freeze(rows(x.perhatian,r=>Object.freeze({nis:text(r.nis),nama:text(r.nama),poin:count(r.poin),tingkat:text(r.tingkat),poinMinggu:count(r.poinMinggu),level:count(r.level),alasan:strings(r.alasan),saran:strings(r.saran)}))),
+    apresiasi:Object.freeze({jumlah:count(apresiasi.jumlah),nama:strings(apresiasi.nama)}),
     aturan:Object.freeze({sisaMendekati:count(aturan.sisaMendekati),ulangMin:count(aturan.ulangMin),lonjakanPoin:count(aturan.lonjakanPoin)})
   });
 }
