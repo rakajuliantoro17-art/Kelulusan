@@ -25,13 +25,14 @@ function createIntegrationRuntime(dependencies = {}) {
     handlers,
     sanitizers,
     audit,
+    rateLimit,
     resolveDashboardReads,
     timeoutMs
   } = dependencies;
 
   if (typeof authenticate !== "function" ||
       typeof loadAuthorizationContext !== "function" ||
-      typeof audit !== "function" ||
+      typeof audit !== "function" || typeof rateLimit !== "function" ||
       typeof resolveDashboardReads !== "function") {
     throw runtimeError("runtime_dependencies_incomplete");
   }
@@ -52,7 +53,8 @@ function createIntegrationRuntime(dependencies = {}) {
     loadAuthorizationContext,
     executeRead: input => sourceExecution.execute(input),
     sanitizers,
-    audit
+    audit,
+    rateLimit
   });
 
   const portalReadModel = createPortalReadModel({

@@ -88,6 +88,15 @@ function normalizeError(error) {
   const code = String(error && error.code || "");
   const known = {
     unauthenticated: [401, "unauthenticated"],
+    rate_limit_exceeded: [429, "rate_limit_exceeded"],
+    rate_limit_store_unavailable: [503, "source_unavailable"],
+    rate_limit_key_unavailable: [503, "source_unavailable"],
+    authorization_dependencies_incomplete: [500, "integration_internal_error"],
+    source_roles_unavailable: [503, "source_unavailable"],
+    source_role_not_allowed: [403, "forbidden"],
+    invalid_authenticated_subject: [401, "unauthenticated"],
+    kesiswaan_projection_invalid: [502, "source_response_invalid"],
+    audit_metadata_invalid: [503, "source_unavailable"],
     forbidden: [403, "forbidden"],
     invalid_request: [400, "invalid_request"],
     invalid_source: [400, "invalid_source"],

@@ -38,6 +38,7 @@ function setup(overrides = {}) {
       source => [source, async data => ({ safe: data.safe === true })]
     )),
     audit: async metadata => { auditRows.push(metadata); },
+    rateLimit: async () => ({ allowed: true, retryAfterSeconds: 60 }),
     ...overrides
   };
   return { gateway: createIntegrationGateway(dependencies), auditRows, calls };
@@ -53,6 +54,15 @@ test("routes a permitted HUMAS read through authenticated identity and source ro
   assert.equal(auditRows.length, 1);
   assert.equal(auditRows[0].status, "succeeded");
   assert.equal(Object.hasOwn(auditRows[0], "subject"), false);
+});
+
+test("rate limits before authentication and fails closed on store errors", async () => {
+  let authCalls=0;
+  const limited=setup({rateLimit:async()=>({allowed:false,retryAfterSeconds:23}),authenticate:async()=>{authCalls++;return {authenticated:true,userId};}});
+  const result=await limited.gateway.handle({method:"POST",body:{source:"humas",operation:"dashboard"}});
+  assert.equal(result.status,429);assert.equal(result.body.retryAfterSeconds,23);assert.equal(authCalls,0);
+  const unavailable=setup({rateLimit:async()=>{throw Object.assign(new Error("private"),{code:"rate_limit_store_unavailable"});}});
+  assert.equal((await unavailable.gateway.handle({method:"POST",body:{source:"humas",operation:"dashboard"}})).status,503);
 });
 
 test("rejects non-POST and unknown request fields", async () => {
@@ -142,6 +152,7 @@ test("rejects construction without a sanitizer for every source", () => {
     loadAuthorizationContext: async () => ({}),
     executeRead: async () => ({}),
     sanitizers: {},
-    audit: async () => {}
+    audit: async () => {},
+    rateLimit: async () => ({ allowed: true })
   }), { code: "gateway_sanitizer_missing" });
 });
