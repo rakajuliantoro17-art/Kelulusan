@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createIntegrationRuntime } = require("./runtime-composition");
 const { sanitizeTuUnits } = require("./tu-read-adapter");
+const { sanitizeKesiswaanRead } = require("./kesiswaan-read-sanitizer");
 const { sanitizeHumasDashboard } = require("./humas-read-adapter");
 
 const USER_ID = "9c859d0b-c7bd-4f49-9a44-6f19c6a4e9ad";
@@ -37,7 +38,7 @@ function base(overrides = {}) {
       }
     },
     sanitizers: {
-      kesiswaan: async data => data,
+      kesiswaan: sanitizeKesiswaanRead,
       tu: sanitizeTuUnits,
       humas: sanitizeHumasDashboard
     },
