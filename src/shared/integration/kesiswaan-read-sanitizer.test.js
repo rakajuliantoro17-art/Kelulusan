@@ -7,7 +7,7 @@ test("dashboard projection strips mode and unknown fields",()=>{
  assert.equal(out.kpi.total,3);assert.equal("mode" in out,false);assert.equal("private" in out.kpi,false);
 });
 test("executive projection contains aggregates only",()=>{
- const out=sanitizeKesiswaanRead({ta:"2026/2027",hariIni:"2026-12-08",jumlahSiswa:10,ringkas:{totalPelanggaran:1,totalPoin:2,siswaMelanggar:1,bulanIni:1,bulanLaluSdTgl:0,suratTerkirim:0,perluTindakLanjut:0,ditangani:0},kpi:[],tren:[],distTingkat:[],tanpaPelanggaran:9,statusPembinaan:[],kelasTeratas:[],jenisTeratas:[],kategori:[],private:"secret"},{operation:"eksekutif"});
+ const out=sanitizeKesiswaanRead({ta:"2026/2027",hariIni:"2026-12-08",jumlahSiswa:10,ringkas:{totalPelanggaran:1,totalPoin:2,siswaMelanggar:1,bulanIni:1,bulanLaluSdTgl:0,suratTerkirim:0,perluTindakLanjut:0,ditangani:0},kpi:[],tren:[],distTingkat:[],tanpaPelanggaran:9,statusPembinaan:{Belum:0,"Surat dikirim":0,Dipanggil:0,Selesai:0},kelasTeratas:[],jenisTeratas:[],kategori:[],private:"secret"},{operation:"eksekutif"});
  assert.equal(out.jumlahSiswa,10);assert.equal("private" in out,false);
 });
 test("wali kelas projection preserves assigned-class student recommendations but drops unknown data",()=>{
