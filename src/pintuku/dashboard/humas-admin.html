@@ -29,7 +29,7 @@
     <details class="ha-nav-group" open><summary><span class="ha-nav-ico">▤</span><span>Administrasi</span><i>⌄</i></summary><a href="/humas/proposal">Proposal & Sponsorship</a><a href="#services">Layanan Publik</a></details>
     <details class="ha-nav-group"><summary><span class="ha-nav-ico">◉</span><span>Komunikasi</span><i>⌄</i></summary><a href="#services">Publikasi</a><a href="#services">Dokumentasi</a></details>
     <details class="ha-nav-group"><summary><span class="ha-nav-ico">♧</span><span>Alumni</span><i>⌄</i></summary><a href="/humas/alumni">Tracer Study</a></details>
-    <details class="ha-nav-group" open><summary><span class="ha-nav-ico">♙</span><span>Manajemen</span><i>⌄</i></summary><a href="#users">Persetujuan Akun</a><a href="#users">Pengguna & Hak Akses</a></details>
+    <details class="ha-nav-group" open><summary><span class="ha-nav-ico">♙</span><span>Manajemen</span><i>⌄</i></summary><a href="#account-review">Persetujuan Akun</a><a href="#users">Pengguna & Hak Akses</a></details>
     <details class="ha-nav-group"><summary><span class="ha-nav-ico">▥</span><span>Pelaporan</span><i>⌄</i></summary><a href="#reports">Laporan</a></details>
     <details class="ha-nav-group"><summary><span class="ha-nav-ico">⚙</span><span>Sistem</span><i>⌄</i></summary><a href="#activity">Log Aktivitas</a></details>
   </nav>
@@ -78,13 +78,22 @@
         <div class="ha-table-scroll"><table class="ha-data-table"><thead><tr><th>IDENTITAS PENGGUNA</th><th>JENIS AKUN</th><th>KONTAK</th><th>ASAL / ORGANISASI</th><th>TANGGAL DAFTAR</th><th>KEPUTUSAN</th></tr></thead><tbody id="haReviewRows"><tr><td colspan="6"><div class="ha-table-empty"><b>Memuat antrean akun...</b><span>Data ditampilkan setelah otorisasi server berhasil.</span></div></td></tr></tbody></table></div>
         <div class="ha-table-footer"><span id="haReviewSummary">0 akun menunggu peninjauan</span><span>Keputusan tersimpan melalui audit server</span></div>
       </div>
+      <dialog id="haReviewDecisionDialog" class="ha-review-dialog">
+        <form id="haReviewDecisionForm">
+          <div class="ha-review-dialog-head"><div><span class="ha-eyebrow">AUDIT KEPUTUSAN</span><h3 id="haReviewDecisionTitle">Tinjau akun eksternal</h3></div><button type="button" id="haReviewDecisionClose" class="ha-review-secondary" aria-label="Tutup dialog">Tutup</button></div>
+          <p id="haReviewDecisionDescription" class="ha-review-dialog-copy">Keputusan akan disimpan oleh server dan dicatat dalam riwayat audit.</p>
+          <label class="ha-review-dialog-label" for="haReviewDecisionNote">Catatan peninjauan (opsional)</label>
+          <textarea id="haReviewDecisionNote" maxlength="1000" rows="4" placeholder="Tuliskan alasan atau catatan pemeriksaan..."></textarea>
+          <div class="ha-review-dialog-actions"><button type="button" id="haReviewDecisionCancel" class="ha-review-secondary">Batal</button><button type="submit" id="haReviewDecisionSubmit" class="ha-review-primary">Konfirmasi keputusan</button></div>
+        </form>
+      </dialog>
     </section>
     <section class="ha-lower-grid" id="reports">
       <article class="ha-panel" id="users"><div class="ha-panel-head"><div><h2>Pengguna & hak akses</h2><p>Pengelolaan role internal dan akun staf HUMAS.</p></div></div><div class="ha-info-row"><span class="ha-info-icon">♙</span><div><b>Kontrol akses berbasis peran</b><small>Staff HUMAS, Wakasek HUMAS, Kepala Sekolah, dan Admin HUMAS.</small></div><span class="ha-soon">Backend belum aktif</span></div></article>
       <article class="ha-panel" id="activity"><div class="ha-panel-head"><div><h2>Aktivitas administrasi</h2><p>Jejak audit untuk keputusan dan perubahan data.</p></div><a href="#activity">Lihat log</a></div><div class="ha-empty-state compact"><span class="ha-empty-icon">◷</span><b>Belum ada log aktivitas dimuat</b><small>Audit trail akan diisi dari catatan server.</small></div></article>
     </section>
     <section class="ha-panel ha-section-panel" id="services"><div class="ha-panel-head"><div><h2>Akses modul layanan</h2><p>Pintasan ke modul administrasi HUMAS.</p></div></div><div class="ha-module-grid"><a href="/humas/kemitraan"><span>◇</span><b>Kemitraan & MoU</b><small>Direktori mitra dan dokumen kerja sama</small><i>Buka modul →</i></a><a href="/humas/proposal"><span>▤</span><b>Proposal & Sponsorship</b><small>Penerimaan dan tindak lanjut proposal</small><i>Buka modul →</i></a><a href="/humas/alumni"><span>♧</span><b>Tracer Study Alumni</b><small>Direktori dan data lulusan</small><i>Buka modul →</i></a><a href="#reports"><span>▥</span><b>Pelaporan HUMAS</b><small>Rekap kegiatan dan layanan</small><i>Tahap berikutnya →</i></a></div></section>
-    <footer class="ha-footer"><span>PINTUKU · SMAN 1 Sooko Mojokerto</span><span>HUMAS Management Workspace · UI Preview</span></footer>
+    <footer class="ha-footer"><span>PINTUKU · SMAN 1 Sooko Mojokerto</span><span>HUMAS Management Workspace · Pengembangan bertahap</span></footer>
   </div>
 </main>
 </div>
