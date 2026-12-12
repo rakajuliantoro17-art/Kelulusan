@@ -12,6 +12,7 @@ test("HUMAS reviewer workspace is authenticated and wired to the server review A
  assert.ok(html.includes('id="haReviewLoginForm"'));
  assert.ok(html.includes('id="haReviewWorkspace" hidden'));
  assert.ok(html.includes('id="haReviewRows"'));
+ assert.ok(html.includes('id="haKpiPendingAccounts"'));
  assert.ok(html.includes('id="haReviewRefresh"'));
  assert.ok(html.includes('id="haReviewDecisionDialog"'));
  assert.ok(html.includes('id="haReviewDecisionForm"'));
