@@ -276,3 +276,21 @@ html[data-theme="dark"] .ha-avatar{background:rgba(105,158,208,.18);color:#b8dcf
 @supports not (backdrop-filter:blur(1px)){
   .ha-sidebar,.ha-header,.ha-stat-card,.ha-panel,.ha-review-login-form{background:var(--ha-surface)}
 }
+
+
+.ha-review-dialog{
+  width:min(520px,calc(100vw - 28px));max-width:none;padding:0;overflow:hidden;
+  border:1px solid var(--ha-glass-edge);border-radius:22px;
+  background:var(--ha-glass-panel-strong);color:var(--ha-ink);
+  box-shadow:0 28px 90px rgba(0,0,0,.30),inset 0 1px var(--ha-glass-highlight);
+  -webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);
+}
+.ha-review-dialog::backdrop{background:rgba(4,12,23,.52);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.ha-review-dialog form{padding:22px}
+.ha-review-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ha-review-dialog-head h3{margin:6px 0 0;color:var(--ha-ink);font-size:17px}
+.ha-review-dialog-copy{margin:14px 0;color:var(--ha-muted);font-size:11px;line-height:1.7}
+.ha-review-dialog-label{display:block;margin:12px 0 7px;color:var(--ha-muted);font-size:10px;font-weight:700}
+.ha-review-dialog textarea{width:100%;resize:vertical;min-height:100px;padding:11px 12px;border:1px solid var(--ha-glass-edge);border-radius:12px;background:var(--ha-glass-panel);color:var(--ha-ink);font:inherit;font-size:11px;line-height:1.6}
+.ha-review-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+@media(max-width:520px){.ha-review-dialog form{padding:17px}.ha-review-dialog-actions>*{flex:1}}
