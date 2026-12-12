@@ -22,7 +22,7 @@ async function request(url,options={}){
 }
 function bearer(req){
   const value=req.headers&&req.headers.authorization;
-  const match=typeof value==="string"?value.match(/^Bearer\\s+([^\\s]+)$/i):null;
+  const match=typeof value==="string"?value.match(/^Bearer\s+([^\s]+)$/i):null;
   return match?match[1]:null;
 }
 function bodyOf(req){return req.body&&typeof req.body==="object"&&!Array.isArray(req.body)?req.body:{};}
@@ -30,7 +30,7 @@ function str(value,max=250){return typeof value==="string"?value.trim().slice(0,
 async function authenticate(c,token){
   const {response,body}=await request(c.baseUrl+"/auth/v1/user",{headers:{apikey:c.publishableKey,Authorization:"Bearer "+token,Accept:"application/json"}});
   if(response.status===401||response.status===403)return{ok:false,status:401};
-  if(!response.ok||!body||typeof body.id!=="string"||! /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.id))return{ok:false,status:502};
+  if(!response.ok||!body||typeof body.id!=="string"||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id))return{ok:false,status:502};
   return{ok:true,user:{id:body.id,email:typeof body.email==="string"?body.email:null}};
 }
 function adminHeaders(c,profile=true){
