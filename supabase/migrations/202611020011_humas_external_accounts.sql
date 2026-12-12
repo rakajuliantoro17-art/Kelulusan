@@ -1,5 +1,6 @@
 -- PINTUKU HUMAS — self-service external accounts and profile onboarding.
--- Internal HUMAS roles remain separately provisioned and are never self-assignable.
+-- Profile completeness is separate from access approval. Public users cannot
+-- assign roles or alter access/review decisions.
 
 create table if not exists humas.external_profiles (
  user_id uuid primary key references auth.users(id) on delete cascade,
@@ -15,16 +16,19 @@ create table if not exists humas.external_profiles (
  purpose text,
  consent_terms boolean not null check(consent_terms=true),
  consent_recorded_at timestamptz not null default now(),
- profile_status text not null default 'complete' check(profile_status in('complete','verified','rejected')),
+ profile_status text not null default 'complete' check(profile_status in('complete')),
+ access_status text not null default 'pending_review' check(access_status in('pending_review','approved','rejected')),
  reviewed_at timestamptz,
  reviewed_by uuid references auth.users(id) on delete set null,
  review_note text,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  check(account_type='alumni' or graduation_year is null),
- check(account_type not in('partner','committee') or nullif(btrim(organization_name),'') is not null)
+ check(account_type not in('partner','committee') or nullif(btrim(organization_name),'') is not null),
+ check((access_status='pending_review' and reviewed_at is null and reviewed_by is null)
+    or (access_status in('approved','rejected') and reviewed_at is not null and reviewed_by is not null))
 );
-create index if not exists external_profiles_status_created_idx on humas.external_profiles(profile_status,created_at desc);
+create index if not exists external_profiles_access_created_idx on humas.external_profiles(access_status,created_at desc);
 alter table humas.external_profiles enable row level security;
 revoke all on table humas.external_profiles from public,anon,authenticated,service_role;
 grant select,insert,update on table humas.external_profiles to service_role;
@@ -53,31 +57,28 @@ begin
  end if;
  insert into humas.external_profiles as existing(
   user_id,account_type,full_name,phone,school_relationship,graduation_year,organization_name,
-  organization_role,city,province,purpose,consent_terms,consent_recorded_at,profile_status,updated_at
+  organization_role,city,province,purpose,consent_terms,consent_recorded_at,profile_status,access_status,updated_at
  ) values(
   p_user_id,p_payload->>'account_type',pg_catalog.btrim(p_payload->>'full_name'),pg_catalog.btrim(p_payload->>'phone'),
   nullif(pg_catalog.btrim(p_payload->>'school_relationship'),''),v_year,
-  nullif(pg_catalog.btrim(p_payload->>'organization_name'),''),nullif(pg_catalog.btrim(p_payload->>'organization_role'),''),
-  nullif(pg_catalog.btrim(p_payload->>'city'),''),nullif(pg_catalog.btrim(p_payload->>'province'),''),
-  nullif(pg_catalog.btrim(p_payload->>'purpose'),''),true,now(),'complete',now()
+  nullif(pg_catalog.btrim(p_payload->>'organization_name'),''),nullif(pg_catalog.btrim(p_payload->>'organization_role'), ''),
+  nullif(pg_catalog.btrim(p_payload->>'city'),''),nullif(pg_catalog.btrim(p_payload->>'province'), ''),
+  nullif(pg_catalog.btrim(p_payload->>'purpose'),''),true,now(),'complete','pending_review',now()
  )
  on conflict(user_id) do update set
   account_type=excluded.account_type,full_name=excluded.full_name,phone=excluded.phone,
   school_relationship=excluded.school_relationship,graduation_year=excluded.graduation_year,
   organization_name=excluded.organization_name,organization_role=excluded.organization_role,
   city=excluded.city,province=excluded.province,purpose=excluded.purpose,
-  consent_terms=true,consent_recorded_at=now(),
-  profile_status=case when existing.profile_status in('verified','rejected') then 'complete' else existing.profile_status end,
-  reviewed_at=case when existing.profile_status in('verified','rejected') then null else existing.reviewed_at end,
-  reviewed_by=case when existing.profile_status in('verified','rejected') then null else existing.reviewed_by end,
-  updated_at=now()
+  consent_terms=true,consent_recorded_at=now(),profile_status='complete',updated_at=now()
  returning * into v_row;
  return pg_catalog.jsonb_build_object(
   'user_id',v_row.user_id,'account_type',v_row.account_type,'full_name',v_row.full_name,
   'phone',v_row.phone,'school_relationship',v_row.school_relationship,'graduation_year',v_row.graduation_year,
   'organization_name',v_row.organization_name,'organization_role',v_row.organization_role,
   'city',v_row.city,'province',v_row.province,'purpose',v_row.purpose,
-  'profile_status',v_row.profile_status,'created_at',v_row.created_at,'updated_at',v_row.updated_at
+  'profile_status',v_row.profile_status,'access_status',v_row.access_status,
+  'created_at',v_row.created_at,'updated_at',v_row.updated_at
  );
 end;
 $$;
