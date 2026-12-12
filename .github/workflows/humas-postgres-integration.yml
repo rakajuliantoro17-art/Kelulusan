@@ -12,13 +12,17 @@ on:
       - "src/server/api/humas.js"
       - "src/server/api/humas-account.js"
       - "src/server/api/humas-alumni-public.js"
-      - "src/server/api/humas-account.js"
   pull_request:
     paths:
       - "src/humas/supabase/migrations/**"
       - "src/humas/tests/humas-*.sql"
       - "src/humas/tests/humas-*.test.js"
       - "src/server/api/humas.js"
+      - "src/server/api/humas-account.js"
+      - "src/pintuku/dashboard/humas-admin.html"
+      - "src/pintuku/assets/js/humas-admin.js"
+      - "src/pintuku/assets/css/humas-admin-refine.css"
+      - "src/pintuku/assets/js/portal-settings.js"
 
 jobs:
   postgres-integration:
