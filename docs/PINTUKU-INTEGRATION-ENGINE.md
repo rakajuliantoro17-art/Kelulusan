@@ -332,3 +332,16 @@ Added `src/shared/integration/humas-read-adapter.js`:
 - All other HUMAS operations and writes are excluded.
 
 The adapter is a pure policy/sanitizer, not a route and not a database client. Runtime wiring remains blocked until the Supabase HUMAS schema, migration state, grants, RLS, and active role registry can be verified. HUMAS source migrations remain source files only; no production DDL or data changes are performed here.
+
+
+## 20. Stage 2 — private HTTP boundary adapter
+
+Merged in PR #64:
+- `src/shared/integration/http-handler.js` provides a framework-neutral Node/Vercel HTTP adapter around the existing Gateway.
+- Accepts POST requests with `application/json` only; rejects other methods and content types before Gateway execution.
+- Enforces a configurable payload cap (default 16 KiB; allowed configuration 1 KiB–1 MiB), validates JSON object bodies, and returns normalized errors without leaking exception details.
+- Applies `Cache-Control: private, no-store, max-age=0`, `Pragma: no-cache`, `Expires: 0`, JSON content type, `nosniff`, `no-referrer`, and `Vary: Authorization, Cookie` on every response.
+- Passes only platform request metadata separately from the browser body to the Gateway. Browser-supplied role/scope remains rejected by Gateway contracts.
+- Dedicated Node 24 tests cover method/content type, malformed and absent bodies, body-size limits, safe errors, response headers, and dependency validation.
+
+**Important boundary:** this is an injectable HTTP adapter only. PR #64 did not add an `api/` route, production dependency composition, source handler, credential, or source activation. The platform must supply a parsed body. A production route remains blocked until trusted authentication/context readers, verified source registries, real source handlers, distributed rate limiting, durable audit, and all production release gates are independently verified.

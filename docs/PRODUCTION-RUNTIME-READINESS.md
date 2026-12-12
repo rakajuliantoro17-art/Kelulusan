@@ -49,3 +49,12 @@ This is a source/deployment configuration audit only. The connected Supabase pro
 - A green dashboard indicator is not proof of database connectivity.
 - A migration file in `main` is not proof of a hosted migration.
 - No production integration source is considered enabled by this audit.
+
+
+## Follow-up after PR #64
+
+- Main includes PR #64's tested private HTTP boundary adapter. The adapter enforces POST/JSON, a bounded request body, normalized errors, and private no-store/security headers.
+- The adapter is not mounted under `api/`; no new production endpoint or source has been activated.
+- The HTTP-boundary and Gateway security test jobs passed on PR #64. Post-merge integrated-project and Vercel checks are tracked separately; a READY deployment is not evidence of Supabase connectivity.
+- The remaining production blockers are unchanged: correct Vercel environment scope and server-side Supabase configuration, a successful read-only production schema/RLS/grants/RPC/role inventory, verified TU/HUMAS role rows, concrete authenticated source handlers, atomic shared-store rate limiting, and durable audit.
+- No production database, environment variable, role, secret, or source state was changed.
