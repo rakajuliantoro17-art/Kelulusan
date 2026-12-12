@@ -1,7 +1,8 @@
 # HUMAS External Account Governance — Integration Contract
 
-Status: **review workflow implemented on feature branch; awaiting CI and isolated PostgreSQL verification**  
-Branch: `feat/humas-external-account-review-governance`  
+Status: **review workflow merged to main; Liquid Glass reviewer UI is on a follow-up feature branch**  
+Backend merge: `57c8c64`  
+UI branch: `feat/humas-liquid-glass-review-workspace`  
 Production database changes: **none**  
 Production activation: **none**
 
@@ -35,13 +36,15 @@ This increment adds a separately authorized review queue and approve/reject work
 - No automatic role provisioning or synchronization.
 - No migration is applied to hosted Supabase; no secret or environment variable is changed.
 - No public OAuth/signup activation is enabled.
-- No HUMAS reviewer UI is activated in this increment. The previously requested Liquid Glass Dark/Light treatment remains the UI direction for the later HUMAS UI stage.
+- Reviewer UI now reuses the existing HUMAS Auth session, calls the dedicated server API, and never submits reviewer identity or role from the browser.
+- The admin workspace uses the shared PINTUKU theme preference and Liquid Glass surfaces in Light and Dark modes.
+- The UI does not grant authority: the database RPC remains the source of truth for reviewer roles and decision eligibility.
 - No production API activation is claimed until the hosted schema and deployment configuration are verified.
 
-## Required verification before production
+## Verification and production boundary
 
-1. GitHub Actions PostgreSQL integration applies the migration in an isolated database.
-2. API tests verify reviewer identity binding, malformed input rejection, and authorization error handling.
-3. PostgreSQL tests verify role checks, self-review denial, pending-only decisions, audit insertion, and append-only behavior.
-4. Verify schema exposure, RLS, grants, role assignments, and RPC privileges against a development Supabase project.
-5. Obtain explicit approval before any hosted database migration or production activation.
+- Backend PR #60 is merged. PostgreSQL migration, transactional tests, RLS/privilege tests, API tests, and Project Check passed in GitHub Actions.
+- The follow-up reviewer UI is being validated separately on its feature branch.
+- The migration is still source-only; it has not been applied to hosted Supabase.
+- Before production reviewer actions can succeed, verify schema exposure, RLS, grants, role assignments, and RPC privileges against a development Supabase project.
+- Obtain explicit approval before any hosted database migration, role provisioning, or public account activation.
