@@ -15,8 +15,9 @@ pages/absensi-scan.html:
 CHANGELOG (v1.2.0):
 - Tombol Cetak sekarang TIDAK mencetak tampilan layar. Yang
   dicetak adalah lembar kartu absen (format kartu pelajar,
-  54 x 85,6 mm, 9 kartu per lembar A4) berisi: header
-  "KARTU ABSEN SISWA", nama siswa, dan QR code. Hanya siswa
+  85,6 x 54 mm landscape, 10 kartu per lembar A4) sama dengan
+  kartu pelajar menu wali kelas Kesiswaan: kop sekolah, foto,
+  nama, kelas, NIS, dan QR code. Hanya siswa
   yang sedang tampil (hasil pencarian) yang dicetak, jadi
   ketik mis. "X 1" di kolom cari untuk mencetak satu kelas.
 - QR untuk cetak dibuat beresolusi tinggi (512 px) agar tajam
@@ -36,9 +37,10 @@ CHANGELOG (v1.1.0):
 (function () {
 
     const QR_FALLBACK_SRC = "/akademik/js/vendor/qrcode.min.js";
-    const LOGO_SRC = "//assets/shared/logos/sman1-sooko.png";
+    const LOGO_SRC = "/assets/shared/logos/sman1-sooko.png";
+    const LOGO_JATIM_SRC = "/assets/kesiswaan/logos/jatim-transparan.png";
     const BATCH_SIZE = 40;
-    const CARDS_PER_PAGE = 9;           // 3 x 3 di A4
+    const CARDS_PER_PAGE = 10;          // 2 x 5 di A4 (kartu landscape 85,6 x 54 mm)
     const PRINT_QR_SIZE = 512;          // px, tajam untuk cetak
 
     const grid = document.getElementById("absensiAdminGrid");
@@ -282,9 +284,9 @@ CHANGELOG (v1.1.0):
     }
 
     /* ==========================================
-       CETAK: LEMBAR KARTU ABSEN
-       Ukuran kartu 54 x 85,6 mm (CR80 portrait), 3 x 3
-       per lembar A4. Hanya nama + QR (tanpa NIS/kelas).
+       CETAK: KARTU PELAJAR (sama dengan menu wali kelas Kesiswaan)
+       Ukuran CR80 landscape 85,6 x 54 mm, 2 x 5 per lembar A4.
+       Isi: kop sekolah, foto, nama, kelas, NIS, QR (SSK2).
     ========================================== */
 
     const PRINT_STYLE_ID = "absensiPrintStyle";
@@ -310,136 +312,76 @@ CHANGELOG (v1.1.0):
                 box-sizing: border-box;
             }
 
-            #${PRINT_SHEET_ID} {
-                --k-ungu: #3b1a8c;
-                --k-ungu2: #6d2fc4;
-                --k-pink: #e0338a;
-                --k-ink: #2b1466;
-                font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif;
-            }
+            #${PRINT_SHEET_ID} { font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Arial, sans-serif; color: #10223a; }
 
             #${PRINT_SHEET_ID} .k-page {
                 width: 210mm;
                 height: 297mm;
-                padding: 16mm 20mm 0;
+                padding: 12mm 16mm 0;
                 display: grid;
-                grid-template-columns: repeat(3, 54mm);
-                grid-auto-rows: 85.6mm;
-                gap: 4mm;
+                grid-template-columns: repeat(2, 85.6mm);
+                grid-auto-rows: 54mm;
+                gap: 4mm 4.8mm;
                 align-content: start;
                 break-after: page;
                 page-break-after: always;
                 overflow: hidden;
             }
 
-            #${PRINT_SHEET_ID} .k-page:last-child {
-                break-after: auto;
-                page-break-after: auto;
-            }
+            #${PRINT_SHEET_ID} .k-page:last-child { break-after: auto; page-break-after: auto; }
 
             #${PRINT_SHEET_ID} .k-card {
-                position: relative;
-                width: 54mm;
-                height: 85.6mm;
+                display: flex;
+                flex-direction: column;
+                width: 85.6mm;
+                height: 54mm;
                 overflow: hidden;
                 background: #fff;
-                border: 0.2mm solid #b9b3c9;
+                border: 0.2mm solid #c5d2e0;
                 border-radius: 3mm;
+                break-inside: avoid;
             }
 
-            #${PRINT_SHEET_ID} .k-head {
-                position: relative;
-                height: 20mm;
-                background: linear-gradient(135deg, var(--k-ungu) 0%, var(--k-ungu2) 100%);
-                border-radius: 0 0 50% 50% / 0 0 7mm 7mm;
-                box-shadow: 0 0.9mm 0 var(--k-pink);
-                color: #fff;
-                text-align: center;
-            }
-
-            #${PRINT_SHEET_ID} .k-logo {
-                display: block;
-                width: 8.5mm;
-                height: 8.5mm;
-                margin: 0 auto;
-                padding-top: 2.4mm;
-                object-fit: contain;
-            }
-
-            #${PRINT_SHEET_ID} .k-title {
-                margin: 1.2mm 0 0;
-                font-size: 7.4pt;
-                font-weight: 800;
-                letter-spacing: 0.15mm;
-                line-height: 1.1;
-            }
-
-            #${PRINT_SHEET_ID} .k-nama {
+            #${PRINT_SHEET_ID} .k-kop {
                 display: flex;
                 align-items: center;
-                justify-content: center;
-                height: 11mm;
-                margin: 2.6mm 3mm 0;
-                color: var(--k-ink);
-                font-size: 10.5pt;
-                font-weight: 800;
-                line-height: 1.15;
-                text-align: center;
-                text-transform: uppercase;
-                overflow-wrap: anywhere;
-            }
-
-            #${PRINT_SHEET_ID} .k-nama.sm { font-size: 8.6pt; }
-            #${PRINT_SHEET_ID} .k-nama.xs { font-size: 7.2pt; }
-
-            #${PRINT_SHEET_ID} .k-qr {
-                width: 36mm;
-                height: 36mm;
-                margin: 1.4mm auto 0;
-                padding: 1.4mm;
-                background: #fff;
-                border: 0.7mm solid var(--k-pink);
-                border-radius: 2.5mm;
-            }
-
-            #${PRINT_SHEET_ID} .k-qr img {
-                display: block;
-                width: 100%;
-                height: 100%;
-            }
-
-            #${PRINT_SHEET_ID} .k-foot {
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                height: 11mm;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 1.6mm;
-                background: linear-gradient(135deg, var(--k-ungu) 0%, var(--k-ungu2) 100%);
-                border-radius: 50% 50% 0 0 / 4.5mm 4.5mm 0 0;
+                gap: 1.5mm;
+                padding: 1.4mm 2.5mm;
+                background: linear-gradient(100deg, #0b3a66, #0F4C81);
                 color: #fff;
-                font-size: 6.2pt;
-                font-weight: 700;
-                line-height: 1.15;
-                padding-top: 1.6mm;
+                border-bottom: 0.8mm solid #f5b301;
             }
 
-            #${PRINT_SHEET_ID} .k-foot svg {
-                width: 4.6mm;
-                height: 4.6mm;
-                flex: none;
+            #${PRINT_SHEET_ID} .k-kop img { width: 7.5mm; height: 7.5mm; object-fit: contain; flex: none; }
+
+            #${PRINT_SHEET_ID} .k-kop div { flex: 1; min-width: 0; text-align: center; line-height: 1.15; display: flex; flex-direction: column; }
+            #${PRINT_SHEET_ID} .k-kop small { font-size: 4.6pt; letter-spacing: 0.02em; }
+            #${PRINT_SHEET_ID} .k-kop strong { font-size: 7.6pt; letter-spacing: 0.03em; }
+
+            #${PRINT_SHEET_ID} .k-body { flex: 1; display: flex; align-items: center; gap: 2.5mm; padding: 2mm 3mm; min-height: 0; }
+
+            #${PRINT_SHEET_ID} .k-foto {
+                width: 20mm; height: 26mm; flex: none; overflow: hidden;
+                border-radius: 1.2mm; background: #e8eef5; border: 0.4mm solid #0F4C81;
+                display: grid; place-items: center; font-size: 6pt; font-weight: 700; color: #7d8ea3;
             }
+            #${PRINT_SHEET_ID} .k-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+            #${PRINT_SHEET_ID} .k-data { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.8mm; }
+            #${PRINT_SHEET_ID} .k-label { font-size: 5.5pt; font-weight: 800; letter-spacing: 0.12em; color: #c98f00; }
+            #${PRINT_SHEET_ID} .k-nama { font-size: 9.5pt; font-weight: 800; line-height: 1.15; color: #0b2a4a; overflow-wrap: anywhere; }
+            #${PRINT_SHEET_ID} .k-nama.sm { font-size: 8.2pt; }
+            #${PRINT_SHEET_ID} .k-nama.xs { font-size: 7pt; }
+            #${PRINT_SHEET_ID} dl { display: grid; grid-template-columns: auto 1fr; gap: 0.3mm 2mm; margin: 0.5mm 0 0; font-size: 7.5pt; }
+            #${PRINT_SHEET_ID} dt { color: #5b6f86; }
+            #${PRINT_SHEET_ID} dd { margin: 0; font-weight: 700; }
+
+            #${PRINT_SHEET_ID} .k-qr { width: 24mm; height: 24mm; flex: none; background: #fff; line-height: 0; }
+            #${PRINT_SHEET_ID} .k-qr img { width: 100%; height: 100%; display: block; }
+
+            #${PRINT_SHEET_ID} .k-foot { height: 1.6mm; background: linear-gradient(90deg, #0F4C81 70%, #f5b301 70%); }
         }
     `;
-
-    const SCAN_ICON = `
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>
-            <rect x="9" y="9" width="6" height="6" rx="1"/>
-        </svg>`;
 
     function cleanupPrint() {
 
@@ -483,56 +425,38 @@ CHANGELOG (v1.1.0):
 
     }
 
+    function escHtml(v) {
+
+        return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    }
+
     function buildPrintCard(student, dataUrl, hasLogo) {
 
         const card = document.createElement("div");
         card.className = "k-card";
 
-        const head = document.createElement("div");
-        head.className = "k-head";
+        const foto = student.foto
+            ? '<img src="' + escHtml(student.foto) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">'
+            : "";
 
-        if (hasLogo) {
-
-            const logo = document.createElement("img");
-            logo.className = "k-logo";
-            logo.src = LOGO_SRC;
-            logo.alt = "";
-            head.appendChild(logo);
-
-        }
-
-        const title = document.createElement("p");
-        title.className = "k-title";
-        title.textContent = "KARTU ABSEN SISWA";
-
-        if (!hasLogo) title.style.marginTop = "6mm";
-
-        head.appendChild(title);
-        card.appendChild(head);
-
-        const nama = document.createElement("div");
-        nama.className = ("k-nama " + namaClass(student.nama)).trim();
-        nama.textContent = student.nama;
-        card.appendChild(nama);
-
-        const qr = document.createElement("div");
-        qr.className = "k-qr";
-
-        const img = document.createElement("img");
-        img.src = dataUrl;
-        img.alt = "QR " + student.nama;
-        qr.appendChild(img);
-        card.appendChild(qr);
-
-        const foot = document.createElement("div");
-        foot.className = "k-foot";
-        foot.innerHTML = SCAN_ICON;
-
-        const txt = document.createElement("span");
-        txt.textContent = "Scan untuk absensi siswa";
-        foot.appendChild(txt);
-
-        card.appendChild(foot);
+        card.innerHTML =
+            '<div class="k-kop">' +
+                (hasLogo ? '<img src="' + LOGO_JATIM_SRC + '" alt="">' : "") +
+                "<div><small>PEMERINTAH PROVINSI JAWA TIMUR \u00b7 DINAS PENDIDIKAN</small>" +
+                "<strong>SMA NEGERI 1 SOOKO MOJOKERTO</strong>" +
+                "<small>Jl. R.A. Basuni No. 361 Sooko, Kab. Mojokerto 61361</small></div>" +
+                (hasLogo ? '<img src="' + LOGO_SRC + '" alt="">' : "") +
+            "</div>" +
+            '<div class="k-body">' +
+                '<div class="k-foto">' + (foto || "FOTO") + "</div>" +
+                '<div class="k-data"><span class="k-label">KARTU PELAJAR</span>' +
+                    '<strong class="k-nama ' + namaClass(student.nama) + '">' + escHtml(student.nama) + "</strong>" +
+                    "<dl><dt>Kelas</dt><dd>" + escHtml(student.kelas || "-") + "</dd>" +
+                    "<dt>NIS</dt><dd>" + escHtml(student.nis) + "</dd></dl></div>" +
+                '<div class="k-qr"><img src="' + dataUrl + '" alt="QR ' + escHtml(student.nama) + '"></div>' +
+            "</div>" +
+            '<div class="k-foot"></div>';
 
         return card;
 
