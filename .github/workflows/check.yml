@@ -223,6 +223,9 @@ jobs:
       - name: Run Kesiswaan cek-poin NIS+NISN test
         run: node --test src/kesiswaan/tests/cek-poin-nisn.test.js
 
+      - name: Run Akademik kartu pelajar print tests
+        run: node --test src/akademik/tests/absensi-admin-kartu.test.js
+
       - name: Run Kesiswaan integration identity lookup tests
         run: node --test src/kesiswaan/tests/kesiswaan-integration-identity.test.js
 
