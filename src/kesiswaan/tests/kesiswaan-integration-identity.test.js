@@ -44,6 +44,12 @@ test("allows the configured fallback administrator only when uniquely matched", 
   ], fallback), null);
 });
 
+test("requires an explicit active flag for source accounts", () => {
+  assert.equal(resolveIntegrationAccount("guru01", [{ username: "guru01", peran: "walikelas" }]), null);
+  assert.equal(resolveIntegrationAccount("guru01", [{ username: "guru01", aktif: false, peran: "walikelas" }]), null);
+  assert.deepEqual(resolveIntegrationAccount("guru01", [{ username: "guru01", aktif: true, peran: "walikelas" }]), { username: "guru01", roles: ["walikelas"], classes: [] });
+});
+
 test("rejects malformed or excessive source usernames", () => {
   assert.equal(resolveIntegrationAccount("x".repeat(65), []), null);
 });
