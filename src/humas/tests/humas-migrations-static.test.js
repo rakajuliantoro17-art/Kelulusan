@@ -30,7 +30,9 @@ const files = [
   "202611030006_humas_alumni_import_batch_duplicate_fix.sql",
   "202611030007_humas_alumni_import_update_existing.sql",
   "202611030008_humas_alumni_import_preserve_known_status.sql",
-  "202611030009_humas_alumni_import_fk_indexes.sql"
+  "202611030009_humas_alumni_import_fk_indexes.sql",
+  "202611030010_humas_external_accounts.sql",
+  "202611030011_humas_external_account_review.sql"
 ];
 
 test("HUMAS migrations exist in dependency order", () => {
@@ -165,4 +167,18 @@ test("Sprint 6 alumni imports are private, role-gated, staged and auditable",()=
  assert.match(statusFix,/current_status/);
  assert.match(indexes,/alumni_import_rows_reviewed_by_idx/);
  assert.match(updateFix,/consent_fundraising',false/);
+});
+
+test("external account review is role-gated, transactional, and append-only",()=>{
+ const sql=migration("202611030011_humas_external_account_review.sql");
+ assert.match(sql,/create table if not exists humas\\.external_profile_review_events/);
+ assert.match(sql,/external_profile_review_events_append_only/);
+ assert.match(sql,/ur\\.role_code in \\('staff_humas','vice_principal_humas','principal'\\)/);
+ assert.match(sql,/ur\\.is_active = true and ur\\.revoked_at is null/);
+ assert.match(sql,/p_reviewer_user_id = p_target_user_id/);
+ assert.match(sql,/access_status = 'pending_review'/);
+ assert.match(sql,/for update/);
+ assert.match(sql,/insert into humas\\.external_profile_review_events/);
+ assert.match(sql,/revoke all on function humas\\.external_profile_review/);
+ assert.match(sql,/grant execute on function humas\\.external_profile_review.*to service_role/s);
 });
