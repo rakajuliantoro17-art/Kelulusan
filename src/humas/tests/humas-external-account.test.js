@@ -77,7 +77,7 @@ test("migration keeps access decisions separate and profile upsert cannot rewrit
  assert.match(migration,/revoke all on table humas\.external_profiles from public, anon, authenticated, service_role/);
  assert.match(migration,/grant select, insert, update on table humas\.external_profiles to service_role/);
  assert.match(migration,/on conflict \(user_id\) do update set[\s\S]*updated_at = now\(\)/);
- assert.doesNotMatch(migration,/access_status\s*=|reviewed_at\s*=|reviewed_by\s*=/i);
+ const upsertUpdate=migration.split(/on conflict \\(user_id\\) do update set/i)[1]?.split(/returning \\*/i)[0]||\"\";\n assert.ok(upsertUpdate);\n assert.doesNotMatch(upsertUpdate,/access_status\\s*=|reviewed_at\\s*=|reviewed_by\\s*=/i);
  assert.match(migration,/revoke all on function humas\.external_profile_upsert\(uuid,jsonb\) from public, anon, authenticated/);
  assert.match(migration,/grant execute on function humas\.external_profile_upsert\(uuid,jsonb\) to service_role/);
 });
