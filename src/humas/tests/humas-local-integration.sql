@@ -458,3 +458,58 @@ BEGIN
   RAISE NOTICE 'HUMAS local integration smoke tests completed. Fixture transaction rolled back.';
 END
 $done$;
+
+-- External account reviewer workflow: role verification, self-review denial,
+-- pending-only transition, and append-only decision event.
+DO $external_review$
+DECLARE
+  v_reviewer uuid := gen_random_uuid();
+  v_target uuid := gen_random_uuid();
+  v_result jsonb;
+  v_count integer;
+  v_self_review_denied boolean := false;
+BEGIN
+  INSERT INTO auth.users(id) VALUES (v_reviewer),(v_target);
+  INSERT INTO humas.user_roles(user_id,role_code,is_active,assigned_by)
+  VALUES (v_reviewer,'staff_humas',true,v_reviewer);
+  INSERT INTO humas.external_profiles(
+    user_id,account_type,full_name,phone,consent_terms
+  ) VALUES (
+    v_target,'public','External Review Test','081234567890',true
+  );
+
+  v_result := humas.external_profile_review_queue(v_reviewer);
+  IF jsonb_array_length(v_result->'profiles') <> 1 THEN
+    RAISE EXCEPTION 'FAIL: reviewer queue did not return the pending profile';
+  END IF;
+
+  BEGIN
+    PERFORM humas.external_profile_review(v_target,v_target,'approve',NULL);
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_self_review_denied := true;
+  END;
+  IF NOT v_self_review_denied THEN
+    RAISE EXCEPTION 'FAIL: self-review was not rejected';
+  END IF;
+
+  v_result := humas.external_profile_review(v_reviewer,v_target,'approve','Verified in integration test');
+  IF v_result->>'access_status' <> 'approved' THEN
+    RAISE EXCEPTION 'FAIL: external profile was not approved';
+  END IF;
+
+  SELECT count(*) INTO v_count FROM humas.external_profile_review_events
+  WHERE target_user_id=v_target AND reviewer_user_id=v_reviewer
+    AND decision='approved';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'FAIL: external review decision event was not recorded';
+  END IF;
+
+  BEGIN
+    UPDATE humas.external_profile_review_events
+    SET note='tampered' WHERE target_user_id=v_target;
+    RAISE EXCEPTION 'FAIL: review ledger allowed UPDATE';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    NULL;
+  END;
+END
+$external_review$;

@@ -29,7 +29,8 @@ BEGIN
     'alumni_profiles',
     'alumni_contact_logs',
     'alumni_intake_submissions',
-    'alumni_intake_rate_limits'
+    'alumni_intake_rate_limits',
+    'external_profile_review_events'
   ] LOOP
     SELECT c.relrowsecurity
       INTO v_rls
@@ -190,6 +191,32 @@ BEGIN
      OR has_function_privilege('authenticated','humas.alumni_intake_review(uuid,text,uuid,text,text)','EXECUTE')
      OR NOT has_function_privilege('service_role','humas.alumni_intake_review(uuid,text,uuid,text,text)','EXECUTE') THEN
     RAISE EXCEPTION 'FAIL: alumni intake RPC privileges are incorrect';
+  END IF;
+
+  IF has_table_privilege('anon','humas.external_profile_review_events','SELECT')
+     OR has_table_privilege('authenticated','humas.external_profile_review_events','SELECT')
+     OR has_table_privilege('service_role','humas.external_profile_review_events','UPDATE')
+     OR has_table_privilege('service_role','humas.external_profile_review_events','DELETE')
+     OR NOT has_table_privilege('service_role','humas.external_profile_review_events','INSERT')
+     OR NOT has_table_privilege('service_role','humas.external_profile_review_events','SELECT') THEN
+    RAISE EXCEPTION 'FAIL: external profile review event privileges are incorrect';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_trigger t
+    JOIN pg_catalog.pg_class c ON c.oid=t.tgrelid
+    JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='humas' AND c.relname='external_profile_review_events'
+      AND t.tgname='external_profile_review_events_append_only' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'FAIL: external profile review event append-only trigger is missing';
+  END IF;
+  IF has_function_privilege('anon','humas.external_profile_review_queue(uuid)','EXECUTE')
+     OR has_function_privilege('authenticated','humas.external_profile_review_queue(uuid)','EXECUTE')
+     OR has_function_privilege('anon','humas.external_profile_review(uuid,uuid,text,text)','EXECUTE')
+     OR has_function_privilege('authenticated','humas.external_profile_review(uuid,uuid,text,text)','EXECUTE')
+     OR NOT has_function_privilege('service_role','humas.external_profile_review_queue(uuid)','EXECUTE')
+     OR NOT has_function_privilege('service_role','humas.external_profile_review(uuid,uuid,text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL: external profile review RPC privileges are incorrect';
   END IF;
   RAISE NOTICE 'PASS: RLS, browser restrictions, append-only audit, proposal/alumni intake RPC privileges, and operator separation';
 END

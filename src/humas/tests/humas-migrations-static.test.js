@@ -30,7 +30,9 @@ const files = [
   "202611030006_humas_alumni_import_batch_duplicate_fix.sql",
   "202611030007_humas_alumni_import_update_existing.sql",
   "202611030008_humas_alumni_import_preserve_known_status.sql",
-  "202611030009_humas_alumni_import_fk_indexes.sql"
+  "202611030009_humas_alumni_import_fk_indexes.sql",
+  "202611030010_humas_external_accounts.sql",
+  "202611030011_humas_external_account_review.sql"
 ];
 
 test("HUMAS migrations exist in dependency order", () => {
@@ -41,8 +43,8 @@ test("HUMAS migrations exist in dependency order", () => {
 test("foundation defines core HUMAS entities and enables RLS", () => {
   const sql = migration(files[0]);
   for (const table of ["partners", "agreements", "agreement_documents", "agreement_approvals", "agreement_workflow_events"]) {
-    assert.match(sql, new RegExp("create table if not exists humas\\." + table));
-    assert.match(sql, new RegExp("alter table humas\\." + table + " enable row level security"));
+    assert.match(sql, new RegExp("create table if not exists humas\." + table));
+    assert.match(sql, new RegExp("alter table humas\." + table + " enable row level security"));
   }
 });
 
@@ -55,7 +57,7 @@ test("RBAC mapping is server-managed and RLS enabled", () => {
 
 test("partner writes use transactional RPCs and append-only audit table", () => {
   const sql = migration(files[2]);
-  for (const fn of ["partner_create", "partner_update", "partner_set_status"]) assert.match(sql, new RegExp("create or replace function humas\\." + fn));
+  for (const fn of ["partner_create", "partner_update", "partner_set_status"]) assert.match(sql, new RegExp("create or replace function humas\." + fn));
   assert.match(sql, /create table if not exists humas\.partner_events/);
   assert.match(sql, /grant select, insert on table humas\.partner_events to service_role/);
 });
@@ -124,9 +126,9 @@ test("proposal and sponsorship foundation uses transactional RPCs and immutable 
   assert.match(sql, /revoke all on table humas\.proposals, humas\.proposal_supports, humas\.proposal_events from public, anon, authenticated/);
 });
 
-test("alumni CRM keeps private profiles and consent-gated append-only contact history",()=>{const sql=migration(files[8]);for(const table of ["alumni_profiles","alumni_contact_logs"]){assert.match(sql,new RegExp("create table if not exists humas\\."+table));assert.match(sql,new RegExp("alter table humas\\."+table+" enable row level security"));}for(const fn of ["alumni_profile_create","alumni_profile_update","alumni_contact_log_create","alumni_summary"])assert.match(sql,new RegExp("create or replace function humas\\."+fn));assert.match(sql,/consent_fundraising/);assert.match(sql,/alumni_contact_consent_required/);assert.match(sql,/alumni_contact_logs_append_only/);});
+test("alumni CRM keeps private profiles and consent-gated append-only contact history",()=>{const sql=migration(files[8]);for(const table of ["alumni_profiles","alumni_contact_logs"]){assert.match(sql,new RegExp("create table if not exists humas\."+table));assert.match(sql,new RegExp("alter table humas\."+table+" enable row level security"));}for(const fn of ["alumni_profile_create","alumni_profile_update","alumni_contact_log_create","alumni_summary"])assert.match(sql,new RegExp("create or replace function humas\."+fn));assert.match(sql,/consent_fundraising/);assert.match(sql,/alumni_contact_consent_required/);assert.match(sql,/alumni_contact_logs_append_only/);});
 
-test("public alumni intake stores pending submissions and gates review through staff RPC",()=>{const sql=migration(files[9]);for(const table of ["alumni_intake_submissions","alumni_intake_rate_limits"])assert.match(sql,new RegExp("create table if not exists humas\\."+table));for(const fn of ["alumni_intake_submit","alumni_intake_review"])assert.match(sql,new RegExp("create or replace function humas\\."+fn));assert.match(sql,/consent_data_processing/);assert.match(sql,/rate_limited/);assert.match(sql,/duplicate_possible/);assert.match(sql,/grant execute on function humas\.alumni_intake_submit.*alumni_intake_review.*to service_role/s);});
+test("public alumni intake stores pending submissions and gates review through staff RPC",()=>{const sql=migration(files[9]);for(const table of ["alumni_intake_submissions","alumni_intake_rate_limits"])assert.match(sql,new RegExp("create table if not exists humas\."+table));for(const fn of ["alumni_intake_submit","alumni_intake_review"])assert.match(sql,new RegExp("create or replace function humas\."+fn));assert.match(sql,/consent_data_processing/);assert.match(sql,/rate_limited/);assert.match(sql,/duplicate_possible/);assert.match(sql,/grant execute on function humas\.alumni_intake_submit.*alumni_intake_review.*to service_role/s);});
 
 
 test("Sprint 4 permit service operations add SLA, private notes and communication history",()=>{
@@ -157,12 +159,26 @@ test("Sprint 5 analytics RPC is aggregate-only and restricted to service role",(
 
 test("Sprint 6 alumni imports are private, role-gated, staged and auditable",()=>{
  const base=migration(files[19]);const duplicateFix=migration(files[20]);const updateFix=migration(files[21]);const statusFix=migration(files[22]);const indexes=migration(files[23]);
- for(const table of ["alumni_import_batches","alumni_import_rows"]){assert.match(base,new RegExp("create table if not exists humas\\."+table));assert.match(base,new RegExp("alter table humas\\."+table+" enable row level security"));}
- for(const fn of ["alumni_import_batch_create","alumni_import_row_review"])assert.match(base,new RegExp("create or replace function humas\\."+fn));
+ for(const table of ["alumni_import_batches","alumni_import_rows"]){assert.match(base,new RegExp("create table if not exists humas\."+table));assert.match(base,new RegExp("alter table humas\."+table+" enable row level security"));}
+ for(const fn of ["alumni_import_batch_create","alumni_import_row_review"])assert.match(base,new RegExp("create or replace function humas\."+fn));
  assert.match(base,/grant execute on function humas\.alumni_import_batch_create.*to service_role/s);
  assert.match(duplicateFix,/v_duplicate_in_batch/);
  assert.match(updateFix,/update_existing/);
  assert.match(statusFix,/current_status/);
  assert.match(indexes,/alumni_import_rows_reviewed_by_idx/);
  assert.match(updateFix,/consent_fundraising',false/);
+});
+
+test("external account review is role-gated, transactional, and append-only",()=>{
+ const sql=migration("202611030011_humas_external_account_review.sql");
+ assert.match(sql,/create table if not exists humas\.external_profile_review_events/);
+ assert.match(sql,/external_profile_review_events_append_only/);
+ assert.match(sql,/ur\.role_code in \('staff_humas','vice_principal_humas','principal'\)/);
+ assert.match(sql,/ur\.is_active = true and ur\.revoked_at is null/);
+ assert.match(sql,/p_reviewer_user_id = p_target_user_id/);
+ assert.match(sql,/access_status = 'pending_review'/);
+ assert.match(sql,/for update/);
+ assert.match(sql,/insert into humas\.external_profile_review_events/);
+ assert.match(sql,/revoke all on function humas\.external_profile_review/);
+ assert.match(sql,/grant execute on function humas\.external_profile_review.*to service_role/s);
 });

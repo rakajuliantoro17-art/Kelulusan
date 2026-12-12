@@ -10,7 +10,9 @@ on:
       - "src/humas/tests/humas-*.sql"
       - "src/humas/tests/humas-*.test.js"
       - "src/server/api/humas.js"
+      - "src/server/api/humas-account.js"
       - "src/server/api/humas-alumni-public.js"
+      - "src/server/api/humas-account.js"
   pull_request:
     paths:
       - "src/humas/supabase/migrations/**"
@@ -73,4 +75,4 @@ jobs:
         run: psql "$HUMAS_TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f src/humas/tests/humas-local-security.sql
 
       - name: Run API and migration source tests
-        run: node --test src/humas/tests/humas-api.test.js src/humas/tests/humas-alumni-public-api.test.js src/humas/tests/humas-migrations-static.test.js src/humas/tests/humas-permit-transactions.test.js src/humas/tests/humas-permit-public-intake.test.js
+        run: node --test src/humas/tests/humas-api.test.js src/humas/tests/humas-alumni-public-api.test.js src/humas/tests/humas-migrations-static.test.js src/humas/tests/humas-permit-transactions.test.js src/humas/tests/humas-permit-public-intake.test.js src/humas/tests/humas-external-account.test.js src/humas/tests/humas-external-account-review.test.js
