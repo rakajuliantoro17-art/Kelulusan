@@ -50,11 +50,11 @@ function createAuthorizationContextLoader(deps={}){
     const externalSubject=String(link.external_subject||"").trim();
     const identity=resolveExternalIdentity({source:"kesiswaan",externalSubject,sourceEnabled:true,links:[link]});
     const account=await deps.loadKesiswaanAccount({externalSubject});
-    if(!account||account.username!==externalSubject||!Array.isArray(account.roles)) throw fail("kesiswaan_account_unavailable",403);
+    if(!account||account.username!==externalSubject||account.aktif!==true||!Array.isArray(account.roles)) throw fail("kesiswaan_account_unavailable",403);
     return {
       sourceEnabled:true,externalSubject,links:[link],
       identity,
-      sourceAccount:{username:account.username,aktif:true,kelas:Array.isArray(account.classes)?account.classes:[]},
+      sourceAccount:{username:account.username,aktif:account.aktif,kelas:Array.isArray(account.classes)?account.classes:[]},
       roles:account.roles
     };
   };
