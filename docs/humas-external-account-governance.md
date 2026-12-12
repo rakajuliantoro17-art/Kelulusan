@@ -1,8 +1,8 @@
 # HUMAS External Account Governance — Integration Contract
 
-Status: **review workflow merged to main; Liquid Glass reviewer UI is on a follow-up feature branch**  
-Backend merge: `57c8c64`  
-UI branch: `feat/humas-liquid-glass-review-workspace`  
+Status: **review workflow and Liquid Glass reviewer UI merged to main**  
+Backend PR: [#60](https://github.com/rakajuliantoro17-art/Kelulusan/pull/60) · `57c8c64`  
+UI PR: [#61](https://github.com/rakajuliantoro17-art/Kelulusan/pull/61) · `9fc7756`  
 Production database changes: **none**  
 Production activation: **none**
 
@@ -44,7 +44,7 @@ This increment adds a separately authorized review queue and approve/reject work
 ## Verification and production boundary
 
 - Backend PR #60 is merged. PostgreSQL migration, transactional tests, RLS/privilege tests, API tests, and Project Check passed in GitHub Actions.
-- The follow-up reviewer UI is being validated separately on its feature branch.
+- Reviewer UI PR #61 is merged; Project Check, HUMAS PostgreSQL Integration, and Vercel deployment passed after merge.
 - The migration is still source-only; it has not been applied to hosted Supabase.
 - Before production reviewer actions can succeed, verify schema exposure, RLS, grants, role assignments, and RPC privileges against a development Supabase project.
 - Obtain explicit approval before any hosted database migration, role provisioning, or public account activation.
