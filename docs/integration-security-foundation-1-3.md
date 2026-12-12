@@ -18,9 +18,9 @@ Every nested object is rebuilt from explicit fields. Unknown fields are discarde
 - `loadSourceConfig(source)` must return `{ enabled: true }` only for an enabled integration source.
 - `loadIdentityLinks({ source, userId })` reads rows from the trusted identity registry filtered by authenticated user ID.
 - `loadKesiswaanAccount({ externalSubject })` calls the existing server-side Kesiswaan identity helper and returns only `username, roles, classes`.
-- `loadTuRoles({ userId })` and `loadHumasRoles({ userId })` read their distinct role registries.
+- `loadTuRoles({ userId })` and `loadHumasRoles({ userId })` read their distinct role registries and return `user_id` with every role row.
 
-Role rows must explicitly have `is_active === true` and `revoked_at === null`. TU permits only its six business roles; HUMAS permits only its three read roles. Generic teacher, homeroom, alumni, and system-operator roles are not promoted. Kesiswaan requires exactly one verified link, a valid verifier/timestamp integrity check, and an active matching source account. No browser-provided identity, role, or class data is accepted.
+Role rows must match the authenticated user ID, explicitly have `is_active === true` and `revoked_at === null`. This ownership check is repeated in the authorization loader as defense in depth, even though each reader must also filter by user ID. TU permits only its six business roles; HUMAS permits only its three read roles. Generic teacher, homeroom, alumni, and system-operator roles are not promoted. Kesiswaan requires exactly one verified link, a valid verifier/timestamp integrity check, and an active matching source account. No browser-provided identity, role, or class data is accepted.
 
 The data readers are intentionally injected because the live Supabase schema, grants, and connectivity remain unverified. The loader is not wired to production credentials.
 
