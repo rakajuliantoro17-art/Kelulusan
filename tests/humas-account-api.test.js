@@ -12,8 +12,8 @@ async function invoke({method="GET",op="config",token="valid-token",body={}}={})
  global.fetch=async(input,options={})=>{
   const url=new URL(String(input));calls.push({url,options});
   if(url.pathname==="/auth/v1/user")return new Response(JSON.stringify(token==="invalid-token"?{message:"invalid"}:{id:USER_ID,email:"external@example.invalid"}),{status:token==="invalid-token"?401:200});
-  if(url.pathname==="/rest/v1/external_profiles")return new Response(JSON.stringify([{user_id:USER_ID,account_type:"alumni",full_name:"Alumni Uji",profile_status:"pending_review"}]),{status:200});
-  if(url.pathname.endsWith("/rpc/external_profile_upsert"))return new Response(JSON.stringify({user_id:USER_ID,account_type:"alumni",profile_status:"pending_review"}),{status:200});
+  if(url.pathname==="/rest/v1/external_profiles")return new Response(JSON.stringify([{user_id:USER_ID,account_type:"alumni",full_name:"Alumni Uji",profile_status:"complete",access_status:"pending_review"}]),{status:200});
+  if(url.pathname.endsWith("/rpc/external_profile_upsert"))return new Response(JSON.stringify({user_id:USER_ID,account_type:"alumni",profile_status:"complete",access_status:"pending_review"}),{status:200});
   return new Response(JSON.stringify({message:"not found"}),{status:404});
  };
  const req={method,headers:token?{authorization:"Bearer "+token}:{},query:{op},body};
@@ -39,24 +39,29 @@ test("invalid access token cannot read external profile",async()=>{
  assert.equal(r.status,401);
  assert.equal(r.calls.some(x=>x.url.pathname==="/rest/v1/external_profiles"),false);
 });
-test("authenticated user reads only their own external profile",async()=>{
+test("authenticated user reads only their own external profile and receives access status",async()=>{
  const r=await invoke({op:"profile"});
  assert.equal(r.status,200);
  const read=r.calls.find(x=>x.url.pathname==="/rest/v1/external_profiles");
  assert.equal(read.url.searchParams.get("user_id"),"eq."+USER_ID);
+ assert.match(read.url.searchParams.get("select"),/access_status/);
+ assert.equal(r.payload.data.profile.access_status,"pending_review");
 });
 test("profile rejects internal account types before database write",async()=>{
  const r=await invoke({op:"profile",method:"POST",body:{account_type:"staff_humas",full_name:"Petugas",phone:"081234567890",consent_terms:true}});
  assert.equal(r.status,400);
  assert.equal(r.calls.some(x=>x.url.pathname.endsWith("/rpc/external_profile_upsert")),false);
 });
-test("valid external profile upsert is bound to authenticated user id",async()=>{
- const r=await invoke({op:"profile",method:"POST",body:{account_type:"alumni",full_name:"Alumni Uji",phone:"081234567890",graduation_year:"2020",consent_terms:true}});
+test("valid external profile upsert is bound to authenticated user and strips privileged fields",async()=>{
+ const r=await invoke({op:"profile",method:"POST",body:{account_type:"alumni",full_name:"Alumni Uji",phone:"081234567890",graduation_year:"2020",consent_terms:true,access_status:"approved",reviewed_by:USER_ID,reviewed_at:"2026-01-01",role_code:"admin_humas"}});
  assert.equal(r.status,200);
  const call=r.calls.find(x=>x.url.pathname.endsWith("/rpc/external_profile_upsert"));
  assert.ok(call);
- assert.equal(JSON.parse(call.options.body).p_user_id,USER_ID);
- assert.equal(JSON.parse(call.options.body).p_payload.account_type,"alumni");
+ const payload=JSON.parse(call.options.body);
+ assert.equal(payload.p_user_id,USER_ID);
+ assert.equal(payload.p_payload.account_type,"alumni");
+ assert.deepEqual(Object.keys(payload.p_payload).sort(),["account_type","city","consent_terms","full_name","graduation_year","organization_name","organization_role","phone","province","purpose","school_relationship"]);
+ assert.equal(r.payload.data.profile.access_status,"pending_review");
 });
 test("partner and committee profiles require organization name",async()=>{
  for(const account_type of ["partner","committee"]){
