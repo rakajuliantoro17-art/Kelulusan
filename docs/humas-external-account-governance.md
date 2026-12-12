@@ -1,46 +1,47 @@
 # HUMAS External Account Governance — Integration Contract
 
-Status: **feature branch / awaiting CI and isolated PostgreSQL verification**  
-Branch: `feat/humas-external-account-governance`  
+Status: **review workflow implemented on feature branch; awaiting CI and isolated PostgreSQL verification**  
+Branch: `feat/humas-external-account-review-governance`  
 Production database changes: **none**  
-Production deployment: **none**
+Production activation: **none**
 
 ## Scope
 
-This increment ports the external-account profile onboarding backend into the active repository layout. It does not add reviewer queue endpoints or activate public signup.
+This increment adds a separately authorized review queue and approve/reject workflow for external account profiles. It does not activate public signup or assign internal roles.
 
 ## Repository placement
 
-- Migration: `src/humas/supabase/migrations/202611030010_humas_external_accounts.sql`
+- Base profile migration: `src/humas/supabase/migrations/202611030010_humas_external_accounts.sql`
+- Review governance migration: `src/humas/supabase/migrations/202611030011_humas_external_account_review.sql`
 - API handler: `src/server/api/humas-account.js`
 - Vercel entrypoint: `api/humas-account.js`
-- Tests: `src/humas/tests/humas-external-account.test.js`
-
-The migration follows the current HUMAS migration sequence after `202611030009` and is picked up by the existing PostgreSQL integration workflow glob.
+- API tests: `src/humas/tests/humas-external-account.test.js`, `src/humas/tests/humas-external-account-review.test.js`
+- PostgreSQL integration/security tests: `src/humas/tests/humas-local-integration.sql`, `src/humas/tests/humas-local-security.sql`
 
 ## Security contract
 
-- Supabase Auth `/auth/v1/user` validates the bearer token; the target UID is always derived from that response.
-- Profile reads filter by the authenticated UID.
-- Profile writes accept only allowlisted profile fields. Client-supplied UID, role, access status, reviewer identity, and review timestamps are ignored.
-- Internal roles cannot be selected as external account types.
-- Database RLS is enabled; browser roles receive no table privileges. The profile RPC is executable only by `service_role`.
-- New profiles begin at `access_status = pending_review`.
-- Conflict updates modify profile fields only; they do not alter `access_status`, `reviewed_at`, or `reviewed_by`.
-- Email verification and profile completeness do not imply access approval.
+- Supabase Auth `/auth/v1/user` validates the bearer token; reviewer UID is derived only from the authenticated response.
+- Review queue and decision RPCs independently verify an active `humas.user_roles` assignment for `staff_humas`, `vice_principal_humas`, or `principal`.
+- Inactive/revoked roles and `system_operator` do not authorize review.
+- Reviewers cannot review their own profile.
+- Only `pending_review` profiles can transition; row locking makes the decision and audit event transactional.
+- The database records an append-only decision event with reviewer UID, role, decision, note, and timestamp.
+- Public profile upsert continues to ignore access status and review metadata.
+- RPCs and tables are restricted to `service_role`; browser roles receive no direct access.
+- The API never accepts a client-supplied reviewer ID, role, or reviewed-by field.
 
 ## Deliberate exclusions
 
-- No admin review API, reviewer UI, or decision ledger is exposed in this increment.
-- No role is automatically assigned or synchronized.
-- No existing Auth users or profile records are backfilled or modified.
-- No migration is applied to the hosted Supabase project; no secret or environment variable is changed.
-- Public OAuth/signup activation is not enabled by this PR.
+- No automatic role provisioning or synchronization.
+- No migration is applied to hosted Supabase; no secret or environment variable is changed.
+- No public OAuth/signup activation is enabled.
+- No HUMAS reviewer UI is activated in this increment. The previously requested Liquid Glass Dark/Light treatment remains the UI direction for the later HUMAS UI stage.
+- No production API activation is claimed until the hosted schema and deployment configuration are verified.
 
 ## Required verification before production
 
 1. GitHub Actions PostgreSQL integration applies the migration in an isolated database.
-2. API tests verify UID binding, field allowlisting, authentication failures, and pending-state preservation.
-3. Verify schema exposure, RLS, grants, and service-role RPC behavior against a development Supabase project.
-4. Implement a separately authorized reviewer workflow with append-only decisions before enabling approval/rejection.
-5. Obtain explicit approval before any production migration or activation.
+2. API tests verify reviewer identity binding, malformed input rejection, and authorization error handling.
+3. PostgreSQL tests verify role checks, self-review denial, pending-only decisions, audit insertion, and append-only behavior.
+4. Verify schema exposure, RLS, grants, role assignments, and RPC privileges against a development Supabase project.
+5. Obtain explicit approval before any hosted database migration or production activation.
