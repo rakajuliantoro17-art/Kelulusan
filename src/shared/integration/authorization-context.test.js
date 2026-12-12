@@ -26,7 +26,13 @@ test("requires exactly one verified identity link and an active source account",
  await assert.rejects(createAuthorizationContextLoader(deps({loadIdentityLinks:async()=>[]}))({source:"kesiswaan",principal:{userId:USER}}),{code:"identity_link_not_found"});
  await assert.rejects(createAuthorizationContextLoader(deps({loadIdentityLinks:async()=>[verified,verified]}))({source:"kesiswaan",principal:{userId:USER}}),{code:"identity_link_ambiguous"});
 });
-test("rejects Kesiswaan accounts without an explicit active flag",async()=>{\n for(const account of [{username:"staff:001",roles:["walikelas"],classes:["X-1"]},{username:"staff:001",aktif:false,roles:["walikelas"],classes:["X-1"]}]){\n  const load=createAuthorizationContextLoader(deps({loadKesiswaanAccount:async()=>account}));\n  await assert.rejects(load({source:"kesiswaan",principal:{userId:USER}}),{code:"kesiswaan_account_unavailable"});\n }\n});\ntest("fails closed when source disabled or principal invalid",async()=>{
+test("rejects Kesiswaan accounts without an explicit active flag",async()=>{
+ for(const account of [{username:"staff:001",roles:["walikelas"],classes:["X-1"]},{username:"staff:001",aktif:false,roles:["walikelas"],classes:["X-1"]}]){
+  const load=createAuthorizationContextLoader(deps({loadKesiswaanAccount:async()=>account}));
+  await assert.rejects(load({source:"kesiswaan",principal:{userId:USER}}),{code:"kesiswaan_account_unavailable"});
+ }
+});
+test("fails closed when source disabled or principal invalid",async()=>{
  const load=createAuthorizationContextLoader(deps({loadSourceConfig:async()=>({enabled:false})}));
  assert.deepEqual(await load({source:"humas",principal:{userId:USER}}),{sourceEnabled:false});
  await assert.rejects(load({source:"humas",principal:{userId:"bad"}}),{code:"invalid_authenticated_subject"});
