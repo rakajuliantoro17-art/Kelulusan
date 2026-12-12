@@ -316,6 +316,7 @@
         clearReviewSession();
         showReviewLogin(error.message || "Tidak dapat masuk ke ruang peninjauan.", "error");
       } finally {
+        form.reset();
         button.disabled = false;
       }
     });
