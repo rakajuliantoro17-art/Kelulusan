@@ -247,10 +247,16 @@
       reviewNotice("Memeriksa sesi dan kewenangan reviewer…");
       const data = await reviewApi("review-queue");
       reviewState.profiles = Array.isArray(data.profiles) ? data.profiles : [];
+      const kpi = reviewEl("haKpiPendingAccounts");
+      if (kpi) kpi.textContent = reviewState.profiles.length.toLocaleString("id-ID");
+      const caption = reviewEl("haKpiPendingCaption");
+      if (caption) caption.textContent = "Akun menunggu peninjauan";
       showReviewWorkspace();
       renderReviewQueue();
       reviewNotice("Antrean berhasil dimuat. Setiap keputusan akan dicatat oleh server.", "success");
     } catch (error) {
+      const kpi = reviewEl("haKpiPendingAccounts");
+      if (kpi) kpi.textContent = "—";
       if (error.status === 403) {
         clearReviewSession();
         showReviewLogin("Akun ini belum memiliki kewenangan reviewer HUMAS. Hubungi administrator untuk penetapan role.", "error");
@@ -328,6 +334,7 @@
   reviewEl("haReviewLogout")?.addEventListener("click", () => {
     clearReviewSession();
     reviewState.profiles = [];
+    if (reviewEl("haKpiPendingAccounts")) reviewEl("haKpiPendingAccounts").textContent = "—";
     showReviewLogin("Anda telah keluar dari ruang peninjauan.");
   });
   reviewEl("haAccountSearch")?.addEventListener("input", renderReviewQueue);
