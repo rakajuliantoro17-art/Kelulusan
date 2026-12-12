@@ -1,0 +1,51 @@
+# PINTUKU Production Runtime Readiness — HUMAS / TU / Integration Engine
+
+Audit date: 12 December 2026  
+Base: `main` at `97a68dc1490896b8d706f8055f134b7ff419fd06`
+
+## Scope and safety boundary
+
+This is a source/deployment configuration audit only. The connected Supabase project is treated as **production**. No database DDL/DML, migration, role assignment, secret retrieval, environment mutation, source activation, or production write was performed.
+
+## Verified observations
+
+- Vercel production deployment for `sookosip.vercel.app` is READY and points to the base commit above.
+- The base commit's Vercel status is successful.
+- Vercel environment metadata inspection (values not decrypted) returned no variables matching `SUPABASE_*` for the inspected project environment set.
+- HUMAS account API source requires server-side Supabase configuration: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and either `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`.
+- Runtime error query for `/api/humas-account` returned no errors in the selected 24-hour window. This is not proof that the endpoint was invoked or healthy.
+- Runtime log query for the last 30 minutes returned no matching entries. The 24-hour log query exceeded Hobby-plan retention and failed; absence of logs must not be interpreted as absence of traffic.
+- Supabase project metadata previously reported `ACTIVE_HEALTHY`, region `ap-southeast-1`, PostgreSQL 17.6. Direct schema/migration reads timed out, and a separate advisor/health check reported hibernation/unavailable. The discrepancy remains unresolved.
+- Repository migrations `202611030010_humas_external_accounts.sql` and `202611030011_humas_external_account_review.sql` are source-controlled. Their presence in Git does not prove they have been applied to the production database.
+- PRs #59, #60, and #61 established external account onboarding, reviewer governance, and the Liquid Glass reviewer workspace. Their source changes are merged; hosted database migration and reviewer-role provisioning remain unverified.
+
+## Runtime readiness blockers
+
+| Area | Current evidence | Required gate |
+|---|---|---|
+| Supabase environment | Required keys not found in inspected Vercel env metadata | Confirm correct Vercel project/team/environment and add approved production values through secure settings; never expose values in Git or chat |
+| Supabase schema | Direct read timed out | Obtain a successful read-only schema/migration/RLS/grants/RPC inventory |
+| HUMAS reviewer roles | No live role state verified | Confirm authorized reviewer assignments in `humas.user_roles` |
+| TU roles | No live role state verified | Confirm authorized TU role assignments in `tu.user_roles` |
+| Integration runtime | Core factories exist; no production route composition found | Implement server-side dependencies and route only after all source contracts are verified |
+| Rate limiting | Distributed limiter requires injected atomic shared-store adapter | Select and verify a production shared store and trusted key derivation |
+| Audit | Persistent audit writer requires injected durable insert | Verify durable append-only storage and failure behavior |
+| Portal read model | Pure composition component exists; no production route composition found | Add route only after source handlers, authz, sanitizers, rate limit, and audit pass tests |
+
+## Safe next sequence
+
+1. Reconcile Vercel project/environment scope with the intended production deployment. Do not infer missing values from an incomplete or mismatched environment listing.
+2. Restore a reliable **read-only** Supabase inspection path; capture migration history, relevant table definitions, RLS policies, grants, RPC definitions/privileges, and active role rows without exposing personal data.
+3. Confirm the HUMAS and TU role registries and source enablement state.
+4. Implement and test the server-side runtime adapters against verified schemas and existing source APIs. Do not use placeholder handlers or in-memory rate limiting/audit.
+5. Add the private Gateway and Portal Read Model routes with strict request parsing, `Cache-Control: no-store`, bounded payloads/timeouts, and negative authorization tests.
+6. Run preview and integration tests. Prepare rollback and backup evidence.
+7. Request explicit production approval before any migration, role provisioning, environment change, or source activation.
+
+## Explicit non-claims
+
+- A READY Vercel deployment does not prove HUMAS Supabase connectivity.
+- No runtime errors found does not prove that an endpoint has been exercised.
+- A green dashboard indicator is not proof of database connectivity.
+- A migration file in `main` is not proof of a hosted migration.
+- No production integration source is considered enabled by this audit.
