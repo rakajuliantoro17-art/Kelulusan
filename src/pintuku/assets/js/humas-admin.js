@@ -120,7 +120,7 @@
   });
 
   // External account review — authenticated by the existing HUMAS session.
-  const reviewState = { profiles: [], filter: "pending", busy: false };
+  const reviewState = { profiles: [], filter: "pending", busy: false, pendingDecision: null };
   const reviewKeys = { access: "pintuku_humas_access", refresh: "pintuku_humas_refresh" };
   const reviewEl = (id) => document.getElementById(id);
   const reviewSession = () => ({
@@ -265,26 +265,38 @@
       if (refreshButton) refreshButton.disabled = false;
     }
   }
-  async function decideExternalAccount(button) {
-    if (reviewState.busy) return;
+  function openReviewDecision(button) {
     const decision = button.dataset.reviewAction;
     const userId = button.dataset.userId;
     if (!["approve", "reject"].includes(decision) || !userId) return;
     const profile = reviewState.profiles.find((item) => item.user_id === userId);
-    if (!profile) return;
-    const label = decision === "approve" ? "menyetujui" : "menolak";
-    if (!window.confirm("Anda akan " + label + " akun " + profile.full_name + ". Lanjutkan?")) return;
-    const note = window.prompt("Catatan peninjauan (opsional, maksimal 1.000 karakter):", "");
-    if (note === null) return;
-    button.disabled = true;
+    const dialog = reviewEl("haReviewDecisionDialog");
+    if (!profile || !dialog || typeof dialog.showModal !== "function") return;
+    reviewState.pendingDecision = { decision, userId, fullName: profile.full_name };
+    reviewEl("haReviewDecisionTitle").textContent = decision === "approve" ? "Setujui akun eksternal" : "Tolak akun eksternal";
+    reviewEl("haReviewDecisionDescription").textContent =
+      "Akun: " + profile.full_name + ". Keputusan akan disimpan oleh server dan dicatat dalam riwayat audit.";
+    reviewEl("haReviewDecisionNote").value = "";
+    reviewEl("haReviewDecisionSubmit").textContent = decision === "approve" ? "Setujui akun" : "Tolak akun";
+    dialog.showModal();
+  }
+  async function submitReviewDecision(event) {
+    event.preventDefault();
+    if (!reviewState.pendingDecision || reviewState.busy) return;
+    const submit = reviewEl("haReviewDecisionSubmit");
+    const { decision, userId } = reviewState.pendingDecision;
+    const note = reviewEl("haReviewDecisionNote").value.slice(0, 1000);
+    submit.disabled = true;
     try {
-      await reviewApi("review", "POST", { target_user_id: userId, decision, note: note.slice(0, 1000) });
+      await reviewApi("review", "POST", { target_user_id: userId, decision, note });
+      reviewEl("haReviewDecisionDialog").close();
+      reviewState.pendingDecision = null;
       reviewNotice("Keputusan berhasil disimpan dan dicatat dalam audit.", "success");
       await loadReviewQueue();
     } catch (error) {
       reviewNotice(error.message || "Keputusan belum dapat disimpan.", "error");
     } finally {
-      button.disabled = false;
+      submit.disabled = false;
     }
   }
 
@@ -308,6 +320,9 @@
       }
     });
   }
+  reviewEl("haReviewDecisionForm")?.addEventListener("submit", submitReviewDecision);
+  reviewEl("haReviewDecisionClose")?.addEventListener("click", () => reviewEl("haReviewDecisionDialog")?.close());
+  reviewEl("haReviewDecisionCancel")?.addEventListener("click", () => reviewEl("haReviewDecisionDialog")?.close());
   reviewEl("haReviewRefresh")?.addEventListener("click", loadReviewQueue);
   reviewEl("haReviewLogout")?.addEventListener("click", () => {
     clearReviewSession();
@@ -317,7 +332,7 @@
   reviewEl("haAccountSearch")?.addEventListener("input", renderReviewQueue);
   reviewEl("haReviewRows")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-review-action]");
-    if (button) decideExternalAccount(button);
+    if (button) openReviewDecision(button);
   });
 
   if (reviewEl("haReviewLoginForm")) {
