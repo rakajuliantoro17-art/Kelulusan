@@ -41,7 +41,7 @@
     <div class="ha-header-right"><span class="ha-preview-pill ha-online-pill" role="status"><i></i> ONLINE</span><button class="ha-icon-button" aria-label="Notifikasi" disabled>♧<em></em></button><div class="ha-user"><span class="ha-avatar">AH</span><span><b>Admin HUMAS</b><small>Administrator</small></span><span class="ha-user-chevron">⌄</span></div></div>
   </header>
   <div class="ha-content">
-    <div class="ha-preview-note"><b>Pratinjau antarmuka.</b> Data operasional, autentikasi, dan tindakan administratif belum terhubung. Tidak ada keputusan akun yang dapat diproses dari halaman ini.</div>
+    <div class="ha-preview-note"><b>Workspace HUMAS bertahap.</b> Ringkasan operasional lain masih menunggu integrasi. Persetujuan akun eksternal sudah memakai autentikasi dan pemeriksaan kewenangan dari server.</div>
     <section id="overview" class="ha-page-heading"><div><div class="ha-eyebrow">HUMAS · MANAGEMENT WORKSPACE</div><h1>Beranda</h1><p>Selamat datang di pusat administrasi Hubungan Masyarakat SMAN 1 Sooko.</p></div><div class="ha-date-box"><span id="haAdminDay">—</span><b id="haAdminDate">—</b></div></section>
     <section class="ha-stat-grid" aria-label="Ringkasan operasional">
       <article class="ha-stat-card"><div class="ha-stat-top"><span>Kemitraan aktif</span><i class="ha-stat-icon blue">◇</i></div><strong>—</strong><small>Data belum terhubung</small></article>
@@ -54,10 +54,30 @@
       <article class="ha-panel" id="agenda"><div class="ha-panel-head"><div><h2>Agenda mendatang</h2><p>Jadwal kegiatan dan protokoler.</p></div><a href="#services">Lihat semua</a></div><div class="ha-empty-state compact"><span class="ha-empty-icon">▦</span><b>Belum ada agenda dimuat</b><small>Agenda akan ditampilkan berdasarkan jadwal yang tercatat.</small></div></article>
     </section>
     <section id="account-review" class="ha-panel ha-section-panel">
-      <div class="ha-panel-head"><div><div class="ha-eyebrow">IDENTITY & ACCESS MANAGEMENT</div><h2>Persetujuan akun eksternal</h2><p>Review akun alumni, mitra, komite, dan masyarakat. Akun yang mendaftar tidak otomatis memperoleh akses layanan.</p></div><span class="ha-authority-badge">OTORITAS ADMIN HUMAS</span></div>
-      <div class="ha-toolbar"><div class="ha-tabs" role="tablist" aria-label="Filter status akun"><button class="is-selected" type="button" data-account-filter="all">Semua <span>—</span></button><button type="button" data-account-filter="pending">Menunggu <span>—</span></button><button type="button" data-account-filter="approved">Disetujui <span>—</span></button><button type="button" data-account-filter="rejected">Ditolak <span>—</span></button></div><div class="ha-table-tools"><label class="ha-search">⌕ <input id="haAccountSearch" type="search" placeholder="Cari nama atau email..." disabled aria-label="Cari akun"></label><button class="ha-filter-button" type="button" disabled>☷ Filter</button></div></div>
-      <div class="ha-table-scroll"><table class="ha-data-table"><thead><tr><th>IDENTITAS PENGGUNA</th><th>JENIS AKUN</th><th>VERIFIKASI EMAIL</th><th>STATUS REVIEW</th><th>TANGGAL DAFTAR</th><th>AKSI</th></tr></thead><tbody><tr><td colspan="6"><div class="ha-table-empty"><b>Data antrean belum tersedia</b><span>Hubungkan API akun HUMAS untuk menampilkan data aktual. Tindakan setujui/tolak hanya akan tersedia setelah otorisasi server aktif.</span></div></td></tr></tbody></table></div>
-      <div class="ha-table-footer"><span>Menampilkan 0 dari — akun</span><span>Halaman — dari —</span></div>
+      <div class="ha-panel-head"><div><div class="ha-eyebrow">IDENTITY & ACCESS MANAGEMENT</div><h2>Persetujuan akun eksternal</h2><p>Antrean akun alumni, mitra, komite, dan masyarakat. Setiap keputusan dicatat sebagai jejak audit.</p></div><span class="ha-authority-badge">REVIEWER BERWENANG</span></div>
+      <div id="haReviewNotice" class="ha-review-notice" role="status" aria-live="polite">Masuk menggunakan akun HUMAS yang memiliki kewenangan peninjauan.</div>
+      <div id="haReviewLogin" class="ha-review-login">
+        <form id="haReviewLoginForm" class="ha-review-login-form">
+          <div><h3>Masuk ke ruang peninjauan</h3><p>Gunakan akun internal HUMAS. Hak akses diverifikasi ulang oleh server.</p></div>
+          <label>Email petugas<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="nama@sekolah.id"></label>
+          <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Kata sandi akun HUMAS"></label>
+          <button type="submit" id="haReviewLoginButton" class="ha-review-primary">Masuk dan periksa akses</button>
+        </form>
+      </div>
+      <div id="haReviewWorkspace" hidden>
+        <div class="ha-review-toolbar">
+          <div class="ha-review-session"><span class="ha-online-dot"></span><span id="haReviewIdentity">Sesi HUMAS aktif</span></div>
+          <div class="ha-review-actions"><button type="button" id="haReviewRefresh" class="ha-review-secondary">Muat ulang</button><button type="button" id="haReviewLogout" class="ha-review-secondary">Keluar</button></div>
+        </div>
+        <div class="ha-toolbar">
+          <div class="ha-tabs" role="group" aria-label="Filter antrean akun">
+            <button class="is-selected" type="button" data-account-filter="pending" aria-pressed="true">Menunggu <span id="haPendingCount">0</span></button>
+          </div>
+          <div class="ha-table-tools"><label class="ha-search">⌕ <input id="haAccountSearch" type="search" placeholder="Cari nama, jenis akun, atau kota..." aria-label="Cari akun"></label></div>
+        </div>
+        <div class="ha-table-scroll"><table class="ha-data-table"><thead><tr><th>IDENTITAS PENGGUNA</th><th>JENIS AKUN</th><th>KONTAK</th><th>ASAL / ORGANISASI</th><th>TANGGAL DAFTAR</th><th>KEPUTUSAN</th></tr></thead><tbody id="haReviewRows"><tr><td colspan="6"><div class="ha-table-empty"><b>Memuat antrean akun...</b><span>Data ditampilkan setelah otorisasi server berhasil.</span></div></td></tr></tbody></table></div>
+        <div class="ha-table-footer"><span id="haReviewSummary">0 akun menunggu peninjauan</span><span>Keputusan tersimpan melalui audit server</span></div>
+      </div>
     </section>
     <section class="ha-lower-grid" id="reports">
       <article class="ha-panel" id="users"><div class="ha-panel-head"><div><h2>Pengguna & hak akses</h2><p>Pengelolaan role internal dan akun staf HUMAS.</p></div></div><div class="ha-info-row"><span class="ha-info-icon">♙</span><div><b>Kontrol akses berbasis peran</b><small>Staff HUMAS, Wakasek HUMAS, Kepala Sekolah, dan Admin HUMAS.</small></div><span class="ha-soon">Backend belum aktif</span></div></article>
