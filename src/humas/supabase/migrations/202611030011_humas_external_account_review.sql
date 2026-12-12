@@ -97,7 +97,7 @@ declare
   v_note text;
 begin
   if p_reviewer_user_id is null or p_target_user_id is null
-     or p_decision not in ('approve','reject') then
+     or p_decision is null or p_decision not in ('approve','reject') then
     raise exception using errcode = '22023', message = 'invalid_review_request';
   end if;
   if p_reviewer_user_id = p_target_user_id then
