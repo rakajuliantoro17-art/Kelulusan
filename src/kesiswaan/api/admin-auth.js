@@ -414,7 +414,7 @@ function resolveIntegrationAccount(username, users, fallbackAdmin = null) {
     if (!requested || requested.length > 64 || !Array.isArray(users)) return null;
 
     const candidates = users.filter((user) =>
-        user && user.aktif !== false &&
+        user && user.aktif === true &&
         String(user.username || "").trim().toLowerCase() === requested
     );
     if (fallbackAdmin &&
