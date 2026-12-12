@@ -61,7 +61,7 @@ module.exports=async function humasAccountApi(req,res){
     const auth=await authenticate(c,token);
     if(!auth.ok)return send(res,auth.status,{success:false,error:"unauthorized",message:"Sesi tidak valid atau telah berakhir."});
     if(req.method==="GET"){
-      const q=new URLSearchParams({select:"user_id,account_type,full_name,phone,school_relationship,graduation_year,organization_name,organization_role,city,province,purpose,profile_status,created_at,updated_at",user_id:"eq."+auth.user.id,limit:"1"});
+      const q=new URLSearchParams({select:"user_id,account_type,full_name,phone,school_relationship,graduation_year,organization_name,organization_role,city,province,purpose,profile_status,access_status,created_at,updated_at",user_id:"eq."+auth.user.id,limit:"1"});
       const {response,body}=await request(c.baseUrl+"/rest/v1/external_profiles?"+q,{headers:adminHeaders(c)});
       if(!response.ok||!Array.isArray(body))throw new Error("profile_read_failed");
       return send(res,200,{success:true,data:{user:auth.user,profile:body[0]||null}});
