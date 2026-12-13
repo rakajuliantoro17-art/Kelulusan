@@ -45,10 +45,12 @@ function randomToken(size = 32) {
 async function challenge(verifier) {
   return b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
 }
-async function authFetch(path, body, method = "POST") {
+async function authFetch(path, body, method = "POST", accessToken = null) {
+  const headers = { apikey: cfg.publishableKey, "Content-Type": "application/json", Accept: "application/json" };
+  if (accessToken) headers.Authorization = "Bearer " + accessToken;
   const r = await fetch(cfg.supabaseUrl + "/auth/v1/" + path, {
     method,
-    headers: { apikey: cfg.publishableKey, "Content-Type": "application/json", Accept: "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store"
   });
@@ -254,7 +256,7 @@ async function signout() {
   const token = sessionStorage.getItem(keys.access);
   try {
     if (cfg && token) {
-      await authFetch("logout", undefined, "POST");
+      await authFetch("logout", undefined, "POST", token);
     }
   } catch (_) {
     // Local credentials are cleared even when remote revocation cannot be confirmed.
