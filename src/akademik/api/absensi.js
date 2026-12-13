@@ -33,7 +33,13 @@ Response:
 const { fetchSheetRows, cleanNIS } = require("./_lib/gsheet");
 const { appendRow } = require("./_lib/gsheet-write");
 const { verifyAdmin } = require("./admin-auth");
+const { verifyAdmin: verifyKesiswaan } = require("../../kesiswaan/api/admin-auth");
+const { _muatAnggota: muatAnggotaDigital } = require("./kelas-digital-rekap");
 const { ambilSiswa, uraiKode } = require("./_lib/siswa-sync");
+
+function kelasKunci(v) {
+    return String(v || "").trim().toUpperCase();
+}
 
 const SHEET_STUDENTS = "STUDENTS";
 const SHEET_ABSENSI = "ABSENSI";
@@ -83,8 +89,11 @@ module.exports = async (req, res) => {
         return;
     }
 
-    // Penulisan absensi selalu memerlukan autentikasi admin yang terkonfigurasi.
-    const auth = verifyAdmin(req);
+    // Penulisan absensi: (1) admin env (akses penuh) atau (2) Trainer Digital Kelas,
+    // akun per-guru seperti wali kelas, yang hanya boleh mencatat siswa Kelas Digital
+    // pada kelas penugasannya (kolom Kelas di tab Pengguna).
+    let auth = verifyAdmin(req);
+    let trainerKelas = null;
 
     if (!auth.configured) {
         res.status(503).json({ success: false, status: "not_configured", message: "Autentikasi admin belum dikonfigurasi." });
@@ -92,7 +101,19 @@ module.exports = async (req, res) => {
     }
 
     if (!auth.ok) {
-        res.status(401).json({ success: false, status: "unauthorized", message: "Sesi admin tidak valid, silakan login ulang." });
+        const t = verifyKesiswaan(req, "digital-kelas");
+        if (t.ok) {
+            trainerKelas = [...new Set((t.kelas || []).map(kelasKunci).filter(Boolean))];
+            if (!trainerKelas.length) {
+                res.status(403).json({ success: false, status: "forbidden", message: "Akun Trainer belum memiliki penugasan kelas Digital Kelas." });
+                return;
+            }
+            auth = t;
+        }
+    }
+
+    if (!auth.ok) {
+        res.status(401).json({ success: false, status: "unauthorized", message: "Sesi tidak valid, silakan login ulang." });
         return;
     }
 
@@ -140,6 +161,19 @@ module.exports = async (req, res) => {
 
         // 1) Cari siswa: utama dari Data_Siswa Kesiswaan (ada foto), cadangan sheet STUDENTS.
         const { list } = await ambilSiswa(spreadsheetId);
+
+        if (trainerKelas) {
+            const { list: anggota } = await muatAnggotaDigital(spreadsheetId);
+            const anggotaIni = anggota.find((a) => cleanNIS(a.nis) === nis);
+            if (!anggotaIni || !trainerKelas.includes(kelasKunci(anggotaIni.kelas))) {
+                res.status(200).json({
+                    success: false,
+                    status: "forbidden",
+                    message: "Siswa ini bukan peserta Kelas Digital pada kelas penugasan Anda."
+                });
+                return;
+            }
+        }
 
         const found = list.find((x) => cleanNIS(x.nis) === nis);
         const student = found ? { nis, nama: found.nama, kelas: found.kelas, foto: found.foto || "" } : null;
