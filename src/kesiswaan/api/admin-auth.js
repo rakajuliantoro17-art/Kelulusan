@@ -168,18 +168,18 @@ function signToken(payload) {
    dan di-export untuk endpoint lain)
 ========================================== */
 
-/* Peran akun (kolom "Peran" tab Pengguna). Boleh lebih dari satu: "komisi", "eksekutif", "komisi,eksekutif".
-   Nilai lain (mis. "admin", "guru") dianggap "komisi" agar akun lama tetap berfungsi. Kosong = "komisi". */
+/* Peran akun (kolom "Peran" tab Pengguna). Digital Kelas memakai role eksplisit "digital-kelas"; kelas tetap dibatasi oleh kolom Kelas pada token. Nilai lama yang tidak dikenal tetap mengikuti kompatibilitas "komisi". */
 const EKSEKUTIF_ALIAS = ["eksekutif", "executive", "eksekutif-sekolah", "kepsek", "kepala-sekolah", "pimpinan"];
 
 const WALI_ALIAS = ["walikelas", "wali-kelas", "wali", "wk"];
 const KESISWAAN_ALIAS = ["kesiswaan", "bk", "bimbingan-konseling", "guru-bk", "wakasek-kesiswaan", "waka-kesiswaan"];
+const DIGITAL_KELAS_ALIAS = ["digital-kelas", "digitalkelas", "trainer-digital-kelas", "digital-skill"];
 
 function parsePeran(value) {
     const tokens = String(value || "").toLowerCase().split(/[,;/|]+/).map((t) => t.trim().replace(/\s+/g, "-")).filter(Boolean);
     const roles = new Set();
     if (!tokens.length) roles.add("komisi");
-    tokens.forEach((t) => roles.add(EKSEKUTIF_ALIAS.includes(t) ? "eksekutif" : KESISWAAN_ALIAS.includes(t) ? "kesiswaan" : WALI_ALIAS.includes(t) ? "walikelas" : "komisi"));
+    tokens.forEach((t) => roles.add(EKSEKUTIF_ALIAS.includes(t) ? "eksekutif" : KESISWAAN_ALIAS.includes(t) ? "kesiswaan" : WALI_ALIAS.includes(t) ? "walikelas" : DIGITAL_KELAS_ALIAS.includes(t) ? "digital-kelas" : "komisi"));
     return [...roles];
 }
 
@@ -403,6 +403,7 @@ function parseIntegrationRoles(value) {
         if (EKSEKUTIF_ALIAS.includes(token)) roles.add("eksekutif");
         else if (KESISWAAN_ALIAS.includes(token)) roles.add("kesiswaan");
         else if (WALI_ALIAS.includes(token)) roles.add("walikelas");
+        else if (DIGITAL_KELAS_ALIAS.includes(token)) roles.add("digital-kelas");
         else if (token === "komisi" || token === "komisi-disiplin") roles.add("komisi");
         else return null;
     }
