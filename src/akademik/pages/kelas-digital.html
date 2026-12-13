@@ -112,6 +112,13 @@
         <section class="absensi-rekap-card kd-tab-panel" id="kdPanelLogbook" hidden>
             <div class="kd-logbook-heading"><span class="kd-workspace-kicker">CATATAN PEMBELAJARAN</span><h2>Logbook Materi Kelas Digital</h2><p>Trainer dapat mencatat materi dan pelaksanaan setiap pertemuan. Admin dapat memantau logbook seluruh kelas.</p></div>
             <div class="kd-logbook-notice" id="kdLogbookNotice" role="status"><strong>Memeriksa layanan penyimpanan…</strong><span>Formulir akan aktif setelah koneksi database dan tabel logbook terverifikasi.</span></div>
+            <div class="kd-logbook-filters" aria-label="Filter riwayat logbook">
+                <label>Kelas riwayat<select id="kdLogFilterClass"><option value="">Semua kelas</option></select></label>
+                <label>Dari tanggal<input type="date" id="kdLogFilterFrom"></label>
+                <label>Sampai tanggal<input type="date" id="kdLogFilterTo"></label>
+                <button type="button" id="kdLogFilterApply">Terapkan filter</button>
+                <button type="button" id="kdLogFilterReset" class="secondary">Reset</button>
+            </div>
             <div class="kd-logbook-preview-grid">
                 <div><b>Identitas pertemuan</b><span>Tanggal, kelas, trainer, dan nomor pertemuan</span></div>
                 <div><b>Materi pembelajaran</b><span>Topik, tujuan, dan aktivitas pembelajaran</span></div>
