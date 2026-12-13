@@ -99,3 +99,12 @@ This is a source/deployment configuration audit only. The connected Supabase pro
 - Before runtime wiring: configure a dedicated high-entropy HMAC secret through the approved Vercel secret workflow; verify the two Upstash production credentials without exposing them; confirm the deployed platform provides a trustworthy `request.ip`; and run a controlled connectivity test in a non-production environment.
 - Production activation remains blocked until all upstream source authentication/authorization, source handlers, sanitizers, durable audit, and the production rate-limit dependencies are independently verified and explicitly approved.
 - No production database, schema, migration, RLS/grant, role, environment variable, or source activation was changed by PRs #75 or #76.
+
+
+## Follow-up — trusted client IP extraction for Vercel
+
+- The HMAC key resolver intentionally accepts only an injected `request.ip` value and does not parse browser-controlled forwarding headers.
+- For a future Vercel Web Request route, the supported platform adapter is `ipAddress(request)` from `@vercel/functions`. Vercel documents this helper as returning the request IP, and its implementation reads the `x-real-ip` header documented as the client IP calculated by the Vercel Proxy.
+- The future route must call the Vercel helper at the trusted ingress boundary and pass the returned value as internal metadata to the HMAC resolver (for example, an internal `{ ip }` object). Do not pass a client-supplied body field, query parameter, or arbitrary `X-Forwarded-For` value.
+- If the helper returns no address, the resolver must continue to fail closed. Do not add an insecure fallback to browser headers or process-local counters.
+- This is an implementation requirement only; no route or dependency was added by this documentation update. The deployed app remains without an active PINTUKU integration rate-limit route.
