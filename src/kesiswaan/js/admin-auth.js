@@ -60,7 +60,7 @@ Fetch ke /api/pelanggaran otomatis membawa token itu.
     /* Kesiswaan = akses terbatas (tanpa Komisi): hanya data & pembinaan. */
     const limited = () => hasRole("kesiswaan") && !hasRole("komisi");
     /* Akun dengan peran eksekutif diarahkan ke portal eksekutif; selain itu ke panel Komisi. */
-    const homeUrl = () => (hasRole("eksekutif") ? EKSEKUTIF_URL : (hasRole("walikelas") && !hasRole("komisi") && !hasRole("kesiswaan") ? WALI_URL : KOMISI_URL));
+    const homeUrl = () => (hasRole("digital-kelas") && !hasRole("komisi") ? "/akademik/pages/kelas-digital.html" : (hasRole("eksekutif") ? EKSEKUTIF_URL : (hasRole("walikelas") && !hasRole("komisi") && !hasRole("kesiswaan") ? WALI_URL : KOMISI_URL)));
     const isLoggedIn = () => !!readSession();
     const getToken = () => (readSession() || {}).token || "";
     const username = () => (readSession() || {}).username || "";
@@ -233,10 +233,10 @@ Fetch ke /api/pelanggaran otomatis membawa token itu.
             card.setAttribute("aria-modal", "true");
             card.setAttribute("aria-labelledby", "kdLoginTitle");
 
-            const title = el("h2", "kd-modal-title", "Masuk Komisi Disiplin Sekolah");
+            const title = el("h2", "kd-modal-title", "Masuk PINTUKU");
             title.id = "kdLoginTitle";
             card.appendChild(title);
-            card.appendChild(el("p", "kd-modal-sub", "Halaman ini khusus Komisi Disiplin Sekolah. Masukkan username dan password."));
+            card.appendChild(el("p", "kd-modal-sub", "Masukkan akun sekolah untuk membuka layanan sesuai peran dan penugasan Anda."));
 
             function finish(ok) {
                 document.removeEventListener("keydown", onKey, true);
