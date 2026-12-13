@@ -75,3 +75,14 @@ This is a source/deployment configuration audit only. The connected Supabase pro
 - This is not a live distributed limiter. An atomic shared-store adapter and trusted HMAC-style key resolver remain unimplemented and must be verified before any production route is mounted.
 - Post-merge integrated-project and Vercel deployment checks must be verified independently; merge success alone is not a deployment health signal.
 - No production database, environment variable, secret, role assignment, or source activation was changed.
+
+
+## Follow-up after PR #71 — authorization context projection
+
+- PR #71 is merged to `main` as `5f4d7dc249e2e9faffb1674c10b0ad1b3ea1dec5`.
+- The authorization context loader now returns minimized, frozen projections: allowlisted Kesiswaan roles, bounded class scopes, verified identity-link fields only, and active TU/HUMAS role codes owned by the authenticated Supabase subject.
+- Regression tests cover foreign/inactive/revoked role rows, unknown Kesiswaan roles, private metadata leakage, malformed class scopes, and missing/ambiguous identity links.
+- All 7 PR checks passed before merge. Post-merge Vercel status is successful. The post-merge `Verify Integrated Project` check was still in progress at the time of this update.
+- This remains a dependency-injected contract. It does not prove live database readers, production role rows, identity-link contents, or source API connectivity.
+- Production blockers remain unchanged: successful read-only Supabase schema/RLS/grants/RPC/role inventory; verified Vercel environment scope and server-side credentials; real source-owned read handlers; atomic shared-store rate limiting with trusted key derivation; durable audit storage; and explicit production release approval.
+- No production database, migration, RLS/grant, secret, environment variable, role assignment, route registration, or source activation was changed by PR #71.
