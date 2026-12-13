@@ -119,7 +119,14 @@ export CSV dan cetak. Data dari server berisi nama siswa, jadi semua teks di-esc
         }
         setLogNotice("Memeriksa penyimpanan…", "Menghubungkan halaman dengan database logbook.");
         try {
-            const response = await fetch(logApi, { cache: "no-store", headers: { Authorization: "Bearer " + token } });
+            const logParams = new URLSearchParams();
+            const filterClass = $("kdLogFilterClass");
+            const filterFrom = $("kdLogFilterFrom");
+            const filterTo = $("kdLogFilterTo");
+            if (filterClass && filterClass.value) logParams.set("kelas", filterClass.value);
+            if (filterFrom && filterFrom.value) logParams.set("dari", filterFrom.value);
+            if (filterTo && filterTo.value) logParams.set("sampai", filterTo.value);
+            const response = await fetch(logApi + (logParams.toString() ? "?" + logParams.toString() : ""), { cache: "no-store", headers: { Authorization: "Bearer " + token } });
             const result = await response.json();
             if (!response.ok || !result.success) {
                 setLogFormEnabled(false);
@@ -139,6 +146,12 @@ export CSV dan cetak. Data dari server berisi nama siswa, jadi semua teks di-esc
             }
             classNames = [...new Set(classNames.map((value) => String(value || "").trim()).filter(Boolean))];
             classSelect.innerHTML = '<option value="">Pilih kelas</option>' + classNames.map((name) => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join("");
+            const filterSelect = $("kdLogFilterClass");
+            if (filterSelect) {
+                const previous = filterSelect.value;
+                filterSelect.innerHTML = '<option value="">Semua kelas</option>' + classNames.map((name) => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join("");
+                if (classNames.includes(previous)) filterSelect.value = previous;
+            }
             if (!classNames.length) {
                 setLogFormEnabled(false);
                 setLogNotice("Kelas belum tersedia", "Periksa penugasan kelas Trainer atau daftar peserta Kelas Digital untuk akun Admin.", true);
@@ -221,6 +234,13 @@ export CSV dan cetak. Data dari server berisi nama siswa, jadi semua teks di-esc
         $("kdExportBtn").addEventListener("click", exportCSV);
         $("kdPrintBtn").addEventListener("click", () => window.print());
         if (logForm) logForm.addEventListener("submit", submitLogbook);
+        const logFilterApply = $("kdLogFilterApply");
+        const logFilterReset = $("kdLogFilterReset");
+        if (logFilterApply) logFilterApply.addEventListener("click", loadLogbook);
+        if (logFilterReset) logFilterReset.addEventListener("click", () => {
+            ["kdLogFilterClass", "kdLogFilterFrom", "kdLogFilterTo"].forEach((id) => { const field = $(id); if (field) field.value = ""; });
+            loadLogbook();
+        });
         document.querySelectorAll("[data-kd-tab]").forEach((button) => button.addEventListener("click", () => {
             const selected = button.getAttribute("data-kd-tab");
             document.querySelectorAll("[data-kd-tab]").forEach((item) => {
