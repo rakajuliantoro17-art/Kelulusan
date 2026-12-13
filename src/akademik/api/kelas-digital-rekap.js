@@ -21,7 +21,7 @@ kolom Status. Sesi tanpa catatan siswa tertentu dihitung "Tidak tercatat".
 */
 
 const { fetchSheetRows, cleanNIS } = require("./_lib/gsheet");
-const { verifyAdmin } = require("./admin-auth");
+const { verifyAdmin } = require("../../kesiswaan/api/admin-auth");
 
 function statusKunci(s) {
     const t = String(s || "").trim().toLowerCase();
@@ -88,13 +88,20 @@ function rekap(anggota, absensiRows, dari, sampai, mapelFilter) {
 module.exports = async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
 
-    const auth = verifyAdmin(req);
+    const auth = verifyAdmin(req, ["komisi", "digital-kelas"]);
     if (!auth.configured) {
         res.status(503).json({ success: false, configured: false, message: "Autentikasi admin belum dikonfigurasi.", data: null });
         return;
     }
     if (!auth.ok) {
         res.status(401).json({ success: false, configured: true, message: "Sesi admin tidak valid, silakan login ulang.", data: null });
+        return;
+    }
+
+    const isAdmin = auth.roles.includes("komisi");
+    const allowedClasses = [...new Set((auth.kelas || []).map((value) => String(value || "").trim().toUpperCase()).filter(Boolean))];
+    if (!isAdmin && (!auth.roles.includes("digital-kelas") || !allowedClasses.length)) {
+        res.status(403).json({ success: false, configured: true, message: "Akun Trainer belum memiliki penugasan kelas Digital Kelas.", data: null });
         return;
     }
 
@@ -108,18 +115,25 @@ module.exports = async (req, res) => {
     const dari = tgl(req.query.dari);
     const sampai = tgl(req.query.sampai);
     const mapel = String(req.query.mapel || "").trim();
+    const kelasFilter = String(req.query.kelas || "").trim().toUpperCase();
+    if (kelasFilter && !isAdmin && !allowedClasses.includes(kelasFilter)) {
+        res.status(403).json({ success: false, configured: true, message: "Trainer tidak memiliki akses ke kelas yang diminta.", data: null });
+        return;
+    }
 
     try {
         const [{ list, sumber }, absensiRows] = await Promise.all([
             muatAnggota(spreadsheetId),
             fetchSheetRows("ABSENSI", spreadsheetId)
         ]);
-        const { totalSesi, siswa } = rekap(list, absensiRows, dari, sampai, mapel);
+        const scopedMembers = isAdmin ? list : list.filter((student) => allowedClasses.includes(String(student.kelas || "").trim().toUpperCase()));
+        const selectedMembers = kelasFilter ? scopedMembers.filter((student) => String(student.kelas || "").trim().toUpperCase() === kelasFilter) : scopedMembers;
+        const { totalSesi, siswa } = rekap(selectedMembers, absensiRows, dari, sampai, mapel);
         res.status(200).json({
             success: true,
             configured: true,
             message: `Rekap ${siswa.length} siswa kelas digital, ${totalSesi} sesi.`,
-            data: { filters: { dari, sampai, mapel }, sumberAnggota: sumber, totalSiswa: siswa.length, totalSesi, siswa }
+            data: { filters: { dari, sampai, mapel, kelas: kelasFilter }, role: isAdmin ? "admin" : "trainer", allowedClasses: isAdmin ? [] : allowedClasses, sumberAnggota: sumber, totalSiswa: siswa.length, totalSesi, siswa }
         });
     } catch (err) {
         res.status(500).json({ success: false, configured: true, message: err.message || "Terjadi kesalahan pada server.", data: null });
