@@ -58,3 +58,12 @@ This is a source/deployment configuration audit only. The connected Supabase pro
 - The HTTP-boundary and Gateway security test jobs passed on PR #64. Post-merge integrated-project and Vercel checks are tracked separately; a READY deployment is not evidence of Supabase connectivity.
 - The remaining production blockers are unchanged: correct Vercel environment scope and server-side Supabase configuration, a successful read-only production schema/RLS/grants/RPC/role inventory, verified TU/HUMAS role rows, concrete authenticated source handlers, atomic shared-store rate limiting, and durable audit.
 - No production database, environment variable, role, secret, or source state was changed.
+
+
+## Follow-up after PR #66 — HTTP runtime composition
+
+- PR #66 is merged to `main` as `8e65a04974b82531ad1eb2eeb1def78d2403e068`. All 9 reported PR checks completed successfully, including the dedicated HTTP runtime composition workflow and Vercel Preview Comments.
+- The new factory composes the existing fail-closed runtime and private HTTP handler and exposes an injectable handler for a future route.
+- The factory does not register a route, read production environment variables, configure source handlers, or activate any source. Construction tests confirm no source handler executes as a side effect.
+- Production readiness blockers remain: verified production Supabase schema/migrations/RLS/grants/RPC/role inventory; correct server-side environment configuration; trusted per-module auth/context readers; real source adapters; durable audit; and atomic distributed rate limiting.
+- No production database, role, secret, environment variable, or source activation was changed by PR #66.
