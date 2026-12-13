@@ -1,17 +1,32 @@
-(function(){
+(function () {
  "use strict";
- const meta=document.querySelector('meta[name="digital-skill-form-url"]');
- const raw=meta?String(meta.content||"").trim():"";
- const frame=document.getElementById("digitalSkillForm");
- const state=document.getElementById("digitalSkillFormState");
- if(!raw)return;
- try{
-  const url=new URL(raw);
-  const allowed=url.protocol==="https:"&&url.hostname==="docs.google.com"&&url.pathname.includes("/forms/");
-  if(!allowed)return;
-  if(!url.searchParams.has("embedded"))url.searchParams.set("embedded","true");
-  frame.src=url.toString();
-  frame.hidden=false;
-  state.hidden=true;
- }catch(_){/* Invalid form URL: keep the safe setup notice visible. */}
+ const form = document.getElementById("digitalSkillAssessment");
+ const status = document.getElementById("digitalSkillFormState");
+ const submit = document.getElementById("digitalSkillSubmit");
+ if (!form || !status || !submit) return;
+
+ // Prevent accidental transmission until server-side identity verification,
+ // database persistence, and role-based access controls are deployed.
+ form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  status.textContent = "Pengiriman belum tersedia. Jawaban belum disimpan. Silakan tunggu pengumuman resmi dari sekolah setelah integrasi dan keamanan data selesai diverifikasi.";
+  status.setAttribute("data-state", "pending");
+ });
+
+ const appChecks = Array.from(form.querySelectorAll('input[name="apps"]'));
+ const noExperience = appChecks.find(function (input) {
+  return input.value === "Belum pernah menggunakan aplikasi tersebut";
+ });
+ if (noExperience) {
+  noExperience.addEventListener("change", function () {
+   if (noExperience.checked) appChecks.forEach(function (input) {
+    if (input !== noExperience) input.checked = false;
+   });
+  });
+  appChecks.filter(function (input) { return input !== noExperience; }).forEach(function (input) {
+   input.addEventListener("change", function () {
+    if (input.checked) noExperience.checked = false;
+   });
+  });
+ }
 })();
