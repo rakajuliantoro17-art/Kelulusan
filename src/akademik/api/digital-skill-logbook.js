@@ -60,6 +60,8 @@ async function sbFetch(config, path, options = {}) {
 }
 
 async function ensureBucket(config) {
+  const existing = await sbFetch(config, "/storage/v1/bucket/" + BUCKET);
+  if (existing.ok) return;
   const response = await sbFetch(config, "/storage/v1/bucket", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
