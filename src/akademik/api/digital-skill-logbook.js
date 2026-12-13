@@ -151,6 +151,16 @@ async function listLogs(res, config, scope) {
   if (!response.ok) throw new Error("Gagal membaca logbook: " + (await response.text()).slice(0, 220));
   let rows = await response.json();
   if (!scope.isAdmin) rows = rows.filter((row) => scope.classes.includes(normClass(row.class_name)));
+  rows = await Promise.all(rows.map(async (row) => {
+    if (!row.attachment_path) return row;
+    const signed = await sbFetch(config, "/storage/v1/object/sign/" + BUCKET + "/" + row.attachment_path.split("/").map(encodeURIComponent).join("/"), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 3600 })
+    });
+    if (!signed.ok) return row;
+    const payload = await signed.json();
+    const signedPath = payload.signedURL || payload.signedUrl || "";
+    return { ...row, attachment_url: signedPath.startsWith("http") ? signedPath : signedPath ? config.url + "/storage/v1" + signedPath : null };
+  }));
   return res.status(200).json({
     success: true,
     role: scope.isAdmin ? "admin" : "trainer",
