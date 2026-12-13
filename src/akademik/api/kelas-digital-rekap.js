@@ -133,7 +133,7 @@ module.exports = async (req, res) => {
             success: true,
             configured: true,
             message: `Rekap ${siswa.length} siswa kelas digital, ${totalSesi} sesi.`,
-            data: { filters: { dari, sampai, mapel, kelas: kelasFilter }, role: isAdmin ? "admin" : "trainer", allowedClasses: isAdmin ? [] : allowedClasses, sumberAnggota: sumber, totalSiswa: siswa.length, totalSesi, siswa }
+            data: { filters: { dari, sampai, mapel, kelas: kelasFilter }, role: isAdmin ? "admin" : "trainer", allowedClasses: isAdmin ? [] : allowedClasses, kelasList: [...new Set(selectedMembers.map((student) => String(student.kelas || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id", { numeric: true })), sumberAnggota: sumber, totalSiswa: siswa.length, totalSesi, siswa }
         });
     } catch (err) {
         res.status(500).json({ success: false, configured: true, message: err.message || "Terjadi kesalahan pada server.", data: null });
