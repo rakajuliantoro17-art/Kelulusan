@@ -5,7 +5,8 @@ export CSV dan cetak. Data dari server berisi nama siswa, jadi semua teks di-esc
 (function () {
 
     const $ = (id) => document.getElementById(id);
-    const dari = $("kdDari"), sampai = $("kdSampai"), mapel = $("kdMapel");
+    const dari = $("kdDari"), sampai = $("kdSampai"), mapel = $("kdMapel"), kelas = $("kdKelas");
+    const roleInfo = $("kdRoleInfo");
     const statusEl = $("kdStatus"), summaryEl = $("kdSummary"), tableEl = $("kdTableWrap"), catatanEl = $("kdCatatan");
     let siswa = [];
 
@@ -36,13 +37,21 @@ export CSV dan cetak. Data dari server berisi nama siswa, jadi semua teks di-esc
 
     async function load() {
         setStatus("Memuat data...", false);
-        const p = new URLSearchParams({ dari: dari.value || "", sampai: sampai.value || "", mapel: mapel.value || "" });
+        const p = new URLSearchParams({ dari: dari.value || "", sampai: sampai.value || "", mapel: mapel.value || "", kelas: kelas ? kelas.value : "" });
         try {
-            const r = await fetch(`/api/kelas-digital-rekap?${p.toString()}`, { cache: "no-store" });
+            const token = window.AdminAuth && typeof window.AdminAuth.getToken === "function" ? window.AdminAuth.getToken() : "";
+            if (!token) { setStatus("Sesi Kelas Digital tidak ditemukan. Silakan masuk kembali melalui halaman autentikasi.", true); return; }
+            const r = await fetch(`/api/kelas-digital-rekap?${p.toString()}`, { cache: "no-store", headers: { Authorization: "Bearer " + token } });
             const res = await r.json();
             if (!res.success) { setStatus(res.message || "Gagal memuat rekap.", true); return; }
             setStatus("", false);
             siswa = res.data.siswa || [];
+            if (roleInfo) roleInfo.textContent = res.data.role === "admin" ? "Mode Admin · akses seluruh kelas dan rekap peserta." : "Mode Trainer · akses dibatasi pada kelas penugasan: " + (res.data.allowedClasses || []).join(", ");
+            if (kelas && Array.isArray(res.data.kelasList)) {
+                const selected = kelas.value;
+                kelas.innerHTML = `<option value="">Semua kelas yang dapat diakses</option>` + res.data.kelasList.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+                if (res.data.kelasList.includes(selected)) kelas.value = selected;
+            }
             render(res.data);
         } catch (e) { setStatus("Gagal memuat rekap: " + e.message, true); }
     }
@@ -65,8 +74,21 @@ export CSV dan cetak. Data dari server berisi nama siswa, jadi semua teks di-esc
         if (!sampai.value) sampai.value = iso(now);
         if (!dari.value) dari.value = iso(new Date(now.getFullYear(), now.getMonth(), 1));
         $("kdApplyBtn").addEventListener("click", load);
+        if (kelas) kelas.addEventListener("change", load);
         $("kdExportBtn").addEventListener("click", exportCSV);
         $("kdPrintBtn").addEventListener("click", () => window.print());
+        document.querySelectorAll("[data-kd-tab]").forEach((button) => button.addEventListener("click", () => {
+            const selected = button.getAttribute("data-kd-tab");
+            document.querySelectorAll("[data-kd-tab]").forEach((item) => {
+                const active = item === button;
+                item.classList.toggle("is-active", active);
+                item.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            const showRekap = selected === "rekap";
+            ["kdPanelRekap", "kdPanelRekapData"].forEach((id) => { const panel = $(id); if (panel) panel.hidden = !showRekap; });
+            const logbook = $("kdPanelLogbook");
+            if (logbook) logbook.hidden = showRekap;
+        }));
         load();
     }
 
