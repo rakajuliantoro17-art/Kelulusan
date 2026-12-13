@@ -27,7 +27,7 @@
 <link rel="icon" href="/assets/shared/icons/app-icon.png">
 
 <!-- Halaman khusus admin/staf: minta login sebelum konten tampil -->
-<script src="../js/admin-auth.js" data-require-admin></script>
+<script src="/kesiswaan/js/admin-auth.js" data-require-role="komisi,digital-kelas"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +44,7 @@
 
 <!-- CSS khusus halaman ini -->
 <link rel="stylesheet" href="../css/absensi-rekap.css">
+<link rel="stylesheet" href="../css/digital-kelas-workspace.css">
 
 </head>
 
@@ -55,7 +56,7 @@
         <div class="container">
             <img src="/assets/shared/logos/sman1-sooko.png" alt="Logo SMAN 1 Sooko" class="logo">
             <h1>Rekap <span>Kelas Digital</span></h1>
-            <p>Kehadiran siswa kelas digital (lintas kelas X dan XI) per mata pelajaran</p>
+            <p>Rekap peserta, kegiatan pembelajaran, dan logbook Digital Skills Programme</p>
         </div>
     </header>
 
@@ -66,7 +67,15 @@
             <a href="/akademik/pages/absensi-scan.html">Mulai Sesi Scan &rarr;</a>
         </div>
 
-        <section class="absensi-rekap-card">
+        <section class="kd-workspace-head">
+            <div><span class="kd-workspace-kicker">PUSAT KEGIATAN</span><h2>Rekap Kelas Digital</h2><p id="kdRoleInfo">Memeriksa hak akses akun…</p></div>
+            <div class="kd-tabs" role="tablist" aria-label="Menu Rekap Kelas Digital">
+                <button type="button" class="kd-tab is-active" data-kd-tab="rekap" role="tab" aria-selected="true">Rekap & Peserta</button>
+                <button type="button" class="kd-tab" data-kd-tab="logbook" role="tab" aria-selected="false">Logbook Materi</button>
+            </div>
+        </section>
+
+        <section class="absensi-rekap-card kd-tab-panel" id="kdPanelRekap">
             <div class="absensi-rekap-filters">
                 <div class="absensi-rekap-field">
                     <label for="kdDari">Dari Tanggal</label>
@@ -75,6 +84,10 @@
                 <div class="absensi-rekap-field">
                     <label for="kdSampai">Sampai Tanggal</label>
                     <input type="date" id="kdSampai">
+                </div>
+                <div class="absensi-rekap-field">
+                    <label for="kdKelas">Kelas</label>
+                    <select id="kdKelas"><option value="">Semua kelas yang dapat diakses</option></select>
                 </div>
                 <div class="absensi-rekap-field">
                     <label for="kdMapel">Mapel (opsional)</label>
@@ -90,10 +103,29 @@
 
         <div id="kdStatus"></div>
 
-        <section class="absensi-rekap-card printable">
+        <section class="absensi-rekap-card printable kd-tab-panel" id="kdPanelRekapData">
             <div id="kdSummary" class="absensi-rekap-summary"></div>
             <div id="kdTableWrap"></div>
             <p id="kdCatatan" style="color:var(--text-muted);font-size:0.8rem;"></p>
+        </section>
+
+        <section class="absensi-rekap-card kd-tab-panel" id="kdPanelLogbook" hidden>
+            <div class="kd-logbook-heading"><span class="kd-workspace-kicker">CATATAN PEMBELAJARAN</span><h2>Logbook Materi Kelas Digital</h2><p>Trainer dapat mencatat materi dan pelaksanaan setiap pertemuan. Admin dapat memantau logbook seluruh kelas.</p></div>
+            <div class="kd-logbook-notice" role="status"><strong>Modul logbook sedang disiapkan.</strong><span>Formulir dan unggahan dokumen akan diaktifkan setelah penyimpanan permanen, validasi file, dan pembatasan akses per kelas selesai diuji. Belum ada berkas yang dikirim atau disimpan melalui halaman ini.</span></div>
+            <div class="kd-logbook-preview-grid">
+                <div><b>Identitas pertemuan</b><span>Tanggal, trainer, kelas, dan pertemuan ke-</span></div>
+                <div><b>Materi pembelajaran</b><span>Topik, tujuan, metode, dan aktivitas</span></div>
+                <div><b>Hasil kegiatan</b><span>Kehadiran, capaian, kendala, dan tindak lanjut</span></div>
+                <div><b>Dokumentasi</b><span>Unggah PDF, foto kegiatan, atau bahan ajar</span></div>
+            </div>
+            <form class="kd-logbook-form" aria-label="Rancangan formulir logbook">
+                <label>Tanggal kegiatan<input type="date" disabled></label>
+                <label>Kelas<select disabled><option>Pilih kelas tugas</option></select></label>
+                <label>Materi / topik<input type="text" placeholder="Contoh: Literasi informasi dan verifikasi sumber" disabled></label>
+                <label>Ringkasan kegiatan<textarea rows="3" placeholder="Tuliskan aktivitas dan hasil pembelajaran…" disabled></textarea></label>
+                <label>Lampiran dokumentasi<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx" multiple disabled></label>
+                <button type="button" disabled>Unggah Logbook (belum aktif)</button>
+            </form>
         </section>
 
     </main>
