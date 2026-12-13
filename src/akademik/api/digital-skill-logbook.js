@@ -104,6 +104,8 @@ function validatePayload(body, scope) {
   }
   const topic = cleanText(body.topic, 180);
   if (!topic) return { error: "Materi atau topik wajib diisi." };
+  const attendance = body.attendance_count === undefined || body.attendance_count === null || body.attendance_count === "" ? 0 : Number(body.attendance_count);
+  if (!Number.isInteger(attendance) || attendance < 0 || attendance > 100) return { error: "Jumlah peserta hadir harus berupa angka 0–100." };
   return {
     row: {
       meeting_date: date,
@@ -112,7 +114,7 @@ function validatePayload(body, scope) {
       topic,
       learning_objectives: cleanText(body.learning_objectives, 3000),
       activities: cleanText(body.activities, 6000),
-      attendance_count: Math.max(0, Math.min(100, Number(body.attendance_count) || 0)),
+      attendance_count: attendance,
       outcomes: cleanText(body.outcomes, 4000),
       obstacles: cleanText(body.obstacles, 3000),
       follow_up: cleanText(body.follow_up, 3000),
@@ -129,9 +131,16 @@ async function uploadAttachment(config, body, className) {
   const ext = MIME_EXT[mime];
   if (!ext) throw new Error("Jenis lampiran tidak didukung. Gunakan PDF, JPG, PNG, WebP, DOCX, atau PPTX.");
   const base64 = String(attachment.base64 || "").replace(/^data:[^,]+;base64,/, "");
-  if (!base64 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) throw new Error("Data lampiran tidak valid.");
+  if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) throw new Error("Data lampiran tidak valid.");
   const buffer = Buffer.from(base64, "base64");
   if (!buffer.length || buffer.length > MAX_FILE_BYTES) throw new Error("Ukuran lampiran maksimal 3 MB.");
+  const signature = buffer.subarray(0, 12);
+  const validSignature = mime === "application/pdf" ? signature.subarray(0, 5).toString() === "%PDF-" :
+    mime === "image/jpeg" ? signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff :
+    mime === "image/png" ? signature.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])) :
+    mime === "image/webp" ? signature.subarray(0, 4).toString() === "RIFF" && signature.subarray(8, 12).toString() === "WEBP" :
+    signature[0] === 0x50 && signature[1] === 0x4b && signature[2] === 0x03 && signature[3] === 0x04;
+  if (!validSignature) throw new Error("Isi file tidak sesuai dengan tipe lampiran yang dipilih.");
   const path = className.toLowerCase().replace(/[^a-z0-9-]/g, "-") + "/" + crypto.randomUUID() + "." + ext;
   await ensureBucket(config);
   const response = await sbFetch(config, "/storage/v1/object/" + BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
