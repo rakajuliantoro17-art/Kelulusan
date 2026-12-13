@@ -104,3 +104,83 @@ test("Redis consumer normalizes backend failures without leaking details", async
   }), error => error.code === "rate_limit_store_unavailable" &&
     !error.message.includes("private Redis URL"));
 });
+
+const { createUpstashRestEval } = require("./upstash-rest-eval");
+
+test("Upstash REST adapter sends EVAL with Redis argument ordering", async () => {
+  let captured;
+  const evaluate = createUpstashRestEval({
+    url: "https://example.upstash.io/",
+    token: "test-token",
+    fetch: async (url, options) => {
+      captured = { url, options };
+      return { ok: true, json: async () => ({ result: [1, 42] }) };
+    }
+  });
+  const result = await evaluate("return {1, 42}", ["pintuku:key"], ["60", 10]);
+
+  assert.deepEqual(result, [1, 42]);
+  assert.equal(captured.url, "https://example.upstash.io");
+  assert.equal(captured.options.method, "POST");
+  assert.equal(captured.options.headers.Authorization, "Bearer test-token");
+  assert.equal(captured.options.headers["Content-Type"], "application/json");
+  assert.deepEqual(JSON.parse(captured.options.body), [
+    "EVAL", "return {1, 42}", "1", "pintuku:key", "60", "10"
+  ]);
+});
+
+test("Upstash REST adapter validates HTTPS configuration and dependencies", () => {
+  assert.throws(() => createUpstashRestEval({
+    url: "http://example.upstash.io", token: "test-token", fetch: async () => ({})
+  }), { code: "rate_limit_upstash_config_invalid" });
+  assert.throws(() => createUpstashRestEval({
+    url: "https://user:pass@example.upstash.io", token: "test-token", fetch: async () => ({})
+  }), { code: "rate_limit_upstash_config_invalid" });
+  assert.throws(() => createUpstashRestEval({
+    url: "https://example.upstash.io", token: "test-token"
+  }), { code: "rate_limit_upstash_fetch_required" });
+  assert.throws(() => createUpstashRestEval({
+    url: "https://example.upstash.io", token: "contains whitespace", fetch: async () => ({})
+  }), { code: "rate_limit_upstash_config_invalid" });
+});
+
+test("Upstash REST adapter fails closed and never leaks backend details", async () => {
+  const unavailable = createUpstashRestEval({
+    url: "https://example.upstash.io",
+    token: "secret-token",
+    fetch: async () => ({ ok: false, json: async () => ({ error: "private backend detail" }) })
+  });
+  await assert.rejects(unavailable("return 1"), error =>
+    error.code === "rate_limit_upstash_unavailable" &&
+    !error.message.includes("secret-token") &&
+    !error.message.includes("private backend detail"));
+
+  const rejected = createUpstashRestEval({
+    url: "https://example.upstash.io",
+    token: "secret-token",
+    fetch: async () => ({ ok: true, json: async () => ({ error: "WRONGPASS secret-token" }) })
+  });
+  await assert.rejects(rejected("return 1"), error =>
+    error.code === "rate_limit_upstash_response_invalid" &&
+    !error.message.includes("secret-token"));
+
+  const malformed = createUpstashRestEval({
+    url: "https://example.upstash.io",
+    token: "secret-token",
+    fetch: async () => ({ ok: true, json: async () => ({}) })
+  });
+  await assert.rejects(malformed("return 1"), { code: "rate_limit_upstash_response_invalid" });
+});
+
+test("Upstash REST adapter rejects malformed EVAL arguments before network access", async () => {
+  let calls = 0;
+  const evaluate = createUpstashRestEval({
+    url: "https://example.upstash.io",
+    token: "test-token",
+    fetch: async () => { calls += 1; return { ok: true, json: async () => ({ result: 1 }) }; }
+  });
+  await assert.rejects(evaluate("", [], []), { code: "rate_limit_upstash_command_invalid" });
+  await assert.rejects(evaluate("return 1", [""], []), { code: "rate_limit_upstash_command_invalid" });
+  await assert.rejects(evaluate("return 1", [], [NaN]), { code: "rate_limit_upstash_command_invalid" });
+  assert.equal(calls, 0);
+});
