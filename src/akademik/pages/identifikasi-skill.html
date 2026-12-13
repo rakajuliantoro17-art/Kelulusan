@@ -7,7 +7,6 @@
 <meta name="description" content="Asesmen awal kompetensi dan minat digital peserta didik SMAN 1 Sooko.">
 <meta name="theme-color" content="#0F4C81">
 <meta name="robots" content="noindex, nofollow">
-<meta name="digital-skill-form-url" content="">
 <script>
 (function(){try{var saved=localStorage.getItem('smansasoo-theme');var theme=saved||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',theme);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
@@ -40,10 +39,10 @@
    <span class="digital-skill-tag">ASESMEN AWAL</span>
    <h2>Kenali kemampuan dan minat digitalmu</h2>
    <p>Asesmen ini digunakan untuk memetakan kondisi awal peserta sebelum kegiatan Digital Skills Programme. Jawablah sesuai keadaan sebenarnya. Hasilnya menjadi dasar pendampingan dan pemilihan aktivitas belajar, bukan untuk menentukan peringkat.</p>
-   <div class="digital-skill-meta"><span>⏱ Sekitar 10–15 menit</span><span>✓ Tidak ada nilai benar/salah untuk bagian minat dan pengalaman</span><span>🔒 Isi data dengan jujur dan jangan membagikan kata sandi atau OTP</span></div>
+   <div class="digital-skill-meta"><span>Waktu pengisian sekitar 10–15 menit</span><span>Tidak ada nilai benar/salah untuk bagian minat dan pengalaman</span><span>Jangan membagikan kata sandi atau OTP</span></div>
   </div>
   <div class="digital-skill-card">
-   <h3>Kompetensi yang dipetakan</h3>
+   <h3>Delapan domain kompetensi</h3>
    <div class="digital-skill-domains">
     <div><b>01</b><span>Literasi informasi dan verifikasi sumber</span></div>
     <div><b>02</b><span>Keamanan, privasi, dan etika digital</span></div>
@@ -56,14 +55,68 @@
    </div>
   </div>
  </section>
- <section class="digital-skill-form-card" aria-live="polite">
-  <div id="digitalSkillFormState">
-   <div class="digital-skill-state-icon">📝</div>
-   <h2>Form asesmen belum dipublikasikan</h2>
-   <p>Halaman dan navigasi Identifikasi Skill sudah disiapkan. Form resmi akan ditampilkan di bagian ini setelah tautan Google Form asesmen awal tersedia dan diverifikasi.</p>
-   <p class="digital-skill-note">Status: menunggu tautan form resmi. Jangan mengisi atau mengirim data melalui tautan lain yang belum diumumkan sekolah.</p>
+ <section class="digital-skill-form-card" aria-labelledby="assessmentTitle">
+  <div class="digital-skill-form-heading">
+   <span class="digital-skill-tag">FORMULIR NATIVE PINTUKU</span>
+   <h2 id="assessmentTitle">Asesmen awal peserta didik</h2>
+   <p>Isi seluruh bagian berdasarkan pengalamanmu. Formulir ini disiapkan langsung di halaman PINTUKU, tanpa Google Forms.</p>
   </div>
-  <iframe id="digitalSkillForm" title="Form Asesmen Awal Digital Skill" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+  <form id="digitalSkillAssessment" novalidate>
+   <fieldset>
+    <legend>01 · Identitas peserta</legend>
+    <div class="digital-skill-fields">
+     <label>Nama lengkap<input name="fullName" type="text" autocomplete="name" maxlength="120" required placeholder="Nama sesuai data sekolah"></label>
+     <label>NIS / NISN<input name="studentNumber" type="text" inputmode="numeric" maxlength="20" required placeholder="Nomor induk siswa"></label>
+     <label>Kelas saat ini<select name="className" required><option value="">Pilih kelas</option><optgroup label="Kelas X"><option>X-1</option><option>X-2</option><option>X-3</option><option>X-4</option><option>X-5</option><option>X-6</option><option>X-7</option><option>X-8</option><option>X-9</option><option>X-10</option></optgroup><optgroup label="Kelas XI"><option>XI-1</option><option>XI-2</option><option>XI-3</option><option>XI-4</option><option>XI-5</option><option>XI-6</option><option>XI-7</option><option>XI-8</option><option>XI-9</option><option>XI-10</option></optgroup><optgroup label="Kelas XII"><option>XII-1</option><option>XII-2</option><option>XII-3</option><option>XII-4</option><option>XII-5</option><option>XII-6</option><option>XII-7</option><option>XII-8</option><option>XII-9</option><option>XII-10</option></optgroup></select></label>
+    </div>
+    <p class="digital-skill-help">Identitas akan dicocokkan dengan data sekolah sebelum pengiriman asesmen dibuka.</p>
+   </fieldset>
+   <fieldset>
+    <legend>02 · Akses perangkat dan internet</legend>
+    <div class="digital-skill-fields">
+     <label>Perangkat yang paling sering digunakan<select name="device" required><option value="">Pilih perangkat</option><option>Smartphone Android</option><option>iPhone / iPad</option><option>Laptop / komputer</option><option>Tablet</option><option>Berbagi perangkat dengan keluarga</option><option>Belum memiliki akses perangkat pribadi</option></select></label>
+     <label>Ketersediaan internet<select name="internet" required><option value="">Pilih kondisi</option><option>Stabil dan tersedia setiap hari</option><option>Tersedia, tetapi kuota terbatas</option><option>Hanya tersedia melalui Wi-Fi tertentu</option><option>Sering tidak stabil</option><option>Sangat terbatas / tidak tersedia</option></select></label>
+     <label>Rata-rata waktu menggunakan perangkat untuk belajar<select name="studyTime" required><option value="">Pilih durasi</option><option>Kurang dari 1 jam per hari</option><option>1–2 jam per hari</option><option>2–4 jam per hari</option><option>Lebih dari 4 jam per hari</option></select></label>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>03 · Pengalaman menggunakan teknologi</legend>
+    <div class="digital-skill-fields">
+     <label>Aplikasi yang pernah digunakan (boleh pilih lebih dari satu)<span class="digital-skill-checks"><span><input type="checkbox" name="apps" value="Dokumen dan presentasi"> Dokumen dan presentasi</span><span><input type="checkbox" name="apps" value="Desain grafis"> Desain grafis</span><span><input type="checkbox" name="apps" value="Edit foto atau video"> Edit foto atau video</span><span><input type="checkbox" name="apps" value="Pemrograman atau coding"> Pemrograman atau coding</span><span><input type="checkbox" name="apps" value="AI generatif"> AI generatif</span><span><input type="checkbox" name="apps" value="LMS atau kelas daring"> LMS atau kelas daring</span><span><input type="checkbox" name="apps" value="Belum pernah menggunakan aplikasi tersebut"> Belum pernah menggunakan aplikasi tersebut</span></span></label>
+     <label>Seberapa sering membuat karya digital?<select name="creationFrequency" required><option value="">Pilih frekuensi</option><option>Belum pernah</option><option>Sesekali</option><option>1–2 kali dalam sebulan</option><option>Setiap minggu</option><option>Hampir setiap hari</option></select></label>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>04 · Penilaian kemampuan diri</legend>
+    <p class="digital-skill-help">Pilih tingkat kemampuan yang paling mendekati kondisimu. Ini merupakan penilaian diri, bukan tes praktik.</p>
+    <div class="digital-skill-rating-list">
+     <label>Literasi informasi dan verifikasi sumber<select name="skill_information" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+     <label>Keamanan, privasi, dan etika digital<select name="skill_safety" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+     <label>Produktivitas dan aplikasi perkantoran<select name="skill_productivity" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+     <label>Desain grafis dan komunikasi visual<select name="skill_design" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+     <label>Konten video dan media sosial<select name="skill_video" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+     <label>Pemanfaatan AI secara bertanggung jawab<select name="skill_ai" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+     <label>Berpikir komputasional dan coding<select name="skill_coding" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+     <label>Kolaborasi, presentasi, dan portofolio<select name="skill_collaboration" required><option value="">Pilih tingkat</option><option value="1">1 · Belum mengenal / perlu bimbingan penuh</option><option value="2">2 · Dasar / masih sering dibantu</option><option value="3">3 · Cukup mandiri untuk tugas umum</option><option value="4">4 · Mahir / dapat membantu orang lain</option></select></label>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>05 · Minat belajar dan pengalaman karya</legend>
+    <div class="digital-skill-fields">
+     <label>Bidang yang paling ingin dipelajari<textarea name="learningInterest" rows="3" maxlength="1000" required placeholder="Contoh: desain poster, editing video, coding, analisis data, AI, dan sebagainya."></textarea></label>
+     <label>Pengalaman proyek atau karya digital<textarea name="portfolio" rows="3" maxlength="1500" placeholder="Ceritakan karya yang pernah dibuat. Jika belum pernah, tuliskan belum ada."></textarea></label>
+     <label>Kebutuhan pendampingan yang diharapkan<textarea name="supportNeeds" rows="3" maxlength="1000" placeholder="Tuliskan hal yang ingin dibantu atau dipelajari."></textarea></label>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>06 · Konfirmasi</legend>
+    <label class="digital-skill-consent"><input type="checkbox" name="consent" required> Saya menyatakan jawaban diisi dengan jujur dan memahami bahwa data digunakan untuk pemetaan serta pendampingan pembelajaran Digital Kelas SMAN 1 Sooko.</label>
+   </fieldset>
+   <div class="digital-skill-submit-area">
+    <p id="digitalSkillFormState" class="digital-skill-submit-notice" role="status">Formulir native sudah disiapkan. Pengiriman dan penyimpanan hasil belum dibuka karena integrasi database serta pembatasan akses admin/guru masih diverifikasi.</p>
+    <button type="submit" id="digitalSkillSubmit" disabled>Pengiriman belum tersedia</button>
+   </div>
+  </form>
  </section>
 </main>
 <div id="shellFooter"></div>
