@@ -67,3 +67,11 @@ This is a source/deployment configuration audit only. The connected Supabase pro
 - The factory does not register a route, read production environment variables, configure source handlers, or activate any source. Construction tests confirm no source handler executes as a side effect.
 - Production readiness blockers remain: verified production Supabase schema/migrations/RLS/grants/RPC/role inventory; correct server-side environment configuration; trusted per-module auth/context readers; real source adapters; durable audit; and atomic distributed rate limiting.
 - No production database, role, secret, environment variable, or source activation was changed by PR #66.
+
+## Follow-up after PR #69 — distributed rate-limit contract
+
+- PR #69 is merged to `main` as `45fc77bac58ca622fafd8e479510e14debf8450c`.
+- Its rate limiter validates the source/operation allowlist and all configured policy values at construction, requires opaque trusted key digests, rejects invalid shared-store responses, fails closed, and bounds retry-after.
+- This is not a live distributed limiter. An atomic shared-store adapter and trusted HMAC-style key resolver remain unimplemented and must be verified before any production route is mounted.
+- Post-merge integrated-project and Vercel deployment checks must be verified independently; merge success alone is not a deployment health signal.
+- No production database, environment variable, secret, role assignment, or source activation was changed.
