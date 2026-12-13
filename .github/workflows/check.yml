@@ -226,6 +226,9 @@ jobs:
       - name: Run Akademik prestasi data tests
         run: node --test src/akademik/tests/prestasi-data.test.js
 
+      - name: Run Akademik trainer attendance tests
+        run: node --test src/akademik/tests/absensi-trainer.test.js
+
       - name: Run Akademik kartu pelajar print tests
         run: node --test src/akademik/tests/absensi-admin-kartu.test.js
 

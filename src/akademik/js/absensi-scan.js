@@ -108,6 +108,17 @@ Format isi QR (dibuat oleh pages/absensi-admin.html):
 
     }
 
+    function authHeaders() {
+
+        const h = { "Content-Type": "application/json" };
+        const token = window.AdminAuth && typeof window.AdminAuth.getToken === "function" ? window.AdminAuth.getToken() : "";
+
+        if (token) h.Authorization = "Bearer " + token;
+
+        return h;
+
+    }
+
     async function handleDecoded(text) {
 
         if (isPaused) return;
@@ -126,7 +137,7 @@ Format isi QR (dibuat oleh pages/absensi-admin.html):
 
             const response = await fetch("/api/absensi", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: authHeaders(),
                 body: JSON.stringify({
                     ...parsed,
                     mapel: currentSession.mapel,
@@ -149,6 +160,14 @@ Format isi QR (dibuat oleh pages/absensi-admin.html):
             } else if (result.status === "invalid") {
 
                 showFeedback("err", "QR tidak dikenali", escapeHtml(result.message || "Bukan kartu siswa SMAN 1 Sooko."));
+
+            } else if (result.status === "forbidden") {
+
+                showFeedback("err", "Bukan peserta kelas Anda", escapeHtml(result.message || "Siswa ini tidak termasuk Kelas Digital pada penugasan Anda."));
+
+            } else if (result.status === "unauthorized") {
+
+                showFeedback("err", "Sesi berakhir", "Silakan login ulang lalu scan lagi.");
 
             } else if (result.status === "not_found") {
 
