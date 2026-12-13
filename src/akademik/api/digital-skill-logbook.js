@@ -148,7 +148,17 @@ async function uploadAttachment(config, body, className) {
   };
 }
 
-async function listLogs(res, config, scope) {
+async function listLogs(req, res, config, scope) {
+  const queryInput = req.query || {};
+  const classFilter = normClass(queryInput.kelas || "");
+  const from = cleanText(queryInput.dari, 10);
+  const to = cleanText(queryInput.sampai, 10);
+  if (classFilter && !scope.isAdmin && !scope.classes.includes(classFilter)) {
+    return res.status(403).json({ success: false, message: "Trainer tidak memiliki akses ke kelas yang diminta." });
+  }
+  if ((from && !/^\\d{4}-\\d{2}-\\d{2}$/.test(from)) || (to && !/^\\d{4}-\\d{2}-\\d{2}$/.test(to)) || (from && to && from > to)) {
+    return res.status(400).json({ success: false, message: "Rentang tanggal logbook tidak valid." });
+  }
   const query = new URLSearchParams({
     select: "id,meeting_date,class_name,meeting_no,topic,learning_objectives,activities,attendance_count,outcomes,obstacles,follow_up,trainer_username,trainer_name,attachment_path,attachment_name,attachment_mime,attachment_size,created_at",
     order: "meeting_date.desc,created_at.desc",
@@ -161,6 +171,9 @@ async function listLogs(res, config, scope) {
   if (!response.ok) throw new Error("Gagal membaca logbook: " + (await response.text()).slice(0, 220));
   let rows = await response.json();
   if (!scope.isAdmin) rows = rows.filter((row) => scope.classes.includes(normClass(row.class_name)));
+  if (classFilter) rows = rows.filter((row) => normClass(row.class_name) === classFilter);
+  if (from) rows = rows.filter((row) => row.meeting_date >= from);
+  if (to) rows = rows.filter((row) => row.meeting_date <= to);
   rows = await Promise.all(rows.map(async (row) => {
     if (!row.attachment_path) return row;
     const signed = await sbFetch(config, "/storage/v1/object/sign/" + BUCKET + "/" + row.attachment_path.split("/").map(encodeURIComponent).join("/"), {
@@ -175,6 +188,7 @@ async function listLogs(res, config, scope) {
     success: true,
     role: scope.isAdmin ? "admin" : "trainer",
     allowedClasses: scope.isAdmin ? [] : scope.classes,
+    filters: { kelas: classFilter, dari: from, sampai: to },
     data: rows
   });
 }
@@ -192,7 +206,7 @@ module.exports = async function handler(req, res) {
   });
 
   if (req.method === "GET") {
-    try { return await listLogs(res, config, scope); }
+    try { return await listLogs(req, res, config, scope); }
     catch (error) { return res.status(502).json({ success: false, message: error.message || "Gagal membaca logbook." }); }
   }
 
