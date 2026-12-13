@@ -1,61 +1,154 @@
 {
   "_readme": "File ini diupdate MANUAL oleh admin setiap ada prestasi baru / perubahan peringkat di SIMT Puspresnas. Data SIMT tidak bisa ditarik otomatis oleh server (API internal mereka terenkripsi & tidak publik), jadi angka di sini adalah snapshot yang diinput manual dari https://simt.kemendikdasmen.go.id/detail-prestasi-sekolah?npsn=20502727",
-
-  "last_updated": "2026-09-12",
-
+  "last_updated": "2026-12-13",
   "npsn": "20502727",
-
   "source_urls": {
     "detail_sekolah": "https://simt.kemendikdasmen.go.id/detail-prestasi-sekolah?npsn=20502727",
     "peringkat_nasional": "https://simt.kemendikdasmen.go.id/prestasi-sekolah?jenjang_pendidikan=SMA"
   },
-
   "ranking": {
-    "posisi": 1623,
+    "posisi": 1307,
     "dari_total": null,
     "jenjang": "SMA",
     "cakupan": "Nasional",
-    "catatan": "Peringkat bersifat perkiraan (~1623), cek angka pasti & terbaru langsung di link SIMT di atas."
+    "catatan": "Peringkat per pembaruan data 2026 (total 62 prestasi). Cek angka pasti & terbaru langsung di link SIMT.",
+    "riwayat": [
+      {
+        "periode": "Tahun sebelumnya (data s.d. 2025)",
+        "posisi": 1623,
+        "total_prestasi": 44
+      },
+      {
+        "periode": "2026",
+        "posisi": 1307,
+        "total_prestasi": 62
+      }
+    ]
   },
-
   "kategori": [
-    { "nama": "Olahraga", "jumlah": 4 },
-    { "nama": "Riset dan Inovasi", "jumlah": 33 },
-    { "nama": "Seni Budaya", "jumlah": 6 }
+    {
+      "nama": "Olahraga",
+      "jumlah": 8
+    },
+    {
+      "nama": "Riset dan Inovasi",
+      "jumlah": 38
+    },
+    {
+      "nama": "Seni Budaya",
+      "jumlah": 15
+    }
   ],
-
   "per_tahun": [
-    { "tahun": "2021", "jumlah": 3 },
-    { "tahun": "2022", "jumlah": 3 },
-    { "tahun": "2023", "jumlah": 2 },
-    { "tahun": "2024", "jumlah": 21 },
-    { "tahun": "2025", "jumlah": 15 }
+    {
+      "tahun": "2021",
+      "jumlah": 3
+    },
+    {
+      "tahun": "2022",
+      "jumlah": 3
+    },
+    {
+      "tahun": "2023",
+      "jumlah": 2
+    },
+    {
+      "tahun": "2024",
+      "jumlah": 21
+    },
+    {
+      "tahun": "2025",
+      "jumlah": 15
+    },
+    {
+      "tahun": "2026",
+      "jumlah": 18
+    }
   ],
-
-  "total_prestasi": 44,
-
+  "total_prestasi": 62,
   "siswa_berprestasi": [
-    { "nama": "Nagita Keyla Ramadani", "jumlah_prestasi": 3 },
-    { "nama": "Muhammad Faris Abdullah", "jumlah_prestasi": 3 },
-    { "nama": "Rendi Andria Gita Putra", "jumlah_prestasi": 3 },
-    { "nama": "Kirania Siti Anisa", "jumlah_prestasi": 2 },
-    { "nama": "Ariana Paramitha Hayuningtyas", "jumlah_prestasi": 2 },
-    { "nama": "Aiyesa Yolanda Agatha", "jumlah_prestasi": 1 },
-    { "nama": "Affriza Maulana Putra Raharja", "jumlah_prestasi": 1 },
-    { "nama": "Aurel Natasya Putri", "jumlah_prestasi": 1 },
-    { "nama": "Muhammad Faris Firmansyah", "jumlah_prestasi": 1 },
-    { "nama": "Enggar Galih Ade Puspita", "jumlah_prestasi": 1 },
-    { "nama": "Muhammad Rafli Ali Mashuri", "jumlah_prestasi": 1 },
-    { "nama": "Mochammad Dava Ibra Rifqi", "jumlah_prestasi": 1 },
-    { "nama": "Reimoura Makayla Gadis Prayogo", "jumlah_prestasi": 1 },
-    { "nama": "Susilo Ade Satria Prayoga", "jumlah_prestasi": 1 },
-    { "nama": "Galang Dzaki Hazim", "jumlah_prestasi": 1 },
-    { "nama": "Mariyam Ulfa Wijayanti", "jumlah_prestasi": 1 },
-    { "nama": "Awan Nararya Hartoyo", "jumlah_prestasi": 1 },
-    { "nama": "Alya Yusfi Naftalena", "jumlah_prestasi": 1 },
-    { "nama": "Surya Candra Mahardika", "jumlah_prestasi": 1 },
-    { "nama": "Lia Nurul Azizah", "jumlah_prestasi": 1 }
+    {
+      "nama": "Nagita Keyla Ramadani",
+      "jumlah_prestasi": 4
+    },
+    {
+      "nama": "Muhammad Lintang Teguh Rahardian",
+      "jumlah_prestasi": 3
+    },
+    {
+      "nama": "Rendi Andria Gita Putra",
+      "jumlah_prestasi": 3
+    },
+    {
+      "nama": "Muhammad Faris Abdullah",
+      "jumlah_prestasi": 3
+    },
+    {
+      "nama": "Ariana Paramitha Hayuningtyas",
+      "jumlah_prestasi": 2
+    },
+    {
+      "nama": "Safira Salsabila",
+      "jumlah_prestasi": 2
+    },
+    {
+      "nama": "Mahib Hamidan Hariadi",
+      "jumlah_prestasi": 2
+    },
+    {
+      "nama": "Kirania Siti Anisa",
+      "jumlah_prestasi": 2
+    },
+    {
+      "nama": "Alviano Hadyan Santana Yuwono",
+      "jumlah_prestasi": 2
+    },
+    {
+      "nama": "Roziqi Affan Satrio",
+      "jumlah_prestasi": 2
+    },
+    {
+      "nama": "Affriza Maulana Putra Raharja",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Muhammad Faris Firmansyah",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Muhammad Rafli Ali Mashuri",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Mochammad Dava Ibra Rifqi",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Enggar Galih Ade Puspita",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Galang Dzaki Hazim",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Revano Achmad Ferdiansyah",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Awan Nararya Hartoyo",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Alya Yusfi Naftalena",
+      "jumlah_prestasi": 1
+    },
+    {
+      "nama": "Habiburrohman",
+      "jumlah_prestasi": 1
+    }
   ],
-
-  "siswa_berprestasi_note": "Baru 20 dari 43 total siswa berprestasi yang sempat tersalin (halaman 1 dari paginasi SIMT). Tambahkan sisanya manual di sini kalau perlu, atau biarkan link 'Lihat Selengkapnya' yang mengarah ke SIMT."
+  "siswa_berprestasi_note": "Baru 20 dari 60 peserta didik berprestasi yang tersalin (halaman 1 dari paginasi SIMT). Sisanya dapat ditambahkan manual, atau gunakan tautan ke SIMT.",
+  "kategori_catatan": "Jumlah per kategori (61) berbeda 1 dari total per tahun (62) sesuai tampilan SIMT pada tanggal pembaruan; periksa langsung di SIMT bila perlu angka pasti.",
+  "siswa_total": 60
 }

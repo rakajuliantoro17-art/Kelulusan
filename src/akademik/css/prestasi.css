@@ -253,6 +253,41 @@ body.prestasi-page{
 
 }
 
+.prestasi-rank-card .rank-history{
+
+    list-style:none;
+    margin:.75rem 0 0;
+    padding:0;
+    display:grid;
+    gap:.25rem;
+    font-size:.82rem;
+
+}
+
+.prestasi-rank-card .rank-history li{
+
+    display:flex;
+    align-items:baseline;
+    gap:.5rem;
+    flex-wrap:wrap;
+
+}
+
+.prestasi-rank-card .rank-history li span{ opacity:.85; }
+.prestasi-rank-card .rank-history li strong{ font-size:.95rem; }
+.prestasi-rank-card .rank-history li small{ opacity:.8; }
+
+.prestasi-rank-card .rank-trend{
+
+    margin:.5rem 0 0;
+    font-size:.82rem;
+    font-weight:700;
+
+}
+
+.prestasi-rank-card .rank-trend.naik{ color:#b9f6ca; }
+.prestasi-rank-card .rank-trend.turun{ color:#ffd180; }
+
 .prestasi-rank-card a{
 
     display:inline-flex;

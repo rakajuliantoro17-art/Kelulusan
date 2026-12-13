@@ -105,6 +105,34 @@ prestasi, tabel per tahun, dan daftar siswa berprestasi.
 
         `).join("");
 
+        // Track record peringkat nasional (urutan makin kecil = makin baik).
+        const riwayat = (data.ranking?.riwayat || []).slice();
+        let trackRecordHTML = "";
+
+        if (riwayat.length) {
+
+            const rows = riwayat.map((r) => `
+                <li><span>${escapeHTML(r.periode)}</span><strong>#${escapeHTML(r.posisi)}</strong>${r.total_prestasi != null ? `<small>${escapeHTML(r.total_prestasi)} prestasi</small>` : ""}</li>
+            `).join("");
+
+            let tren = "";
+
+            if (riwayat.length > 1) {
+
+                const awal = Number(riwayat[0].posisi);
+                const akhir = Number(riwayat[riwayat.length - 1].posisi);
+                const selisih = awal - akhir;
+
+                if (Number.isFinite(selisih) && selisih !== 0) {
+                    tren = `<p class="rank-trend ${selisih > 0 ? "naik" : "turun"}">${selisih > 0 ? "&#9650; Naik" : "&#9660; Turun"} ${Math.abs(selisih)} peringkat dibanding periode sebelumnya</p>`;
+                }
+
+            }
+
+            trackRecordHTML = `<ul class="rank-history" aria-label="Track record peringkat nasional">${rows}</ul>${tren}`;
+
+        }
+
         root.innerHTML = `
 
         <div class="prestasi-card prestasi-school-card" id="sekolah">
@@ -124,6 +152,7 @@ prestasi, tabel per tahun, dan daftar siswa berprestasi.
                 <p class="rank-label">Peringkat Nasional &middot; Jenjang ${escapeHTML(data.ranking?.jenjang)}</p>
                 <p class="rank-value">#${escapeHTML(data.ranking?.posisi)} <small>dari seluruh SMA se-Indonesia</small></p>
                 <p class="rank-note">${escapeHTML(data.ranking?.catatan)}</p>
+                ${trackRecordHTML}
             </div>
 
             <a href="${data.source_urls?.peringkat_nasional}" target="_blank" rel="noopener">
@@ -172,7 +201,7 @@ prestasi, tabel per tahun, dan daftar siswa berprestasi.
         <div class="prestasi-card" id="siswa">
 
             <p class="prestasi-section-title">Peserta Didik Berprestasi</p>
-            <p class="prestasi-section-sub">${escapeHTML((data.siswa_berprestasi || []).length)} dari ${escapeHTML(data.total_prestasi)}+ pencatatan yang ditampilkan di sini</p>
+            <p class="prestasi-section-sub">${escapeHTML((data.siswa_berprestasi || []).length)} dari ${escapeHTML(data.siswa_total || data.total_prestasi)} peserta didik berprestasi yang ditampilkan di sini</p>
 
             <div class="prestasi-table-wrap">
 
