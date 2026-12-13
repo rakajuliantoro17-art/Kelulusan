@@ -52,8 +52,9 @@ async function sbFetch(config, path, options = {}) {
   return fetch(config.url + path, {
     ...options,
     headers: {
+      // Supabase API keys (including sb_secret_*) belong in apikey only.
+      // They are not user JWTs and must not be sent as Authorization: Bearer.
       apikey: config.key,
-      Authorization: "Bearer " + config.key,
       ...(options.headers || {})
     }
   });
