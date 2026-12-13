@@ -1,5 +1,5 @@
--- Digital Kelas logbook storage setup
--- Review first. This script has NOT been applied to production.
+-- Digital Kelas logbook database + private storage setup
+-- Apply this script in the Supabase SQL Editor for the production project.
 -- Logbook API uses the existing signed Kesiswaan session and a server-only
 -- Supabase secret/service-role key. Never put that key in browser code.
 
@@ -39,3 +39,27 @@ grant select, insert on table public.digital_skill_logbooks to service_role;
 
 comment on table public.digital_skill_logbooks is
   'Append-only Digital Skills Programme trainer logbooks; access through signed server API only.';
+
+-- Attachments are private by design. Only the server API issues short-lived
+-- signed download URLs after validating the Kesiswaan session and class scope.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'digital-kelas-logbook',
+  'digital-kelas-logbook',
+  false,
+  3145728,
+  array[
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  ]
+)
+on conflict (id) do update
+set
+  name = excluded.name,
+  public = false,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
