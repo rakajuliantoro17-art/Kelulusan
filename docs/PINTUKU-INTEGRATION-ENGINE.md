@@ -357,3 +357,14 @@ Merged in PR #66 (`8e65a04974b82531ad1eb2eeb1def78d2403e068`):
 - Dedicated Node 24 CI and the existing integration/security workflows passed before merge.
 
 **Important boundary:** composition is now available to a future server-side route, but it is not a production route or a complete production runtime. Trusted auth/context readers, verified source registries, real source handlers, atomic shared-store rate limiting, durable audit, and production environment prerequisites remain unimplemented or unverified. No source is activated and no Supabase production state is changed.
+
+## 22. Stage 2 — distributed rate-limit policy contract
+
+Merged in PR #69 (`45fc77bac58ca622fafd8e479510e14debf8450c`):
+- Restricts rate-limit source/operation pairs to the current Gateway read allowlist: Kesiswaan (`dashboard`, `ringkasan`, `eksekutif`, `walikelas`), TU (`units`), and HUMAS (`dashboard`).
+- Requires a trusted key resolver to return a one-way opaque digest; raw IP/session identifiers and short values are rejected.
+- Validates configured policy sources, exact policy fields, and bounded integer limits/windows at limiter construction time.
+- Fails closed on resolver/store errors and malformed shared-store responses; retry-after is clamped to the configured window.
+- Full Integration Security Foundation suite passed after the constructor-time policy validation fix.
+
+**Important boundary:** the limiter is still an injected contract. The shared `consume()` implementation must provide an atomic fixed-window increment/check, and the key resolver must derive the digest from trusted platform metadata. No Redis/Supabase shared store, production key derivation, route, credential, environment variable, database schema, or source activation was added by PR #69.
