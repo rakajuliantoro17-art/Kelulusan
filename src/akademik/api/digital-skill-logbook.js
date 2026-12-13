@@ -182,8 +182,9 @@ async function listLogs(req, res, config, scope) {
     query.set("class_name", "in.(" + classValues.join(",") + ")");
   }
   if (classFilter) query.set("class_name", "eq." + classFilter);
-  if (from) query.set("meeting_date", "gte." + from);
-  if (to) query.set("meeting_date", "lte." + to);
+  if (from && to) query.set("and", "(meeting_date.gte." + from + ",meeting_date.lte." + to + ")");
+  else if (from) query.set("meeting_date", "gte." + from);
+  else if (to) query.set("meeting_date", "lte." + to);
   const response = await sbFetch(config, "/rest/v1/" + TABLE + "?" + query.toString());
   if (response.status === 404 || response.status === 400) {
     return res.status(503).json({ success: false, configured: false, code: "LOGBOOK_SCHEMA_MISSING", message: "Tabel logbook belum tersedia. Terapkan SQL setup Digital Kelas terlebih dahulu." });
