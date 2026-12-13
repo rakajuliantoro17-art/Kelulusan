@@ -22,6 +22,8 @@ Asesmen ini adalah instrumen pemetaan internal sekolah. Dokumen ini tidak menyat
 - Autentikasi admin Akademik menggunakan token HMAC dari endpoint `/api/admin-auth`.
 - `verifyAdmin()` hanya mengesahkan akun admin. Token peran lain secara eksplisit ditolak.
 - API Akademik didispatch melalui `src/server/api/akademik.js`.
+- Autentikasi Kesiswaan menyediakan token HMAC berisi peran dan daftar kelas (`k`); `verifyAdmin(req, need)` dapat memverifikasi token tersebut di server.
+- Role eksplisit `digital-kelas` (alias `digitalkelas`, `trainer-digital-kelas`, `digital-skill`) telah ditambahkan ke parser peran Kesiswaan. Penugasan kelas tetap dibatasi melalui kolom Kelas pada akun guru; role ini belum otomatis memberi akses ke data sampai endpoint menerapkan `verifyAdmin` dan filter kelas.
 - Database Supabase project `cnctlcpqpgqtbhgyocjq` berstatus ACTIVE_HEALTHY, tetapi operasi baca tabel dan daftar migrasi mengalami connection timeout pada pemeriksaan terakhir.
 
 ## Prinsip keamanan yang wajib dipenuhi
@@ -83,9 +85,9 @@ Semua endpoint harus menggunakan autentikasi dan otorisasi server-side. Kontrak 
 
 ## Urutan pengerjaan
 
-1. Pulihkan koneksi Supabase dan inventarisasi tabel, migration, auth, RLS, serta relasi siswa/guru/kelas.
+1. Pulihkan koneksi Supabase dan inventarisasi tabel, migration, auth, RLS, serta relasi siswa/guru/kelas. (Masih terblokir: koneksi SQL mengalami timeout meskipun status proyek ACTIVE_HEALTHY.)
 2. Cocokkan model data usulan dengan schema yang sudah ada; hindari tabel duplikat.
-3. Pastikan sumber sesi siswa dan peran guru yang dapat diverifikasi server-side.
+3. Gunakan token Kesiswaan untuk admin/guru; tetapkan akun trainer dengan role `digital-kelas` dan daftar kelas pada kolom Kelas. Sesi siswa masih memerlukan desain identitas/claim terverifikasi sebelum submit dibuka.
 4. Implementasikan migration non-destruktif dan kebijakan RLS setelah schema tervalidasi.
 5. Implementasikan API submit, results, summary, export beserta pengujian otorisasi.
 6. Sambungkan formulir native dan dashboard admin/guru.
