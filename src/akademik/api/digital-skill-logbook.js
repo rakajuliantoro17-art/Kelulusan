@@ -59,17 +59,18 @@ async function sbFetch(config, path, options = {}) {
   });
 }
 
+async function verifyPrivateBucket(config) {
+  const response = await sbFetch(config, "/storage/v1/bucket/" + BUCKET);
+  if (!response.ok) throw new Error("Tidak dapat memverifikasi konfigurasi bucket logbook.");
+  const bucket = await response.json();
+  if (bucket.public !== false) throw new Error("Bucket logbook harus bersifat private. Ubah bucket digital-kelas-logbook menjadi private sebelum mengunggah lampiran.");
+}
+
 async function ensureBucket(config) {
   const existing = await sbFetch(config, "/storage/v1/bucket/" + BUCKET);
-  if (existing.ok) {
-    const bucket = await existing.json();
-    if (bucket.public !== false) throw new Error("Bucket logbook harus bersifat private. Ubah bucket digital-kelas-logbook menjadi private sebelum mengunggah lampiran.");
-    if (Number(bucket.file_size_limit || MAX_FILE_BYTES) > MAX_FILE_BYTES) {
-      // API tetap membatasi ukuran file pada 3 MiB meskipun batas bucket lebih besar.
-    }
-    return;
-  }
+  if (existing.ok) return verifyPrivateBucket(config);
   if (existing.status !== 404) throw new Error("Tidak dapat memverifikasi konfigurasi private bucket logbook.");
+
   const response = await sbFetch(config, "/storage/v1/bucket", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -81,7 +82,8 @@ async function ensureBucket(config) {
       allowed_mime_types: Object.keys(MIME_EXT)
     })
   });
-  if (response.ok || response.status === 409) return;
+  if (response.ok) return;
+  if (response.status === 409) return verifyPrivateBucket(config);
   const detail = await response.text();
   throw new Error("Storage bucket belum siap: " + detail.slice(0, 240));
 }
@@ -195,6 +197,7 @@ async function listLogs(req, res, config, scope) {
   if (classFilter) rows = rows.filter((row) => normClass(row.class_name) === classFilter);
   if (from) rows = rows.filter((row) => row.meeting_date >= from);
   if (to) rows = rows.filter((row) => row.meeting_date <= to);
+  if (rows.some((row) => row.attachment_path)) await ensureBucket(config);
   rows = await Promise.all(rows.map(async (row) => {
     if (!row.attachment_path) return row;
     const signed = await sbFetch(config, "/storage/v1/object/sign/" + BUCKET + "/" + row.attachment_path.split("/").map(encodeURIComponent).join("/"), {
