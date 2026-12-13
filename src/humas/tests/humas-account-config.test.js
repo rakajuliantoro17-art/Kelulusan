@@ -18,7 +18,8 @@ async function invoke({ method = "GET", op = "config", env = {}, token = null } 
   const calls = [];
   global.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), options });
-    return new Response(JSON.stringify({ id: "11111111-1111-4111-8111-111111111111" }), { status: 200 });
+    const payload = String(url).includes("/rest/v1/external_profiles") ? [] : { id: "11111111-1111-4111-8111-111111111111" };
+    return new Response(JSON.stringify(payload), { status: 200 });
   };
 
   const req = {
