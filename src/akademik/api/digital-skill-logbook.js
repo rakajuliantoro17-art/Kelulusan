@@ -173,8 +173,17 @@ async function listLogs(req, res, config, scope) {
   const query = new URLSearchParams({
     select: "id,meeting_date,class_name,meeting_no,topic,learning_objectives,activities,attendance_count,outcomes,obstacles,follow_up,trainer_username,trainer_name,attachment_path,attachment_name,attachment_mime,attachment_size,created_at",
     order: "meeting_date.desc,created_at.desc",
-    limit: "300"
+    limit: "1000"
   });
+  // Terapkan pembatas kelas dan rentang tanggal langsung di PostgREST.
+  // Ini mencegah logbook kelas lain memenuhi batas hasil sebelum data Trainer difilter.
+  if (!scope.isAdmin) {
+    const classValues = scope.classes.map((value) => '"' + value.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"');
+    query.set("class_name", "in.(" + classValues.join(",") + ")");
+  }
+  if (classFilter) query.set("class_name", "eq." + classFilter);
+  if (from) query.set("meeting_date", "gte." + from);
+  if (to) query.set("meeting_date", "lte." + to);
   const response = await sbFetch(config, "/rest/v1/" + TABLE + "?" + query.toString());
   if (response.status === 404 || response.status === 400) {
     return res.status(503).json({ success: false, configured: false, code: "LOGBOOK_SCHEMA_MISSING", message: "Tabel logbook belum tersedia. Terapkan SQL setup Digital Kelas terlebih dahulu." });
