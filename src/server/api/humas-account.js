@@ -1,7 +1,8 @@
 "use strict";
 function send(res,status,payload){return res.status(status).json(payload);}
 function headers(res){res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("Pragma","no-cache");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","same-origin");}
-function config(){const raw=process.env.SUPABASE_URL,publishableKey=process.env.SUPABASE_PUBLISHABLE_KEY,adminKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;if(!raw||!publishableKey||!adminKey)return null;try{const u=new URL(raw);if(u.protocol!=="https:")return null;return{baseUrl:u.origin,publishableKey,adminKey};}catch(_){return null;}}
+function publicConfig(){const raw=process.env.SUPABASE_URL,publishableKey=process.env.SUPABASE_PUBLISHABLE_KEY;if(!raw||!publishableKey)return null;try{const u=new URL(raw);if(u.protocol!=="https:"||u.username||u.password)return null;return{baseUrl:u.origin,publishableKey};}catch(_){return null;}}
+function adminConfig(){const c=publicConfig(),adminKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;if(!c||!adminKey)return null;return{...c,adminKey};}
 async function request(url,options={}){const response=await fetch(url,{...options,signal:AbortSignal.timeout(10000)});let body=null;try{body=await response.json();}catch(_){}return{response,body};}
 function bearer(req){const value=req.headers&&req.headers.authorization;const match=typeof value==="string"?value.match(/^Bearer\s+([^\s]+)$/i):null;return match?match[1]:null;}
 function bodyOf(req){return req.body&&typeof req.body==="object"&&!Array.isArray(req.body)?req.body:{};}
@@ -12,9 +13,16 @@ function fail(res,error){const status=error&&error.status===401?401:503;return s
 async function rpc(c,name,payload){const h=adminHeaders(c);h["Content-Profile"]="humas";h["Content-Type"]="application/json";return request(c.baseUrl+"/rest/v1/rpc/"+name,{method:"POST",headers:h,body:JSON.stringify(payload)});}
 function rpcError(res,result){const code=result.body&&result.body.code;if(code==="42501")return send(res,403,{success:false,error:"review_forbidden",message:"Akun tidak memiliki kewenangan peninjauan atau tindakan ini tidak diizinkan."});if(code==="P0002")return send(res,409,{success:false,error:"profile_not_pending",message:"Akun sudah ditinjau atau tidak ditemukan dalam antrean."});if(code==="22023")return send(res,400,{success:false,error:"invalid_review",message:"Keputusan atau catatan peninjauan tidak valid."});return send(res,503,{success:false,error:"review_service_unavailable",message:"Layanan peninjauan HUMAS sementara tidak tersedia."});}
 module.exports=async function humasAccountApi(req,res){
- headers(res);const c=config();if(!c)return send(res,503,{success:false,error:"server_configuration_missing",message:"Layanan akun belum dikonfigurasi pada server."});
+ headers(res);
  const op=String(req.query&&req.query.op||"config");
- if(op==="config"){if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{success:false,message:"Metode tidak didukung."});}return send(res,200,{success:true,data:{supabaseUrl:c.baseUrl,publishableKey:c.publishableKey}});}
+ if(op==="config"){
+  if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{success:false,message:"Metode tidak didukung."});}
+  const publicSettings=publicConfig();
+  if(!publicSettings)return send(res,503,{success:false,error:"public_configuration_missing",message:"Konfigurasi publik layanan akun belum tersedia."});
+  return send(res,200,{success:true,data:{supabaseUrl:publicSettings.baseUrl,publishableKey:publicSettings.publishableKey}});
+ }
+ const c=adminConfig();
+ if(!c)return send(res,503,{success:false,error:"server_configuration_missing",message:"Layanan akun belum dikonfigurasi pada server."});
  if(!["profile","review-queue","review"].includes(op))return send(res,404,{success:false,error:"operation_not_found",message:"Operasi akun tidak ditemukan."});
  const allowed=op==="profile"?["GET","POST"]:op==="review-queue"?["GET"]:["POST"];if(!allowed.includes(req.method)){res.setHeader("Allow",allowed.join(", "));return send(res,405,{success:false,message:"Metode tidak didukung."});}
  const token=bearer(req);if(!token)return send(res,401,{success:false,error:"unauthorized",message:"Silakan masuk terlebih dahulu."});
