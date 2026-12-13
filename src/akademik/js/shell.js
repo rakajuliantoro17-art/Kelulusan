@@ -142,7 +142,11 @@ window.Shell = (() => {
         { key: "jadwal", label: "Jadwal Pelajaran", href: "/akademik/pages/jadwal.html", icon: "🗓️" },
         { key: "rasionalisasi", label: "Rasionalisasi SNBP", href: "/akademik/pages/rasionalisasi.html", icon: "🎯" },
         { key: "profil-belajar", label: "Profil Belajar", href: "/akademik/pages/profil-belajar.html", icon: "🧭" },
-        { key: "elearning", label: "E-Learning", href: "http://lms.sman1sooko.sch.id/elearning/", icon: "💻", external: true }
+        { key: "digital-kelas", label: "Digital Kelas", icon: "💻", children: [
+            { key: "identifikasi-skill", label: "Identifikasi Skill", href: "/akademik/pages/identifikasi-skill.html", icon: "🧭" },
+            { key: "absensi-rekap", label: "Rekap Kelas Digital", href: "/akademik/pages/kelas-digital.html", icon: "📊" },
+            { key: "elearning", label: "LMS Sekolah", href: "http://lms.sman1sooko.sch.id/elearning/", icon: "↗", external: true }
+        ] }
     ];
 
     // Ditambahkan di footer saja (tidak memenuhi navbar/sidebar utama).
@@ -217,11 +221,16 @@ window.Shell = (() => {
 
         <nav>
 
-            ${NAV_LINKS.map((link) => `
-                <a href="${link.href}" class="${link.key === activeKey ? "active" : ""}" title="${link.label}"${link.external ? ` target="_blank" rel="noopener"` : ""}>
-                    <span class="icon">${link.icon}</span> <span class="label">${link.label}</span>${link.external ? ` <span class="app-sidebar-ext-ico" aria-hidden="true">&#8599;</span>` : ""}
-                </a>
-            `).join("")}
+            ${NAV_LINKS.map((link) => {
+                if (link.children) {
+                    const activeChild = link.children.some((child) => child.key === activeKey);
+                    return `<details class="app-sidebar-group" ${activeChild ? "open" : ""}>
+                        <summary title="${link.label}"><span class="icon">${link.icon}</span><span class="label">${link.label}</span><span class="app-sidebar-group-chevron">⌄</span></summary>
+                        <div class="app-sidebar-subnav">${link.children.map((child) => `<a href="${child.href}" class="${child.key === activeKey ? "active" : ""}" title="${child.label}"${child.external ? ` target="_blank" rel="noopener"` : ""}><span class="icon">${child.icon}</span><span class="label">${child.label}</span>${child.external ? ` <span class="app-sidebar-ext-ico" aria-hidden="true">&#8599;</span>` : ""}</a>`).join("")}</div>
+                    </details>`;
+                }
+                return `<a href="${link.href}" class="${link.key === activeKey ? "active" : ""}" title="${link.label}"${link.external ? ` target="_blank" rel="noopener"` : ""}><span class="icon">${link.icon}</span> <span class="label">${link.label}</span>${link.external ? ` <span class="app-sidebar-ext-ico" aria-hidden="true">&#8599;</span>` : ""}</a>`;
+            }).join("")}
 
         </nav>
 
@@ -583,6 +592,13 @@ window.Shell = (() => {
             uiuxStyles.href = moduleBase + "css/akademik-uiux.css";
             uiuxStyles.dataset.akademikUiux = "true";
             document.head.appendChild(uiuxStyles);
+        }
+
+        if (!document.querySelector("style[data-digital-kelas-nav]")) {
+            const navStyle = document.createElement("style");
+            navStyle.dataset.digitalKelasNav = "true";
+            navStyle.textContent = ".app-sidebar-group{margin:2px 0}.app-sidebar-group>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:11px 14px;border-radius:12px;font-weight:600}.app-sidebar-group>summary::-webkit-details-marker{display:none}.app-sidebar-group-chevron{margin-left:auto}.app-sidebar-subnav{padding:3px 0 5px 18px}.app-sidebar-subnav>a{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:2px 0;border-radius:10px;text-decoration:none;color:inherit;font-size:.92em}.app-sidebar-subnav>a.active{font-weight:700;background:rgba(59,130,246,.14)}body.sidebar-collapsed .app-sidebar-group>.app-sidebar-subnav{display:none}body.sidebar-collapsed .app-sidebar-group>summary .label,body.sidebar-collapsed .app-sidebar-group>summary .app-sidebar-group-chevron{display:none}";
+            document.head.appendChild(navStyle);
         }
 
         const { overlay, sidebar } = buildLayout(navMount);
