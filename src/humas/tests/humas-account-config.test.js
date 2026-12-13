@@ -84,6 +84,7 @@ test("private profile operations remain available when server admin credentials 
     env: { SUPABASE_SECRET_KEY: "sb_secret_test" }
   });
   assert.equal(result.status, 200);
-  assert.equal(result.calls.length, 1);
+  assert.equal(result.calls.length, 2);
   assert.match(result.calls[0].url, /\/auth\/v1\/user$/);
+  assert.match(result.calls[1].url, /\/rest\/v1\/external_profiles/);
 });
