@@ -61,7 +61,15 @@ async function sbFetch(config, path, options = {}) {
 
 async function ensureBucket(config) {
   const existing = await sbFetch(config, "/storage/v1/bucket/" + BUCKET);
-  if (existing.ok) return;
+  if (existing.ok) {
+    const bucket = await existing.json();
+    if (bucket.public !== false) throw new Error("Bucket logbook harus bersifat private. Ubah bucket digital-kelas-logbook menjadi private sebelum mengunggah lampiran.");
+    if (Number(bucket.file_size_limit || MAX_FILE_BYTES) > MAX_FILE_BYTES) {
+      // API tetap membatasi ukuran file pada 3 MiB meskipun batas bucket lebih besar.
+    }
+    return;
+  }
+  if (existing.status !== 404) throw new Error("Tidak dapat memverifikasi konfigurasi private bucket logbook.");
   const response = await sbFetch(config, "/storage/v1/bucket", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
