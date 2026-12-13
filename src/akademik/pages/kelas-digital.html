@@ -111,21 +111,28 @@
 
         <section class="absensi-rekap-card kd-tab-panel" id="kdPanelLogbook" hidden>
             <div class="kd-logbook-heading"><span class="kd-workspace-kicker">CATATAN PEMBELAJARAN</span><h2>Logbook Materi Kelas Digital</h2><p>Trainer dapat mencatat materi dan pelaksanaan setiap pertemuan. Admin dapat memantau logbook seluruh kelas.</p></div>
-            <div class="kd-logbook-notice" role="status"><strong>Modul logbook sedang disiapkan.</strong><span>Formulir dan unggahan dokumen akan diaktifkan setelah penyimpanan permanen, validasi file, dan pembatasan akses per kelas selesai diuji. Belum ada berkas yang dikirim atau disimpan melalui halaman ini.</span></div>
+            <div class="kd-logbook-notice" id="kdLogbookNotice" role="status"><strong>Memeriksa layanan penyimpanan…</strong><span>Formulir akan aktif setelah koneksi database dan tabel logbook terverifikasi.</span></div>
             <div class="kd-logbook-preview-grid">
-                <div><b>Identitas pertemuan</b><span>Tanggal, trainer, kelas, dan pertemuan ke-</span></div>
-                <div><b>Materi pembelajaran</b><span>Topik, tujuan, metode, dan aktivitas</span></div>
+                <div><b>Identitas pertemuan</b><span>Tanggal, kelas, trainer, dan nomor pertemuan</span></div>
+                <div><b>Materi pembelajaran</b><span>Topik, tujuan, dan aktivitas pembelajaran</span></div>
                 <div><b>Hasil kegiatan</b><span>Kehadiran, capaian, kendala, dan tindak lanjut</span></div>
-                <div><b>Dokumentasi</b><span>Unggah PDF, foto kegiatan, atau bahan ajar</span></div>
+                <div><b>Dokumentasi privat</b><span>PDF, foto, atau bahan ajar dengan tautan terbatas</span></div>
             </div>
-            <form class="kd-logbook-form" aria-label="Rancangan formulir logbook">
-                <label>Tanggal kegiatan<input type="date" disabled></label>
-                <label>Kelas<select disabled><option>Pilih kelas tugas</option></select></label>
-                <label>Materi / topik<input type="text" placeholder="Contoh: Literasi informasi dan verifikasi sumber" disabled></label>
-                <label>Ringkasan kegiatan<textarea rows="3" placeholder="Tuliskan aktivitas dan hasil pembelajaran…" disabled></textarea></label>
-                <label>Lampiran dokumentasi<input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx" multiple disabled></label>
-                <button type="button" disabled>Unggah Logbook (belum aktif)</button>
+            <form class="kd-logbook-form" id="kdLogbookForm" aria-label="Formulir logbook kelas digital">
+                <label>Tanggal kegiatan<input type="date" id="kdLogDate" required disabled></label>
+                <label>Kelas<select id="kdLogClass" required disabled><option value="">Pilih kelas</option></select></label>
+                <label>Pertemuan ke-<input type="number" id="kdLogMeeting" min="1" max="500" value="1" required disabled></label>
+                <label>Jumlah peserta hadir<input type="number" id="kdLogAttendance" min="0" max="100" value="0" disabled></label>
+                <label>Materi / topik<input type="text" id="kdLogTopic" maxlength="180" placeholder="Contoh: Literasi informasi dan verifikasi sumber" required disabled></label>
+                <label>Tujuan pembelajaran<textarea id="kdLogObjectives" rows="2" maxlength="3000" placeholder="Kompetensi yang ingin dicapai…" disabled></textarea></label>
+                <label>Aktivitas pembelajaran<textarea id="kdLogActivities" rows="3" maxlength="6000" placeholder="Uraikan alur kegiatan dan metode…" disabled></textarea></label>
+                <label>Hasil / capaian<textarea id="kdLogOutcomes" rows="2" maxlength="4000" placeholder="Hasil yang dicapai peserta…" disabled></textarea></label>
+                <label>Kendala<textarea id="kdLogObstacles" rows="2" maxlength="3000" placeholder="Kendala teknis atau pembelajaran…" disabled></textarea></label>
+                <label>Tindak lanjut<textarea id="kdLogFollowUp" rows="2" maxlength="3000" placeholder="Rencana perbaikan atau materi berikutnya…" disabled></textarea></label>
+                <label>Lampiran dokumentasi<input type="file" id="kdLogFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.pptx" disabled><span class="kd-file-hint">Maksimal 3 MB · PDF, JPG, PNG, WebP, DOCX, PPTX</span></label>
+                <button type="submit" id="kdLogSubmit" disabled>Simpan Logbook</button>
             </form>
+            <div id="kdLogbookList" class="kd-logbook-list" aria-live="polite"></div>
         </section>
 
     </main>
