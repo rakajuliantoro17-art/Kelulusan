@@ -1,0 +1,216 @@
+/**
+ * Digital Skills Programme — trainer/admin logbook API.
+ * Uses the existing signed Kesiswaan session and server-only Supabase secret.
+ * POST accepts JSON; optional attachment is base64 (max 3 MiB).
+ */
+const crypto = require("crypto");
+const { verifyAdmin } = require("../../kesiswaan/api/admin-auth");
+
+const BUCKET = "digital-kelas-logbook";
+const TABLE = "digital_skill_logbooks";
+const MAX_FILE_BYTES = 3 * 1024 * 1024;
+const MIME_EXT = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx"
+};
+
+function jsonBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string") {
+    try { return JSON.parse(req.body); } catch (_) { return {}; }
+  }
+  return {};
+}
+
+function normClass(value) {
+  return String(value || "").trim().toUpperCase().replace(/\s+/g, "-");
+}
+
+function session(req) {
+  const auth = verifyAdmin(req, ["komisi", "digital-kelas"]);
+  if (!auth.configured) return { error: [503, "Autentikasi belum dikonfigurasi."] };
+  if (!auth.ok) return { error: [401, "Sesi tidak valid. Silakan login ulang."] };
+  const isAdmin = auth.roles.includes("komisi");
+  const classes = [...new Set((auth.kelas || []).map(normClass).filter(Boolean))];
+  if (!isAdmin && (!auth.roles.includes("digital-kelas") || !classes.length)) {
+    return { error: [403, "Akun Trainer belum memiliki penugasan kelas."] };
+  }
+  return { auth, isAdmin, classes };
+}
+
+function supabaseConfig() {
+  const url = String(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  return url && key ? { url, key } : null;
+}
+
+async function sbFetch(config, path, options = {}) {
+  return fetch(config.url + path, {
+    ...options,
+    headers: {
+      apikey: config.key,
+      Authorization: "Bearer " + config.key,
+      ...(options.headers || {})
+    }
+  });
+}
+
+async function ensureBucket(config) {
+  const response = await sbFetch(config, "/storage/v1/bucket", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id: BUCKET,
+      name: BUCKET,
+      public: false,
+      file_size_limit: MAX_FILE_BYTES,
+      allowed_mime_types: Object.keys(MIME_EXT)
+    })
+  });
+  if (response.ok || response.status === 409) return;
+  const detail = await response.text();
+  throw new Error("Storage bucket belum siap: " + detail.slice(0, 240));
+}
+
+function cleanText(value, max) {
+  return String(value || "").trim().slice(0, max);
+}
+
+function validatePayload(body, scope) {
+  const date = cleanText(body.meeting_date, 10);
+  const className = normClass(body.class_name);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + "T00:00:00Z"))) {
+    return { error: "Tanggal kegiatan tidak valid." };
+  }
+  if (!className) return { error: "Kelas wajib dipilih." };
+  if (!scope.isAdmin && !scope.classes.includes(className)) return { forbidden: true };
+  const meetingNo = Number(body.meeting_no);
+  if (!Number.isInteger(meetingNo) || meetingNo < 1 || meetingNo > 500) {
+    return { error: "Pertemuan ke- harus berupa angka 1–500." };
+  }
+  const topic = cleanText(body.topic, 180);
+  if (!topic) return { error: "Materi atau topik wajib diisi." };
+  return {
+    row: {
+      meeting_date: date,
+      class_name: className,
+      meeting_no: meetingNo,
+      topic,
+      learning_objectives: cleanText(body.learning_objectives, 3000),
+      activities: cleanText(body.activities, 6000),
+      attendance_count: Math.max(0, Math.min(100, Number(body.attendance_count) || 0)),
+      outcomes: cleanText(body.outcomes, 4000),
+      obstacles: cleanText(body.obstacles, 3000),
+      follow_up: cleanText(body.follow_up, 3000),
+      trainer_username: scope.auth.username,
+      trainer_name: scope.auth.nama || scope.auth.username
+    }
+  };
+}
+
+async function uploadAttachment(config, body, className) {
+  if (!body.attachment) return null;
+  const attachment = body.attachment;
+  const mime = String(attachment.mime_type || "").toLowerCase();
+  const ext = MIME_EXT[mime];
+  if (!ext) throw new Error("Jenis lampiran tidak didukung. Gunakan PDF, JPG, PNG, WebP, DOCX, atau PPTX.");
+  const base64 = String(attachment.base64 || "").replace(/^data:[^,]+;base64,/, "");
+  if (!base64 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) throw new Error("Data lampiran tidak valid.");
+  const buffer = Buffer.from(base64, "base64");
+  if (!buffer.length || buffer.length > MAX_FILE_BYTES) throw new Error("Ukuran lampiran maksimal 3 MB.");
+  const path = className.toLowerCase().replace(/[^a-z0-9-]/g, "-") + "/" + crypto.randomUUID() + "." + ext;
+  await ensureBucket(config);
+  const response = await sbFetch(config, "/storage/v1/object/" + BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+    method: "POST",
+    headers: { "Content-Type": mime, "x-upsert": "false" },
+    body: buffer
+  });
+  if (!response.ok) throw new Error("Gagal menyimpan lampiran: " + (await response.text()).slice(0, 220));
+  return {
+    attachment_path: path,
+    attachment_name: cleanText(attachment.file_name, 180) || ("lampiran." + ext),
+    attachment_mime: mime,
+    attachment_size: buffer.length
+  };
+}
+
+async function listLogs(res, config, scope) {
+  const query = new URLSearchParams({
+    select: "id,meeting_date,class_name,meeting_no,topic,learning_objectives,activities,attendance_count,outcomes,obstacles,follow_up,trainer_username,trainer_name,attachment_path,attachment_name,attachment_mime,attachment_size,created_at",
+    order: "meeting_date.desc,created_at.desc",
+    limit: "300"
+  });
+  const response = await sbFetch(config, "/rest/v1/" + TABLE + "?" + query.toString());
+  if (response.status === 404 || response.status === 400) {
+    return res.status(503).json({ success: false, configured: false, code: "LOGBOOK_SCHEMA_MISSING", message: "Tabel logbook belum tersedia. Terapkan SQL setup Digital Kelas terlebih dahulu." });
+  }
+  if (!response.ok) throw new Error("Gagal membaca logbook: " + (await response.text()).slice(0, 220));
+  let rows = await response.json();
+  if (!scope.isAdmin) rows = rows.filter((row) => scope.classes.includes(normClass(row.class_name)));
+  return res.status(200).json({
+    success: true,
+    role: scope.isAdmin ? "admin" : "trainer",
+    allowedClasses: scope.isAdmin ? [] : scope.classes,
+    data: rows
+  });
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const scope = session(req);
+  if (scope.error) return res.status(scope.error[0]).json({ success: false, message: scope.error[1] });
+  const config = supabaseConfig();
+  if (!config) return res.status(503).json({
+    success: false,
+    configured: false,
+    code: "SUPABASE_SERVER_CONFIG_MISSING",
+    message: "Penyimpanan logbook belum dikonfigurasi. Admin perlu menambahkan SUPABASE_URL dan SUPABASE_SECRET_KEY di environment server."
+  });
+
+  if (req.method === "GET") {
+    try { return await listLogs(res, config, scope); }
+    catch (error) { return res.status(502).json({ success: false, message: error.message || "Gagal membaca logbook." }); }
+  }
+
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ success: false, message: "Metode tidak diizinkan." });
+  }
+
+  const body = jsonBody(req);
+  const validated = validatePayload(body, scope);
+  if (validated.forbidden) return res.status(403).json({ success: false, message: "Trainer tidak memiliki akses ke kelas tersebut." });
+  if (validated.error) return res.status(400).json({ success: false, message: validated.error });
+
+  let attachment = null;
+  try {
+    attachment = await uploadAttachment(config, body, validated.row.class_name);
+    const row = { ...validated.row, ...(attachment || {}) };
+    const response = await sbFetch(config, "/rest/v1/" + TABLE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify(row)
+    });
+    if (response.status === 404 || response.status === 400) {
+      if (attachment) {
+        await sbFetch(config, "/storage/v1/object/" + BUCKET + "/" + attachment.attachment_path.split("/").map(encodeURIComponent).join("/"), { method: "DELETE" }).catch(() => {});
+      }
+      return res.status(503).json({ success: false, configured: false, code: "LOGBOOK_SCHEMA_MISSING", message: "Tabel logbook belum tersedia. Terapkan SQL setup Digital Kelas terlebih dahulu." });
+    }
+    if (!response.ok) throw new Error("Gagal menyimpan logbook: " + (await response.text()).slice(0, 240));
+    const inserted = await response.json();
+    return res.status(201).json({ success: true, message: "Logbook berhasil disimpan.", data: inserted[0] || null });
+  } catch (error) {
+    if (attachment) {
+      await sbFetch(config, "/storage/v1/object/" + BUCKET + "/" + attachment.attachment_path.split("/").map(encodeURIComponent).join("/"), { method: "DELETE" }).catch(() => {});
+    }
+    return res.status(400).json({ success: false, message: error.message || "Logbook gagal disimpan." });
+  }
+};
+
+module.exports._validatePayload = validatePayload;
+module.exports._normClass = normClass;
