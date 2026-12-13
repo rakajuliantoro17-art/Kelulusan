@@ -126,7 +126,7 @@ export CSV dan cetak. Data dari server berisi nama siswa, jadi semua teks di-esc
             if (filterClass && filterClass.value) logParams.set("kelas", filterClass.value);
             if (filterFrom && filterFrom.value) logParams.set("dari", filterFrom.value);
             if (filterTo && filterTo.value) logParams.set("sampai", filterTo.value);
-            const response = await fetch(logApi + (logParams.toString() ? "?" + logParams.toString() : ""), { cache: "no-store", headers: { Authorization: "Bearer " + token } });
+            const response = await fetch(logApi + (logParams.toString() ? "&" + logParams.toString() : ""), { cache: "no-store", headers: { Authorization: "Bearer " + token } });
             const result = await response.json();
             if (!response.ok || !result.success) {
                 setLogFormEnabled(false);
