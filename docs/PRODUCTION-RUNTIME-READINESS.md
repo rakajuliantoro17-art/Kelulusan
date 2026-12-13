@@ -86,3 +86,16 @@ This is a source/deployment configuration audit only. The connected Supabase pro
 - This remains a dependency-injected contract. It does not prove live database readers, production role rows, identity-link contents, or source API connectivity.
 - Production blockers remain unchanged: successful read-only Supabase schema/RLS/grants/RPC/role inventory; verified Vercel environment scope and server-side credentials; real source-owned read handlers; atomic shared-store rate limiting with trusted key derivation; durable audit storage; and explicit production release approval.
 - No production database, migration, RLS/grant, secret, environment variable, role assignment, route registration, or source activation was changed by PR #71.
+
+
+## Follow-up after PR #75 and #76 — Upstash REST distributed rate limiter
+
+- PR #75 is merged to main as `69cbdf35d26401e268dffa42dc824a92dc103f39`. It adds a trusted-platform-IP HMAC-SHA256 key resolver and a Redis-compatible atomic Lua fixed-window consumer. The resolver deliberately ignores forwarding headers and fails closed when `request.ip` is unavailable.
+- PR #76 is merged to main as `38c540df4f92008e7182c0609bb858a0cefde9a0`. It adds an injected Upstash REST EVAL adapter and a composition factory joining Upstash REST, the atomic Redis consumer, HMAC key derivation, and the existing distributed rate-limit policy.
+- Mock tests cover REST command ordering, opaque HMAC keys, allow/deny decisions, invalid scopes, missing trusted IP, malformed responses, and normalized backend failures. PR checks passed, and the production deployment for this commit is READY.
+- Vercel environment metadata inspection (without decrypting values) shows `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` entries scoped to Production only. Their actual values and live connectivity were not inspected; metadata presence is not proof that the credentials are populated or valid.
+- No dedicated `PINTUKU_RATE_LIMIT_HMAC_SECRET` environment variable was present in the inspected environment metadata. The factory intentionally accepts an injected secret and does not read environment variables. Do not reuse unrelated module secrets.
+- The new composition factory is not mounted into `createIntegrationRuntime`, `createIntegrationHttpRuntime`, or a serverless route. No Upstash request was sent from production, and no source is activated by this change.
+- Before runtime wiring: configure a dedicated high-entropy HMAC secret through the approved Vercel secret workflow; verify the two Upstash production credentials without exposing them; confirm the deployed platform provides a trustworthy `request.ip`; and run a controlled connectivity test in a non-production environment.
+- Production activation remains blocked until all upstream source authentication/authorization, source handlers, sanitizers, durable audit, and the production rate-limit dependencies are independently verified and explicitly approved.
+- No production database, schema, migration, RLS/grant, role, environment variable, or source activation was changed by PRs #75 or #76.
