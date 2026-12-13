@@ -345,3 +345,15 @@ Merged in PR #64:
 - Dedicated Node 24 tests cover method/content type, malformed and absent bodies, body-size limits, safe errors, response headers, and dependency validation.
 
 **Important boundary:** this is an injectable HTTP adapter only. PR #64 did not add an `api/` route, production dependency composition, source handler, credential, or source activation. The platform must supply a parsed body. A production route remains blocked until trusted authentication/context readers, verified source registries, real source handlers, distributed rate limiting, durable audit, and all production release gates are independently verified.
+
+
+## 21. Stage 2 — private HTTP runtime composition
+
+Merged in PR #66 (`8e65a04974b82531ad1eb2eeb1def78d2403e068`):
+- `src/shared/integration/http-runtime.js` composes the existing fail-closed Integration Runtime with the private HTTP boundary handler.
+- `createIntegrationHttpRuntime(dependencies, httpOptions)` returns the composed Gateway, Portal Read Model, source execution registry, and HTTP handler as a frozen runtime object.
+- The factory remains dependency-injected: it does not read environment variables, register an `api/` route, or execute source handlers during construction.
+- Tests verify the injected request path, private no-store headers, missing-dependency failure, and absence of source execution during construction.
+- Dedicated Node 24 CI and the existing integration/security workflows passed before merge.
+
+**Important boundary:** composition is now available to a future server-side route, but it is not a production route or a complete production runtime. Trusted auth/context readers, verified source registries, real source handlers, atomic shared-store rate limiting, durable audit, and production environment prerequisites remain unimplemented or unverified. No source is activated and no Supabase production state is changed.
