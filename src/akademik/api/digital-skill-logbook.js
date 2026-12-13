@@ -93,7 +93,8 @@ function cleanText(value, max) {
 function validatePayload(body, scope) {
   const date = cleanText(body.meeting_date, 10);
   const className = normClass(body.class_name);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + "T00:00:00Z"))) {
+  const parsedDate = new Date(date + "T00:00:00Z");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
     return { error: "Tanggal kegiatan tidak valid." };
   }
   if (!className) return { error: "Kelas wajib dipilih." };
@@ -165,7 +166,8 @@ async function listLogs(req, res, config, scope) {
   if (classFilter && !scope.isAdmin && !scope.classes.includes(classFilter)) {
     return res.status(403).json({ success: false, message: "Trainer tidak memiliki akses ke kelas yang diminta." });
   }
-  if ((from && !/^\\d{4}-\\d{2}-\\d{2}$/.test(from)) || (to && !/^\\d{4}-\\d{2}-\\d{2}$/.test(to)) || (from && to && from > to)) {
+  const validDate = (value) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z")) && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value);
+  if (!validDate(from) || !validDate(to) || (from && to && from > to)) {
     return res.status(400).json({ success: false, message: "Rentang tanggal logbook tidak valid." });
   }
   const query = new URLSearchParams({
