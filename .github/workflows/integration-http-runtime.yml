@@ -1,0 +1,38 @@
+name: Integration HTTP Runtime Composition
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/shared/integration/http-runtime.js"
+      - "src/shared/integration/http-runtime.test.js"
+      - "src/shared/integration/runtime-composition.js"
+      - "src/shared/integration/http-handler.js"
+      - ".github/workflows/integration-http-runtime.yml"
+  push:
+    branches:
+      - feat/integration-http-runtime-composition
+
+jobs:
+  http-runtime:
+    name: Verify HTTP Runtime Composition
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check HTTP Runtime Syntax
+        run: |
+          node --check src/shared/integration/http-runtime.js
+          node --check src/shared/integration/http-runtime.test.js
+      - name: Run HTTP Runtime Composition Tests
+        run: node --test src/shared/integration/http-runtime.test.js
+      - name: Run Connected Boundary Tests
+        run: |
+          node --test src/shared/integration/http-handler.test.js
+          node --test src/shared/integration/runtime-composition.test.js
+          node --test src/shared/integration/gateway.test.js
