@@ -13,20 +13,25 @@
   status.setAttribute("data-state", "pending");
  });
 
- const appChecks = Array.from(form.querySelectorAll('input[name="apps"]'));
- const noExperience = appChecks.find(function (input) {
-  return input.value === "Belum pernah menggunakan aplikasi tersebut";
+ // Pilihan eksklusif ("Belum ...", "Tidak ada ...") dan batas maksimal per grup centang.
+ Array.from(form.querySelectorAll(".digital-skill-group[role=group]")).forEach(function (group) {
+  const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]'));
+  const exclusive = boxes.find(function (box) { return box.hasAttribute("data-exclusive"); });
+  const max = parseInt(group.getAttribute("data-max") || "0", 10);
+  boxes.forEach(function (box) {
+   box.addEventListener("change", function () {
+    if (!box.checked) return;
+    if (exclusive && box === exclusive) {
+     boxes.forEach(function (other) { if (other !== box) other.checked = false; });
+     return;
+    }
+    if (exclusive) exclusive.checked = false;
+    if (max && boxes.filter(function (b) { return b.checked; }).length > max) {
+     box.checked = false;
+     status.textContent = "Pilih paling banyak " + max + " bidang.";
+     status.setAttribute("data-state", "pending");
+    }
+   });
+  });
  });
- if (noExperience) {
-  noExperience.addEventListener("change", function () {
-   if (noExperience.checked) appChecks.forEach(function (input) {
-    if (input !== noExperience) input.checked = false;
-   });
-  });
-  appChecks.filter(function (input) { return input !== noExperience; }).forEach(function (input) {
-   input.addEventListener("change", function () {
-    if (input.checked) noExperience.checked = false;
-   });
-  });
- }
 })();
