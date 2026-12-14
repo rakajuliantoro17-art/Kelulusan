@@ -230,6 +230,8 @@ jobs:
         run: node --test src/akademik/tests/absensi-trainer.test.js
       - name: Identifikasi skill form tests
         run: node --test src/akademik/tests/identifikasi-skill-form.test.js
+      - name: Digital skill assessment API tests
+        run: node --test src/akademik/tests/digital-skill-assessment.test.js
 
       - name: Run Akademik kartu pelajar print tests
         run: node --test src/akademik/tests/absensi-admin-kartu.test.js

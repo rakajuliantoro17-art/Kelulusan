@@ -26,9 +26,26 @@ test("form memuat 4 soal pemahaman dan bagian minat/kesiapan", () => {
   assert.ok(html.includes('data-max="3"'));
 });
 
-test("pengiriman tetap nonaktif sampai backend terverifikasi", () => {
-  assert.match(html, /<button[^>]*type="submit"[^>]*disabled/);
-  assert.match(js, /belum tersedia/i);
+test("form mengirim ke endpoint asesmen, bukan nonaktif", () => {
+  assert.doesNotMatch(html, /<button[^>]*type="submit"[^>]*disabled/);
+  assert.match(js, /op=digital-skill-assessment/);
+});
+
+test("semua opsi di HTML sama dengan daftar yang divalidasi server", () => {
+  const api = require("../api/digital-skill-assessment");
+  const unesc = (t) => t.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+  const has = (v) => assert.ok(html.includes('value="' + v.replace(/&/g, "&amp;") + '"') || html.includes('value="' + v + '"') || html.includes(unesc(v)), v);
+  Object.values(api._ENUMS).forEach((o) => o.forEach(has));
+  Object.values(api._MULTI).forEach((d) => d.options.forEach(has));
+  api._KNOWLEDGE.forEach((q) => q.options.forEach(has));
+  for (const [d, idx] of Object.entries(api._DOMAINS)) {
+    idx.forEach((i) => {
+      const re = new RegExp('name="scale_' + String(i).padStart(2, "0") + '_q"|id="scale_' + String(i).padStart(2, "0") + '_q"');
+      assert.match(html, re);
+      const blk = html.split('id="scale_' + String(i).padStart(2, "0") + '_q"')[0].split('<div class="digital-skill-scale"').pop();
+      assert.ok(blk.includes('data-domain="' + d + '"'), "domain " + d + " butir " + i);
+    });
+  }
 });
 
 test("JS membatasi pilihan minat dan opsi eksklusif", () => {

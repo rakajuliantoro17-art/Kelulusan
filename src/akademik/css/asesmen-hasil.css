@@ -1,0 +1,9 @@
+.ah-card{background:var(--card-bg,rgba(127,127,127,.06));border-radius:16px;padding:18px;margin:16px auto;max-width:1120px}
+.ah-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.ah-toolbar label{display:grid;gap:4px;font-size:.85rem;font-weight:700}
+.ah-toolbar select,.ah-toolbar button{padding:9px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.35);font:inherit;background:transparent;color:inherit}
+.ah-toolbar button{cursor:pointer;font-weight:700}.ah-toolbar button:disabled{opacity:.5;cursor:not-allowed}
+.ah-status{margin:12px 0;font-size:.9rem}.ah-status.is-error{color:#c0392b}
+.ah-ringkas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ah-ringkas span{padding:6px 12px;border-radius:999px;background:rgba(15,76,129,.12);font-size:.82rem;font-weight:700}
+.ah-scroll{overflow-x:auto}.ah-table{border-collapse:collapse;width:100%;font-size:.82rem}
+.ah-table th,.ah-table td{padding:7px 9px;border-bottom:1px solid rgba(127,127,127,.25);text-align:center;white-space:nowrap}
+.ah-table th:first-child,.ah-table td:first-child,.ah-table td:last-child{text-align:left}.ah-table tfoot td{font-weight:800}

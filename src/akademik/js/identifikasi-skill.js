@@ -5,12 +5,53 @@
  const submit = document.getElementById("digitalSkillSubmit");
  if (!form || !status || !submit) return;
 
- // Prevent accidental transmission until server-side identity verification,
- // database persistence, and role-based access controls are deployed.
- form.addEventListener("submit", function (event) {
+ const API = "/api/akademik?op=digital-skill-assessment";
+ const MULTI = ["activities", "interests", "barriers"];
+
+ function collect() {
+  const fd = new FormData(form);
+  const body = {};
+  fd.forEach(function (value, key) {
+   if (MULTI.indexOf(key) !== -1) { (body[key] = body[key] || []).push(value); }
+   else body[key] = value;
+  });
+  MULTI.forEach(function (k) { body[k] = body[k] || []; });
+  body.consent = !!form.querySelector('input[name="consent"]:checked');
+  return body;
+ }
+
+ form.addEventListener("submit", async function (event) {
   event.preventDefault();
-  status.textContent = "Pengiriman belum tersedia. Jawaban belum disimpan. Silakan tunggu pengumuman resmi dari sekolah setelah integrasi dan keamanan data selesai diverifikasi.";
+  const body = collect();
+  const missing = MULTI.filter(function (k) { return !body[k].length; });
+  if (missing.length) {
+   status.textContent = "Lengkapi pilihan pada bagian aktivitas, minat, dan kendala sebelum mengirim.";
+   status.setAttribute("data-state", "error");
+   return;
+  }
+  submit.disabled = true;
+  submit.textContent = "Mengirim...";
+  status.textContent = "Mengirim jawaban...";
   status.setAttribute("data-state", "pending");
+  try {
+   const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+   const data = await res.json().catch(function () { return {}; });
+   if (res.ok && data.success) {
+    status.textContent = data.message || "Asesmen berhasil disimpan.";
+    status.setAttribute("data-state", "success");
+    submit.textContent = "Terkirim";
+    Array.from(form.elements).forEach(function (el) { el.disabled = true; });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+   }
+   status.textContent = data.message || "Pengiriman gagal. Coba lagi.";
+   status.setAttribute("data-state", "error");
+  } catch (err) {
+   status.textContent = "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+   status.setAttribute("data-state", "error");
+  }
+   submit.disabled = false;
+  submit.textContent = "Kirim asesmen";
  });
 
  // Pilihan eksklusif ("Belum ...", "Tidak ada ...") dan batas maksimal per grup centang.
