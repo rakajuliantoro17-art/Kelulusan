@@ -15,7 +15,8 @@ const HANDLERS = {
   "absensi-rekap": () => require("../../akademik/api/absensi-rekap"),
   "absensi-students": () => require("../../akademik/api/absensi-students"),
   "kelas-digital-rekap": () => require("../../akademik/api/kelas-digital-rekap"),
-  "digital-skill-logbook": () => require("../../akademik/api/digital-skill-logbook")
+  "digital-skill-logbook": () => require("../../akademik/api/digital-skill-logbook"),
+  "digital-skill-assessment": () => require("../../akademik/api/digital-skill-assessment")
 };
 
 module.exports = async function akademikDispatcher(req, res) {

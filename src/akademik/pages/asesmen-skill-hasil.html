@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hasil Asesmen Digital Skill | SMAN 1 Sooko Mojokerto</title>
+<meta name="description" content="Hasil asesmen awal Digital Skill (admin dan trainer).">
+<meta name="robots" content="noindex, nofollow">
+
+<meta name="theme-color" content="#0F4C81">
+
+<!-- ANTI-FLASH THEME INIT -->
+<script>
+    (function () {
+        try {
+            var saved = localStorage.getItem('smansasoo-theme');
+            var theme = saved || ((window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    })();
+</script>
+
+<link rel="icon" href="/assets/shared/icons/app-icon.png">
+
+<!-- Halaman khusus admin/staf: minta login sebelum konten tampil -->
+<script src="/kesiswaan/js/admin-auth.js" data-require-role="komisi,digital-kelas"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- CSS wajib di setiap halaman -->
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animation.css">
+<link rel="stylesheet" href="../css/shell.css">
+<link rel="stylesheet" href="../css/settings-drawer.css">
+
+<!-- CSS khusus halaman ini -->
+<link rel="stylesheet" href="../css/absensi-rekap.css">
+<link rel="stylesheet" href="../css/digital-kelas-workspace.css">
+<link rel="stylesheet" href="../css/asesmen-hasil.css">
+
+</head>
+
+<body data-page="absensi-rekap">
+
+    <div id="shellNav"></div>
+
+    <header class="header">
+        <div class="container">
+            <img src="/assets/shared/logos/sman1-sooko.png" alt="Logo SMAN 1 Sooko" class="logo">
+            <h1>Hasil <span>Asesmen Digital Skill</span></h1>
+            <p>Rekap jawaban asesmen awal. Admin melihat semua kelas; trainer hanya kelas penugasannya.</p>
+        </div>
+    </header>
+
+    <main class="absensi-rekap-main">
+        <div class="absensi-rekap-links">
+            <a href="/akademik/pages/kelas-digital.html">&larr; Rekap Kelas Digital</a>
+        </div>
+
+        <section class="ah-card">
+            <div class="ah-toolbar">
+                <label>Kelas <select id="ahKelas"><option value="">Semua kelas</option></select></label>
+                <button type="button" id="ahMuat">Muat ulang</button>
+                <button type="button" id="ahCsv" disabled>Unduh CSV</button>
+            </div>
+            <p id="ahStatus" class="ah-status" role="status">Memuat data...</p>
+            <div id="ahRingkas" class="ah-ringkas"></div>
+            <div class="ah-scroll"><table id="ahTabel" class="ah-table" hidden>
+                <thead><tr><th>Nama</th><th>Kelas</th><th>Informasi</th><th>Keamanan</th><th>Produktivitas</th><th>Desain</th><th>Video</th><th>AI</th><th>Coding</th><th>Kolaborasi</th><th>Paham</th><th>Minat utama</th></tr></thead>
+                <tbody></tbody>
+                <tfoot></tfoot>
+            </table></div>
+        </section>
+    </main>
+
+    <div id="shellFooter"></div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/shell.js"></script>
+    <script src="../js/theme.js"></script>
+    <script src="../js/settings-drawer.js"></script>
+    <script src="../js/asesmen-skill-hasil.js"></script>
+
+</body>
+</html>
