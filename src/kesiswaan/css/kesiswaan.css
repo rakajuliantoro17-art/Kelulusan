@@ -164,7 +164,7 @@ Dimuat SETELAH shell.css.
     .kd-grid--kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
     .kd-kpi{min-height:0;padding:.85rem;gap:.1rem}
     .kd-kpi-ico{position:static;order:-1;font-size:1.2rem;margin-bottom:.15rem;line-height:1}
-    .kd-kpi-label{padding-right:0;font-size:.66rem;letter-spacing:.04em;line-height:1.2;min-height:2.4em}
+    .kd-kpi-label{padding-right:0;font-size:.6875rem;letter-spacing:.04em;line-height:1.2;min-height:2.4em}
     .kd-kpi-value{font-size:2rem}
     .kd-kpi-foot{font-size:.7rem;line-height:1.3}
 }
@@ -730,7 +730,7 @@ body[data-page="admin"] .header h1 span{display:inline}
 .kd-tayang-prog{height:4px;background:rgba(255,255,255,.12)}
 .kd-tayang-prog i{display:block;height:100%;width:0;background:#FFD60A}
 .kd-tayang-on{overflow:hidden}
-@media (max-width:640px){ .kd-eks-actions{margin-left:0;width:100%} .kd-etren{height:160px} .kd-etren-l{font-size:.6rem} }
+@media (max-width:640px){ .kd-eks-actions{margin-left:0;width:100%} .kd-etren{height:160px} .kd-etren-l{font-size:.6875rem} }
 /* cetak A4 */
 @media print{
     @page{size:A4;margin:12mm}

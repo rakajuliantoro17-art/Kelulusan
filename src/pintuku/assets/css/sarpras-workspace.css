@@ -34,7 +34,7 @@ html[data-theme="light"] body.sp-glass::before{background:radial-gradient(38vmax
 .sp-logo-mark{display:grid;place-items:center;width:32px;height:24px;border-radius:7px;font-size:11px;font-weight:850;color:#06150d;background:linear-gradient(135deg,var(--g-green),var(--g-orange))}
 .sp-top-spacer{flex:1}
 .sp-top-right{display:flex;align-items:center;gap:11px}
-.sp-top-who{display:grid;text-align:right}.sp-top-who strong{font-size:12px}.sp-top-who small{font-size:10px;color:var(--g-subtle)}
+.sp-top-who{display:grid;text-align:right}.sp-top-who strong{font-size:12px}.sp-top-who small{font-size:11px;color:var(--g-subtle)}
 
 /* glass surface */
 body.sp-glass .sp-sidebar,body.sp-glass .sarpras-workspace .sp-kpi,body.sp-glass .sarpras-workspace .sp-panel,body.sp-glass .sarpras-workspace .sp-page-head,body.sp-glass .sarpras-workspace .sp-action,body.sp-glass .sarpras-workspace .sp-note{
@@ -56,11 +56,11 @@ body.sp-glass .sarpras-workspace .sp-note{border-radius:16px}
 .sp-item-mini{display:none}
 .sp-side-rule{height:1px;margin:8px 4px;background:var(--g-edge)}
 .sp-side-caption{margin:6px 12px 4px;font-size:11px;font-weight:700;color:var(--g-subtle)}
-.sp-side-foot{margin:10px 12px 4px;font-size:10px;line-height:1.5;color:var(--g-subtle)}
+.sp-side-foot{margin:10px 12px 4px;font-size:11px;line-height:1.5;color:var(--g-subtle)}
 .sp-shell.is-collapsed .sp-sidebar{padding:8px 4px}
 .sp-shell.is-collapsed .sp-item{flex-direction:column;justify-content:center;gap:5px;min-height:68px;padding:8px 2px;text-align:center}
 .sp-shell.is-collapsed .sp-item-label,.sp-shell.is-collapsed .sp-side-caption,.sp-shell.is-collapsed .sp-side-foot{display:none}
-.sp-shell.is-collapsed .sp-item-mini{display:block;font-size:10px;line-height:1.1}
+.sp-shell.is-collapsed .sp-item-mini{display:block;font-size:11px;line-height:1.1}
 .sp-user-avatar{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;font-size:11px;font-weight:800;color:#06150d;background:linear-gradient(135deg,var(--g-orange),var(--g-green))}
 .sp-logout{padding:8px 14px;border:1px solid var(--g-edge);border-radius:999px;background:rgba(255,255,255,.08);color:var(--g-ink);font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
 .sp-logout:hover{background:rgba(255,159,69,.25);border-color:var(--g-orange)}

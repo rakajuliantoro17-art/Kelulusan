@@ -16,21 +16,21 @@
 .service-icon svg { width:21px; height:21px; }
 .service-card h3 { margin:0 0 8px; color:#eef5ff; font-size:14px; }
 .service-card p { margin:0; color:#a7bad1; font-size:11px; line-height:1.75; }
-.service-card .service-state { display:inline-flex; margin-top:15px; padding:5px 8px; border:1px solid rgba(188,216,247,.13); border-radius:8px; color:#c4d4e8; background:rgba(255,255,255,.035); font-size:9px; font-weight:700; letter-spacing:.04em; }
+.service-card .service-state { display:inline-flex; margin-top:15px; padding:5px 8px; border:1px solid rgba(188,216,247,.13); border-radius:8px; color:#c4d4e8; background:rgba(255,255,255,.035); font-size:11px; font-weight:700; letter-spacing:.04em; }
 .service-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .service-metric { padding:17px; border:1px solid rgba(188,216,247,.13); border-radius:16px; background:rgba(255,255,255,.035); }
 .service-metric strong { display:block; color:#f0f6ff; font-size:25px; letter-spacing:-.04em; }
-.service-metric span { display:block; margin-top:5px; color:#9fb2ca; font-size:10px; }
+.service-metric span { display:block; margin-top:5px; color:#9fb2ca; font-size:11px; }
 .service-flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; counter-reset:step; }
 .service-flow-item { position:relative; padding:15px; border:1px solid rgba(188,216,247,.12); border-radius:14px; background:rgba(255,255,255,.025); }
-.service-flow-item::before { counter-increment:step; content:"0" counter(step); display:block; margin-bottom:9px; color:#8ccaff; font-size:10px; font-weight:800; letter-spacing:.12em; }
+.service-flow-item::before { counter-increment:step; content:"0" counter(step); display:block; margin-bottom:9px; color:#8ccaff; font-size:11px; font-weight:800; letter-spacing:.12em; }
 .service-flow-item strong { display:block; color:#eaf3ff; font-size:11px; }
-.service-flow-item span { display:block; margin-top:5px; color:#9fb2ca; font-size:10px; line-height:1.6; }
+.service-flow-item span { display:block; margin-top:5px; color:#9fb2ca; font-size:11px; line-height:1.6; }
 .service-back { display:inline-flex; align-items:center; gap:8px; color:#c5d8ef; font-size:11px; font-weight:700; }
 @media(max-width:900px) { .service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .service-flow { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) { .service-page { width:min(100% - 30px,1240px); } .service-hero { border-radius:20px; } .service-section-head { display:block; } .service-section-head p { margin-top:8px; } .service-grid,.service-metrics,.service-flow { grid-template-columns:1fr; } }
 
-.service-role-label { margin-bottom:10px; color:#8ccaff; font-size:9px; font-weight:800; letter-spacing:.14em; }
+.service-role-label { margin-bottom:10px; color:#8ccaff; font-size:11px; font-weight:800; letter-spacing:.14em; }
 .service-role-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 @media(max-width:900px) { .service-role-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) { .service-role-grid { grid-template-columns:1fr; } }
