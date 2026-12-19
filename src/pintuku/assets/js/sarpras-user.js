@@ -246,7 +246,7 @@
 
   $(".su-filterbar input")?.addEventListener("input", () => { renderDirectory(); renderInventory(); });
   $(".su-filterbar select")?.addEventListener("change", renderDirectory);
-  $(".su-room-picker select").forEach((select, index) => select.addEventListener("change", () => {
+  $$(".su-room-picker select").forEach((select, index) => select.addEventListener("change", () => {
     if (index === 0) {
       const roomSelect = $(".su-room-picker select")[1];
       if (roomSelect) {

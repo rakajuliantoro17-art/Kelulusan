@@ -353,3 +353,7 @@ body[data-page="simulasi-tka"] .bg-layer{
     }
 
 }
+
+/* Footer memakai box-sizing content-box + padding 1rem kiri/kanan, jadi lebar 100% menjadi
+   100%+32px dan melewati viewport (scroll horizontal desktop). */
+body[data-page="simulasi-tka"] .tka-footer{box-sizing:border-box}
