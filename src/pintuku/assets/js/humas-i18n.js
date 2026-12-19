@@ -18,7 +18,7 @@ maps.id["Back to HUMAS catalogue"]="Kembali ke Katalog HUMAS";maps.en["Kembali k
 maps.id["INTERNAL ACCESS"]="AKSES INTERNAL";maps.en["AKSES INTERNAL"]="INTERNAL ACCESS";
 maps.id["Sign in to Permits & Protocol"]="Masuk ke layanan Perizinan & Protokoler";maps.en["Masuk ke layanan Perizinan & Protokoler"]="Sign in to Permits & Protocol";
 maps.id["Use a PINTUKU account assigned a HUMAS role. Access follows the existing server-managed HUMAS role mapping."]="Gunakan akun PINTUKU yang memiliki peran HUMAS. Hak akses mengikuti pemetaan peran server HUMAS yang sudah berlaku.";maps.en["Gunakan akun PINTUKU yang memiliki peran HUMAS. Hak akses mengikuti pemetaan peran server HUMAS yang sudah berlaku."]="Use a PINTUKU account assigned a HUMAS role. Access follows the existing server-managed HUMAS role mapping.";
-maps.id["Account email"]="Email akun";maps.en["Email akun"]="Account email";
+maps.id["Account email"]="Email akun";maps.en["Email akun"]="Account email";maps.id["Account email or username"]="Email akun atau username";maps.en["Email akun atau username"]="Account email or username";
 maps.id["Password"]="Kata sandi";maps.en["Kata sandi"]="Password";
 maps.id["Sign in"]="Masuk";maps.en["Masuk"]="Sign in";
 maps.id["The session is stored for this browser tab and follows the Supabase Auth expiry."]="Sesi menggunakan penyimpanan tab browser dan mengikuti masa berlaku Supabase Auth.";maps.en["Sesi menggunakan penyimpanan tab browser dan mengikuti masa berlaku Supabase Auth."]="The session is stored for this browser tab and follows the Supabase Auth expiry.";
