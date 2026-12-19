@@ -3,10 +3,15 @@
  * Login superadmin (ADMIN_USERNAME/ADMIN_PASSWORD) untuk modul HUMAS.
  *
  * HUMAS memakai Supabase Auth: setiap tulis memakai UUID pengguna nyata (FK ke
- * auth.users) dan peran dibaca dari tabel user_roles. Karena itu superadmin
- * DIPETAKAN ke satu akun HUMAS nyata lewat env HUMAS_SUPERADMIN_USER_ID.
- * Hak akses = peran akun itu di user_roles (tidak ada eskalasi di atasnya),
- * dan jejak audit tetap tercatat atas akun tersebut.
+ * auth.users) dan peran dibaca dari tabel user_roles. Superadmin karenanya
+ * dipetakan ke satu akun HUMAS nyata:
+ *   - bila env HUMAS_SUPERADMIN_USER_ID diisi -> memakai akun itu (override);
+ *   - bila kosong -> server menyiapkan akun khusus "superadmin@pintuku.local"
+ *     (kata sandi acak yang tidak pernah dipakai, tidak bisa login via email)
+ *     dan memberinya HANYA peran staff_humas. Peran persetujuan (wakil kepala
+ *     sekolah / kepala sekolah) tidak pernah diberikan otomatis.
+ * Hak akses selalu = peran aktif akun itu di user_roles; mencabut peran di
+ * tabel tetap berlaku. Jejak audit tercatat atas akun tersebut.
  *
  * Token: "hsa1.<payload>.<mac>", HMAC-SHA256 dengan kunci turunan dari
  * ADMIN_SESSION_SECRET + label khusus HUMAS (token modul lain tidak berlaku di
@@ -45,8 +50,8 @@ function sign(uid, now) {
 function verify(token, now) {
   if (typeof token !== "string" || !token.startsWith(PREFIX)) return null;
   const k = key();
-  const uid = mappedUserId();
-  if (!k || !uid) return null;
+  if (!k) return null;
+  const fixed = mappedUserId();
   const parts = token.slice(PREFIX.length).split(".");
   if (parts.length !== 2) return null;
   const given = Buffer.from(parts[1], "base64url");
@@ -54,9 +59,10 @@ function verify(token, now) {
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
   let p;
   try { p = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8")); } catch (_) { return null; }
-  if (!p || p.aud !== "humas-sa" || p.sub !== uid) return null;
+  if (!p || p.aud !== "humas-sa" || typeof p.sub !== "string" || !UUID.test(p.sub)) return null;
+  if (fixed && p.sub !== fixed) return null;
   if (!p.exp || Math.floor((now || Date.now()) / 1000) >= p.exp) return null;
-  return { id: uid, email: "superadmin" };
+  return { id: p.sub, email: "superadmin" };
 }
 
 function failKey(req) {
@@ -74,21 +80,79 @@ function addFail(k) {
   if (failures.size > 2000) failures.clear();
 }
 
+const SA_EMAIL = "superadmin@pintuku.local";
+let cachedUid = "";
+
+function svcHeaders(c, extra) {
+  const h = { apikey: c.adminKey, Accept: "application/json" };
+  if (!String(c.adminKey).startsWith("sb_secret_")) h.Authorization = "Bearer " + c.adminKey;
+  return Object.assign(h, extra || {});
+}
+async function jfetch(url, opt) {
+  const r = await fetch(url, Object.assign({ signal: AbortSignal.timeout(10000) }, opt));
+  let body = null; try { body = await r.json(); } catch (_) {}
+  return { r, body };
+}
+async function findAuthUser(c) {
+  for (let page = 1; page <= 25; page++) {
+    const { r, body } = await jfetch(c.baseUrl + "/auth/v1/admin/users?page=" + page + "&per_page=200", { headers: svcHeaders(c) });
+    if (!r.ok || !body) return "";
+    const users = Array.isArray(body.users) ? body.users : (Array.isArray(body) ? body : []);
+    const hit = users.find((u) => u && String(u.email || "").toLowerCase() === SA_EMAIL);
+    if (hit && UUID.test(String(hit.id))) return String(hit.id);
+    if (users.length < 200) return "";
+  }
+  return "";
+}
+
+/** UUID akun HUMAS untuk superadmin: env override, atau siapkan akun khusus (idempoten). */
+async function ensureUser(c) {
+  const fixed = mappedUserId();
+  if (fixed) return fixed;
+  if (cachedUid) return cachedUid;
+  let uid = await findAuthUser(c);
+  if (!uid) {
+    const created = await jfetch(c.baseUrl + "/auth/v1/admin/users", {
+      method: "POST",
+      headers: svcHeaders(c, { "Content-Type": "application/json" }),
+      body: JSON.stringify({ email: SA_EMAIL, password: crypto.randomBytes(32).toString("base64url"), email_confirm: true, app_metadata: { pintuku_superadmin: true } })
+    });
+    if (created.r.ok && created.body && UUID.test(String(created.body.id))) uid = String(created.body.id);
+    else uid = await findAuthUser(c); // sudah ada / balapan antar permintaan
+  }
+  if (!uid) throw new Error("superadmin_user_unavailable");
+  // Hanya staff_humas. ignore-duplicates: peran yang sengaja dicabut tidak dihidupkan lagi.
+  const role = await jfetch(c.baseUrl + "/rest/v1/user_roles?on_conflict=user_id,role_code", {
+    method: "POST",
+    headers: svcHeaders(c, { "Content-Type": "application/json", "Content-Profile": "humas", Prefer: "resolution=ignore-duplicates,return=minimal" }),
+    body: JSON.stringify({ user_id: uid, role_code: "staff_humas", assigned_by: uid, notes: "Superadmin PINTUKU (otomatis)" })
+  });
+  if (!role.r.ok) throw new Error("superadmin_role_unavailable");
+  cachedUid = uid;
+  return uid;
+}
+
 /** Identitas tanpa "@" = coba jalur superadmin. Hasil: { status, body } untuk dikirim. */
-function login(identifier, password, req) {
+async function login(identifier, password, req, c) {
   const k = failKey(req);
   if (limited(k)) return { status: 429, body: { success: false, error: "login_rate_limited", message: "Terlalu banyak percobaan gagal. Coba kembali dalam 10 menit." } };
   if (!superadminConfigured() || !matchSuperadmin(identifier, password)) {
     addFail(k);
     return { status: 401, body: { success: false, error: "login_failed", message: "Email atau kata sandi tidak sesuai." } };
   }
-  if (!key() || !mappedUserId()) {
-    return { status: 503, body: { success: false, error: "superadmin_not_mapped", message: "Login superadmin HUMAS belum dikonfigurasi (HUMAS_SUPERADMIN_USER_ID)." } };
+  if (!key()) {
+    return { status: 503, body: { success: false, error: "superadmin_not_configured", message: "Login superadmin HUMAS membutuhkan ADMIN_SESSION_SECRET." } };
+  }
+  let uid;
+  try { uid = await ensureUser(c); }
+  catch (e) {
+    console.error("humas superadmin provision:", e && e.message);
+    return { status: 503, body: { success: false, error: "superadmin_provision_failed", message: "Akun superadmin HUMAS belum dapat disiapkan. Periksa SUPABASE_SECRET_KEY dan skema HUMAS." } };
   }
   failures.delete(k);
   logSuperadminLogin("humas", req);
-  const s = sign(mappedUserId());
-  return { status: 200, body: { success: true, data: { access_token: s.token, expires_in: s.expiresIn, user: { id: mappedUserId(), email: "superadmin" } } } };
+  const s = sign(uid);
+  return { status: 200, body: { success: true, data: { access_token: s.token, expires_in: s.expiresIn, user: { id: uid, email: "superadmin" } } } };
 }
 
-module.exports = { PREFIX, login, verify, sign, mappedUserId, _failures: failures };
+module.exports = { PREFIX, SA_EMAIL, login, verify, sign, mappedUserId, ensureUser, _failures: failures, _resetCache() { cachedUid = ""; } };
