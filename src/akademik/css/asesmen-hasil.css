@@ -7,3 +7,6 @@
 .ah-scroll{overflow-x:auto}.ah-table{border-collapse:collapse;width:100%;font-size:.82rem}
 .ah-table th,.ah-table td{padding:7px 9px;border-bottom:1px solid rgba(127,127,127,.25);text-align:center;white-space:nowrap}
 .ah-table th:first-child,.ah-table td:first-child,.ah-table td:last-child{text-align:left}.ah-table tfoot td{font-weight:800}
+
+/* Mobile: input >=16px supaya iOS Safari tidak zoom otomatis saat fokus. */
+@media (max-width:640px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea{font-size:16px!important}}

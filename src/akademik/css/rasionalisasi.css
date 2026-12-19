@@ -458,3 +458,6 @@ body[data-page="rasionalisasi"] .bg-layer {
 @media print {
     .rs-actions, .rs-more, .rs-history { display: none !important; }
 }
+
+/* Body memakai font & latar yang sama dengan halaman Akademik lain (sebelumnya jatuh ke Times New Roman). */
+body[data-page="rasionalisasi"]{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}

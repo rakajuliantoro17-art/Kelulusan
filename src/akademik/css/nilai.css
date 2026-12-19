@@ -451,3 +451,6 @@ body[data-page="nilai"] .bg-layer{
 @media print{.nilai-staff{display:none!important}}
 
 .nilai-foto-pesan{margin:0 0 8px;font-size:.75rem;color:#64748b}
+
+/* Mobile: input >=16px supaya iOS Safari tidak zoom otomatis saat fokus. */
+@media (max-width:640px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea{font-size:16px!important}}

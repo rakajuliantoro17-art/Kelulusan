@@ -615,3 +615,6 @@ body[data-page="rapor"]::after{
     }
 
 }
+
+/* Mobile: input >=16px supaya iOS Safari tidak zoom otomatis saat fokus. */
+@media (max-width:640px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea{font-size:16px!important}}
