@@ -67,7 +67,7 @@ body[data-portal-module="home"] .module-tags {
 body[data-portal-module="home"] .module-tags span {
   padding: 6px 8px;
   border-radius: 9px;
-  font-size: 10px;
+  font-size: 11px;
 }
 body[data-portal-module="home"] .module-foot {
   min-height: 39px;
@@ -80,7 +80,7 @@ body[data-portal-module="home"] .status {
   border: 1px solid var(--portal-border);
   border-radius: 999px;
   background: rgba(255,255,255,.035);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 body[data-portal-module="home"] .status::before {

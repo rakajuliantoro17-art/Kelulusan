@@ -3,7 +3,7 @@
 .tu-app-shell{max-width:1840px;grid-template-columns:252px minmax(0,1fr);gap:20px;padding-inline:clamp(12px,2vw,28px)}
 .tu-sidebar{top:14px;min-height:calc(100vh - 105px);border-radius:24px;background:linear-gradient(160deg,rgba(19,43,68,.94),rgba(8,22,39,.9));}
 .tu-brand-mark{width:44px;height:44px;border-radius:15px;box-shadow:0 8px 24px rgba(49,132,198,.14)}
-.tu-nav-caption{font-size:9px;letter-spacing:.17em}
+.tu-nav-caption{font-size:11px;letter-spacing:.17em}
 .tu-side-nav{gap:5px}
 .tu-nav-link{min-height:43px;border-radius:13px;font-size:11px;letter-spacing:.005em}
 .tu-nav-link.is-active{box-shadow:inset 3px 0 0 #83c7ff,0 5px 18px rgba(0,0,0,.08)}
@@ -14,17 +14,17 @@
 .tu-user-chip{padding-left:14px}
 .tu-content{padding:8px 6px 30px}
 .tu-welcome{min-height:224px;padding:clamp(26px,3.2vw,42px);border-radius:26px;background:radial-gradient(circle at 82% 40%,rgba(72,147,206,.2),transparent 25%),linear-gradient(112deg,#183a5b 0%,#102b46 58%,#102b40 100%);box-shadow:inset 0 1px rgba(255,255,255,.13),0 22px 55px rgba(0,0,0,.2)}
-.tu-eyebrow,.tu-section-kicker{font-size:9px;letter-spacing:.17em}
+.tu-eyebrow,.tu-section-kicker{font-size:11px;letter-spacing:.17em}
 .tu-welcome h1{max-width:700px;font-size:clamp(28px,3.15vw,40px);letter-spacing:-.045em}
 .tu-welcome p{max-width:650px;font-size:13px;line-height:1.85}
-.tu-date-line{gap:10px;margin-top:22px;font-size:10px}
+.tu-date-line{gap:10px;margin-top:22px;font-size:11px}
 .tu-welcome-art{flex-basis:250px;transform:scale(1.05)}
 .tu-art-orbit{border-color:rgba(151,204,248,.23)}
 .tu-kpi-section,.tu-work-section,.tu-quick-section,.tu-coordination-section,.tu-guide-section,.tu-sheet-section{margin-top:34px}
 .tu-section-heading{margin-bottom:16px}
 .tu-section-heading h2{font-size:21px;letter-spacing:-.035em}
 .tu-section-heading p{max-width:650px;font-size:11px}
-.tu-data-state{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.035);font-size:9px}
+.tu-data-state{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.035);font-size:11px}
 .tu-kpi-grid{gap:14px}
 .tu-kpi-card{position:relative;min-height:108px;padding:18px 17px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018)),rgba(13,30,49,.84);transition:transform .18s,border-color .18s,box-shadow .18s}
 .tu-kpi-card:hover{transform:translateY(-3px);border-color:rgba(139,197,246,.28);box-shadow:0 16px 34px rgba(0,0,0,.15)}
@@ -53,12 +53,12 @@
 .tu-service-tile{min-height:88px;padding:16px;border-radius:17px}
 .tu-service-tile:hover{transform:translateY(-3px)}
 .tu-service-tile strong{font-size:11px}
-.tu-service-tile small{font-size:9px;line-height:1.6}
+.tu-service-tile small{font-size:11px;line-height:1.6}
 .tu-coordination-grid{gap:12px}
 .tu-coordination-grid article{min-height:82px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
 .tu-guide{border-radius:17px}
 .tu-guide summary{min-height:72px;padding-inline:18px}
-.tu-page-footer{padding-top:28px;font-size:9px}
+.tu-page-footer{padding-top:28px;font-size:11px}
 .tu-dashboard-page :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #86c9ff;outline-offset:3px}
 html[data-theme="light"] .tu-dashboard-page{background:radial-gradient(ellipse at 82% 4%,rgba(80,146,203,.1),transparent 34%),#f2f6fb}
 html[data-theme="light"] .tu-sidebar{background:linear-gradient(155deg,#fff,#f0f6fc)}
@@ -94,7 +94,7 @@ html[data-theme="light"] .tu-sheet-table tbody tr:hover{background:rgba(78,145,2
  .tu-sidebar{padding-bottom:max(20px,env(safe-area-inset-bottom))}
  .tu-sidebar.is-open{box-shadow:0 24px 70px rgba(0,0,0,.34)}
  .tu-side-nav .tu-nav-link{min-height:46px}
- .tu-sheet-table-wrap:after{content:"Geser tabel ke samping untuk melihat kolom lainnya";display:block;position:sticky;left:0;width:max-content;padding:8px 11px;color:var(--tu-subtle);font-size:9px;background:linear-gradient(90deg,var(--tu-panel),transparent)}
+ .tu-sheet-table-wrap:after{content:"Geser tabel ke samping untuk melihat kolom lainnya";display:block;position:sticky;left:0;width:max-content;padding:8px 11px;color:var(--tu-subtle);font-size:11px;background:linear-gradient(90deg,var(--tu-panel),transparent)}
 }
 @media(max-width:560px){
  .tu-top-actions{max-width:62%}

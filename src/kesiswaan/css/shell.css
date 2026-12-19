@@ -672,7 +672,7 @@ body.sidebar-open .app-sidebar{
 
 .app-navbar-text small{
 
-    font-size:.68rem;
+    font-size:.6875rem;
     letter-spacing:.02em;
     color:var(--secondary-light);
     white-space:nowrap;
@@ -749,7 +749,7 @@ a.gds-card:hover{
 
 .gds-text small{
 
-    font-size:.68rem;
+    font-size:.6875rem;
     opacity:.85;
     line-height:1.2;
 
@@ -771,7 +771,7 @@ a.gds-card:hover{
     padding-top:.4rem;
     border-top:1px dashed rgba(255,255,255,.3);
 
-    font-size:.68rem;
+    font-size:.6875rem;
     font-weight:var(--weight-bold);
     letter-spacing:.07em;
     text-transform:uppercase;

@@ -29,39 +29,39 @@
 .ha-stat-top{font-size:11px}
 .ha-stat-icon{width:36px;height:36px;border-radius:11px}
 .ha-stat-card>strong{font-size:29px}
-.ha-stat-card>small{font-size:10px}
+.ha-stat-card>small{font-size:11px}
 .ha-dashboard-grid,.ha-lower-grid{gap:15px;margin-top:16px}
 .ha-panel{padding:19px 20px}
 .ha-panel-head h2{font-size:15px}
-.ha-panel-head p{font-size:10px;line-height:1.65}
+.ha-panel-head p{font-size:11px;line-height:1.65}
 .ha-panel-label{padding:6px 9px;border-radius:20px;background:var(--ha-bg)}
 .ha-empty-state{min-height:166px}
 .ha-empty-icon{width:40px;height:40px}
 .ha-empty-state b{font-size:11px}
-.ha-empty-state small{font-size:10px;line-height:1.65}
+.ha-empty-state small{font-size:11px;line-height:1.65}
 .ha-section-panel{padding-top:19px}
 .ha-section-panel>.ha-panel-head{padding:0 20px 17px}
 .ha-authority-badge{border-radius:20px;padding:7px 10px}
 .ha-toolbar{padding:13px 20px}
-.ha-tabs button{font-size:10px;padding:9px 12px;border-radius:8px}
+.ha-tabs button{font-size:11px;padding:9px 12px;border-radius:8px}
 .ha-search,.ha-filter-button{border-radius:9px}
-.ha-search input{font-size:10px}
-.ha-data-table th{padding:13px 15px;font-size:9px}
+.ha-search input{font-size:11px}
+.ha-data-table th{padding:13px 15px;font-size:11px}
 .ha-table-empty{min-height:130px}
 .ha-table-empty b{font-size:11px}
-.ha-table-empty span{font-size:10px}
-.ha-table-footer{padding:12px 20px;font-size:9px}
+.ha-table-empty span{font-size:11px}
+.ha-table-footer{padding:12px 20px;font-size:11px}
 .ha-info-row{gap:12px;margin-top:19px;padding-top:17px}
 .ha-info-icon{width:38px;height:38px;border-radius:11px}
-.ha-info-row b{font-size:10px}
-.ha-info-row small{font-size:9px;line-height:1.55}
+.ha-info-row b{font-size:11px}
+.ha-info-row small{font-size:11px;line-height:1.55}
 .ha-module-grid{gap:12px}
 .ha-module-grid a{min-height:142px;padding:15px;border-radius:12px;transition:transform .18s ease,border-color .18s ease,background .18s ease}
 .ha-module-grid a:hover{transform:translateY(-2px)}
-.ha-module-grid b{font-size:10px}
-.ha-module-grid small{font-size:9px;line-height:1.6}
-.ha-module-grid i{font-size:9px}
-.ha-footer{padding-top:22px;font-size:9px}
+.ha-module-grid b{font-size:11px}
+.ha-module-grid small{font-size:11px;line-height:1.6}
+.ha-module-grid i{font-size:11px}
+.ha-footer{padding-top:22px;font-size:11px}
 .ha-menu-toggle{border-radius:10px;min-width:40px;min-height:40px}
 .ha-icon-button{border-radius:10px;width:38px;height:38px}
 .ha-avatar{width:38px;height:38px;border-radius:12px}
@@ -93,7 +93,7 @@ html[data-theme="dark"] .ha-panel,html[data-theme="dark"] .ha-stat-card{backgrou
   .ha-stat-grid{gap:9px}
   .ha-stat-card{min-height:112px;padding:13px}
   .ha-stat-card>strong{font-size:24px;margin:9px 0 3px}
-  .ha-stat-top{font-size:9px}
+  .ha-stat-top{font-size:11px}
   .ha-stat-icon{width:31px;height:31px}
   .ha-panel{padding:15px}
   .ha-dashboard-grid,.ha-lower-grid{gap:11px;margin-top:11px}
@@ -132,7 +132,7 @@ body[data-i18n-scope="humas"] .service-card{min-height:210px;padding:20px;border
 body[data-i18n-scope="humas"] .service-card-link:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,0,0,.12)}
 body[data-i18n-scope="humas"] .service-card h3{font-size:16px;letter-spacing:-.02em}
 body[data-i18n-scope="humas"] .service-card p{font-size:12px;line-height:1.7}
-body[data-i18n-scope="humas"] .service-state{margin-top:auto;padding-top:13px;font-size:10px;font-weight:750}
+body[data-i18n-scope="humas"] .service-state{margin-top:auto;padding-top:13px;font-size:11px;font-weight:750}
 @media(max-width:650px){
  body[data-i18n-scope="humas"] .portal-wrap.service-page{padding:16px 12px 30px}
  body[data-i18n-scope="humas"] .service-hero{border-radius:19px;padding:23px 19px}
@@ -140,7 +140,7 @@ body[data-i18n-scope="humas"] .service-state{margin-top:auto;padding-top:13px;fo
  body[data-i18n-scope="humas"] .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  body[data-i18n-scope="humas"] .service-card{min-height:205px;padding:13px;border-radius:14px}
  body[data-i18n-scope="humas"] .service-card h3{font-size:13px}
- body[data-i18n-scope="humas"] .service-card p{font-size:10px;line-height:1.55}
+ body[data-i18n-scope="humas"] .service-card p{font-size:11px;line-height:1.55}
 }
 @media(max-width:390px){
  body[data-i18n-scope="humas"] .service-grid{grid-template-columns:1fr}
@@ -230,8 +230,8 @@ html[data-theme="dark"] .ha-avatar{background:rgba(105,158,208,.18);color:#b8dcf
   -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
 }
 .ha-review-login-form h3{margin:0 0 5px;color:var(--ha-ink);font-size:13px}
-.ha-review-login-form p{margin:0;color:var(--ha-muted);font-size:10px;line-height:1.55}
-.ha-review-login-form label{display:grid;gap:6px;color:var(--ha-muted);font-size:10px;font-weight:650}
+.ha-review-login-form p{margin:0;color:var(--ha-muted);font-size:11px;line-height:1.55}
+.ha-review-login-form label{display:grid;gap:6px;color:var(--ha-muted);font-size:11px;font-weight:650}
 .ha-review-login-form input{
   width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--ha-glass-edge);
   border-radius:10px;background:var(--ha-glass-panel-strong);color:var(--ha-ink);font:inherit;
@@ -239,7 +239,7 @@ html[data-theme="dark"] .ha-avatar{background:rgba(105,158,208,.18);color:#b8dcf
 .ha-review-login-form input:focus{outline:2px solid color-mix(in srgb,var(--ha-blue) 58%,transparent);outline-offset:2px}
 .ha-review-primary,.ha-review-secondary,.ha-review-approve,.ha-review-reject{
   min-height:38px;padding:8px 12px;border:1px solid var(--ha-glass-edge);border-radius:10px;
-  font:inherit;font-size:10px;font-weight:750;cursor:pointer;transition:transform .18s ease,filter .18s ease;
+  font:inherit;font-size:11px;font-weight:750;cursor:pointer;transition:transform .18s ease,filter .18s ease;
 }
 .ha-review-primary{background:linear-gradient(135deg,#347bb4,#235783);border-color:rgba(130,190,238,.38);color:#fff;white-space:nowrap}
 .ha-review-secondary{background:var(--ha-glass-panel-strong);color:var(--ha-ink)}
@@ -249,11 +249,11 @@ html[data-theme="dark"] .ha-avatar{background:rgba(105,158,208,.18);color:#b8dcf
 .ha-review-primary:disabled,.ha-review-secondary:disabled,.ha-review-approve:disabled,.ha-review-reject:disabled{opacity:.55;cursor:wait}
 .ha-review-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px 14px}
 .ha-review-session,.ha-review-actions,.ha-review-row-actions{display:flex;align-items:center;gap:8px}
-.ha-review-session{color:var(--ha-muted);font-size:10px}
+.ha-review-session{color:var(--ha-muted);font-size:11px}
 .ha-review-row-actions{flex-wrap:wrap}
-.ha-review-approve,.ha-review-reject{min-height:31px;padding:6px 9px;font-size:9px}
+.ha-review-approve,.ha-review-reject{min-height:31px;padding:6px 9px;font-size:11px}
 #haReviewWorkspace .ha-toolbar{margin-top:0}
-#haReviewWorkspace .ha-data-table td small{display:block;margin-top:4px;color:var(--ha-subtle);font-size:9px;overflow-wrap:anywhere}
+#haReviewWorkspace .ha-data-table td small{display:block;margin-top:4px;color:var(--ha-subtle);font-size:11px;overflow-wrap:anywhere}
 #haReviewWorkspace .ha-data-table td{vertical-align:middle}
 #haReviewWorkspace[hidden],#haReviewLogin[hidden]{display:none!important}
 @media(max-width:1120px){
@@ -290,7 +290,11 @@ html[data-theme="dark"] .ha-avatar{background:rgba(105,158,208,.18);color:#b8dcf
 .ha-review-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ha-review-dialog-head h3{margin:6px 0 0;color:var(--ha-ink);font-size:17px}
 .ha-review-dialog-copy{margin:14px 0;color:var(--ha-muted);font-size:11px;line-height:1.7}
-.ha-review-dialog-label{display:block;margin:12px 0 7px;color:var(--ha-muted);font-size:10px;font-weight:700}
+.ha-review-dialog-label{display:block;margin:12px 0 7px;color:var(--ha-muted);font-size:11px;font-weight:700}
 .ha-review-dialog textarea{width:100%;resize:vertical;min-height:100px;padding:11px 12px;border:1px solid var(--ha-glass-edge);border-radius:12px;background:var(--ha-glass-panel);color:var(--ha-ink);font:inherit;font-size:11px;line-height:1.6}
 .ha-review-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
 @media(max-width:520px){.ha-review-dialog form{padding:17px}.ha-review-dialog-actions>*{flex:1}}
+
+/* Mobile: breadcrumb/aksi header tidak boleh mendorong avatar keluar layar (font minimum 11px). */
+@media (max-width:650px){.ha-header-left{min-width:0;flex:1 1 auto}.ha-breadcrumb{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ha-header-right{flex:0 0 auto}}
+@media (max-width:650px){.ha-breadcrumb>span,.ha-breadcrumb>b{display:none}.ha-breadcrumb>strong{overflow:hidden;text-overflow:ellipsis}}
