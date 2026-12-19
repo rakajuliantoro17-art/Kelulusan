@@ -379,7 +379,7 @@ module.exports=async function humasApi(req,res){
     const isLogin=opInput==="login";
     const email=str(b.email,254).toLowerCase(),password=typeof b.password==="string"?b.password:"";
     const refreshToken=str(b.refresh_token,2048);
-    if(isLogin&&email&&!email.includes("@")&&password&&password.length<=256&&email.length<=80){const r=humasSuperadmin.login(email,password,req);return send(res,r.status,r.body);}
+    if(isLogin&&email&&!email.includes("@")&&password&&password.length<=256&&email.length<=80){const r=await humasSuperadmin.login(email,password,req,c);return send(res,r.status,r.body);}
     if(isLogin&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!password||password.length>256))return send(res,400,{success:false,error:"invalid_credentials",message:"Email atau kata sandi tidak valid."});
     if(!isLogin&&!refreshToken)return send(res,400,{success:false,error:"invalid_refresh_token",message:"Sesi perlu diperbarui dengan token yang valid."});
     try{
