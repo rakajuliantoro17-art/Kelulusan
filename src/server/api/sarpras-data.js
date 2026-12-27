@@ -619,6 +619,24 @@ module.exports = async function sarprasData(req, res) {
       asset_room_mismatch: "Aset tidak ditemukan pada ruang yang dipilih.",
       asset_not_movable: "Aset berstatus dihentikan atau sudah digabung dan tidak dapat dimutasi."
     }[safeCode] || "Operasi data Sarpras tidak dapat diproses.";
-    return send(res, status, { success: false, code: safeCode, message });
+    const body = { success: false, code: safeCode, message };
+    if (safeCode === "firestore_permission_denied") {
+      // Alasan dari Google (mis. SERVICE_DISABLED / IAM_PERMISSION_DENIED) agar pemeriksaan IAM tidak menebak.
+      // Hanya token huruf besar/garis bawah; tanpa pesan bebas, project, atau kredensial.
+      const reason = googleReason(error);
+      if (reason) body.reason = reason;
+      console.error("[sarpras-data] firestore_permission_denied reason=" + (reason || "unknown"));
+    }
+    return send(res, status, body);
   }
 };
+
+function googleReason(error) {
+  const e = error && error.details && error.details.error;
+  if (!e) return "";
+  const safe = (v) => (/^[A-Z][A-Z0-9_]{2,60}$/.test(String(v || "")) ? String(v) : "");
+  const info = Array.isArray(e.details) ? e.details.find((d) => d && d.reason) : null;
+  return safe(info && info.reason) || safe(e.status);
+}
+
+module.exports.googleReason = googleReason;
