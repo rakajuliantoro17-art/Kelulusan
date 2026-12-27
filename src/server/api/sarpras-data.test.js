@@ -253,3 +253,20 @@ test("teacher reports are limited to assigned rooms", async () => {
     global.fetch = originalFetch;
   }
 });
+test("public-summary 403 dari Google menampilkan alasan aman tanpa rahasia", async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async (url) => {
+    if (String(url).includes("oauth2.googleapis.com")) return response(200, { access_token: "tok", expires_in: 3600 });
+    return response(403, { error: { code: 403, status: "PERMISSION_DENIED", message: "secret-looking free text", details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "SERVICE_DISABLED" }] } });
+  };
+  try {
+    const res = mockRes();
+    await handler({ method: "GET", query: { op: "public-summary" }, headers: {} }, res);
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.body.code, "firestore_permission_denied");
+    assert.equal(res.body.reason, "SERVICE_DISABLED");
+    assert.ok(!JSON.stringify(res.body).includes("secret-looking"));
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
