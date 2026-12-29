@@ -58,7 +58,16 @@
     <div class="tu-breadcrumb"><span>PINTUKU</span><span aria-hidden="true">/</span><strong>Tata Usaha</strong></div>
     <div class="tu-top-actions"><span class="tu-system-state tu-online-state" role="status"><i aria-hidden="true"></i> Online</span><button class="tu-top-help" type="button" id="tuHelpButton">Panduan</button><div class="tu-user-chip"><span class="tu-user-avatar" aria-hidden="true">TU</span><span><strong>Ruang Kerja TU</strong><small>Identitas pengguna mengikuti akun masuk</small></span></div></div>
   </header>
-  <div class="tu-content">
+  <div class="tu-content">\n  <nav class="tu-section-nav" aria-label="Navigasi cepat halaman Tata Usaha">
+    <span class="tu-section-nav-label">Lompat ke</span>
+    <a href="#tu-overview">Ringkasan</a>
+    <a href="#pusat-tugas">Pusat Tugas</a>
+    <a href="#layanan-tu">Layanan</a>
+    <a href="#tu-spreadsheet">Spreadsheet</a>
+    <a href="#koordinasi-tu">Koordinasi</a>
+    <a href="#panduan">Panduan</a>
+  </nav>
+
     <section class="tu-welcome">
       <div class="tu-welcome-copy">
         <div class="tu-eyebrow">PINTUKU · OFFICE & ADMINISTRATION</div>
@@ -68,7 +77,7 @@
       </div>
       <div class="tu-welcome-art" aria-hidden="true"><div class="tu-art-orbit"></div><div class="tu-art-building"><span></span><span></span><span></span><span></span><b></b></div><div class="tu-art-caption">SERVICE<br>EXCELLENCE</div></div>
     </section>
-    <section class="tu-kpi-section" aria-labelledby="tuOverviewTitle">
+    <section class="tu-kpi-section" id="tu-overview" aria-labelledby="tuOverviewTitle">
       <div class="tu-section-heading"><div><span class="tu-section-kicker">RINGKASAN HARI INI</span><h2 id="tuOverviewTitle">Gambaran operasional</h2></div><span class="tu-data-state">Data operasional belum terhubung</span></div>
       <div class="tu-kpi-grid">
         <article class="tu-kpi-card"><span class="tu-kpi-icon tu-blue" aria-hidden="true">♙</span><div><span class="tu-kpi-label">Tamu berkunjung</span><strong>—</strong><small>Data kunjungan hari ini</small></div></article>
@@ -92,7 +101,7 @@
         </aside>
       </div>
     </section>
-    <section class="tu-quick-section" aria-labelledby="tuQuickTitle">
+    <section class="tu-quick-section" id="layanan-tu" aria-labelledby="tuQuickTitle">
       <div class="tu-section-heading"><div><span class="tu-section-kicker">AKSES CEPAT</span><h2 id="tuQuickTitle">Layanan Tata Usaha</h2><p>Pilih layanan berdasarkan kebutuhan pekerjaan.</p></div></div>
       <div class="tu-service-grid">
         <a class="tu-service-tile" id="front-office" href="/tata-usaha/front-office"><span class="tu-service-icon tu-blue">♙</span><span><strong>Front Office & Concierge</strong><small>Penerimaan, registrasi, dan pengarahan tamu</small></span><span class="tu-tile-arrow">→</span></a>
@@ -152,7 +161,7 @@
         </form>
       </dialog>
     </section>
-    <section class="tu-coordination-section">
+    <section class="tu-coordination-section" id="koordinasi-tu">
       <div class="tu-section-heading"><div><span class="tu-section-kicker">CROSS-DIVISION COORDINATION</span><h2>Koordinasi empat bidang Wakasek</h2><p>TU mengelola administrasi dan alur layanan; keputusan substansi tetap pada pejabat berwenang.</p></div></div>
       <div class="tu-coordination-grid">
         <article><span class="tu-coord-number">01</span><div><strong>Kurikulum</strong><small>Akademik dan administrasi pembelajaran</small></div></article>
