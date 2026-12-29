@@ -1,0 +1,32 @@
+/* Counter, sparkline, tooltip, rail sidebar */
+.sp-kpi-value,.sp-public-kpi strong{font-variant-numeric:tabular-nums}
+.sa-spark{display:block;width:100%;max-width:160px;height:36px;overflow:visible;cursor:crosshair;touch-action:none;border-radius:6px}
+.sa-spark:focus-visible{outline:2px solid #52d68f;outline-offset:3px}
+.sa-spark-line{fill:none;stroke:#52d68f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sa-spark-area{fill:rgba(82,214,143,.16);stroke:none}
+.sa-spark-dot{fill:#52d68f;stroke:#07111f;stroke-width:1.5;vector-effect:non-scaling-stroke}
+html[data-theme="light"] .sa-spark-line{stroke:#157a49}
+html[data-theme="light"] .sa-spark-area{fill:rgba(31,157,96,.16)}
+html[data-theme="light"] .sa-spark-dot{fill:#157a49;stroke:#fff}
+.sa-tip{position:fixed;z-index:9999;pointer-events:none;padding:6px 10px;border-radius:8px;font:600 13px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:#f3f9f0;background:#10291c;border:1px solid rgba(82,214,143,.45);box-shadow:0 8px 24px rgba(0,0,0,.28);white-space:nowrap}
+html[data-theme="light"] .sa-tip{color:#14301f;background:#fff;border-color:rgba(31,157,96,.5)}
+.sa-tip[hidden]{display:none}
+
+/* Tombol ciutkan/perluas rail */
+.sa-rail-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-top:8px;padding:0 12px;border:1px solid rgba(82,214,143,.25);border-radius:12px;background:transparent;color:inherit;font:600 13.5px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.sa-rail-toggle:hover{background:rgba(82,214,143,.12)}
+.sa-rail-ico{flex:0 0 22px;text-align:center;font-size:16px}
+@media(max-width:850px){.sa-rail-toggle{display:none}}
+
+/* Mode rail: hanya ikon, label muncul sebagai tooltip */
+.sp-shell.is-collapsed .sa-nav-in-shell .sa-label,
+.sp-shell.is-collapsed .sa-nav-in-shell .sa-chev,
+.sp-shell.is-collapsed .sa-nav-in-shell .sa-sub,
+.sp-shell.is-collapsed .sa-rail-txt{display:none!important}
+.sp-shell.is-collapsed .sa-nav-in-shell .sa-group-head{justify-content:center;padding:0;min-height:44px}
+.sp-shell.is-collapsed .sa-rail-toggle{justify-content:center;padding:0}
+[data-tip]{position:relative}
+.sp-shell.is-collapsed [data-tip]:hover::after,.sp-shell.is-collapsed [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);z-index:60;padding:6px 10px;border-radius:8px;white-space:nowrap;font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;color:#f3f9f0;background:#10291c;border:1px solid rgba(82,214,143,.45);box-shadow:0 8px 24px rgba(0,0,0,.28);pointer-events:none}
+html[data-theme="light"] .sp-shell.is-collapsed [data-tip]:hover::after,html[data-theme="light"] .sp-shell.is-collapsed [data-tip]:focus-visible::after{color:#14301f;background:#fff;border-color:rgba(31,157,96,.5)}
+body .sp-shell.is-collapsed>.sp-sidebar{overflow:visible!important}
+@media(prefers-reduced-motion:reduce){.sa-spark{transition:none}}

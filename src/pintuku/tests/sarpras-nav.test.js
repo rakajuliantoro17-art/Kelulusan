@@ -45,3 +45,17 @@ test("label menu baru ada di kamus i18n", () => {
   const i18n = read("pintuku", "assets", "js", "sarpras-i18n.js");
   for (const l of ["Ikhtisar", "Menu halaman", "Stock opname"]) assert.ok(i18n.includes(l), l);
 });
+
+test("peningkatan counter KPI, sparkline tooltip, dan rail dimuat di semua halaman Sarpras", () => {
+  for (const file of Object.keys(PAGES)) {
+    const html = read("pintuku", "dashboard", file);
+    assert.match(html, /assets\/js\/sarpras-enhance\.js/, `${file}: js`);
+    assert.match(html, /assets\/css\/sarpras-enhance\.css/, `${file}: css`);
+  }
+  const js = read("pintuku", "assets", "js", "sarpras-enhance.js");
+  assert.match(js, /prefers-reduced-motion/);
+  assert.match(js, /window\.SarprasSpark/);
+  assert.match(js, /role", "tooltip"/);
+  assert.match(js, /ArrowLeft/);
+  assert.match(js, /sa-rail-toggle/);
+});
