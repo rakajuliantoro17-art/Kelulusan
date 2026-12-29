@@ -180,3 +180,40 @@ html[data-theme="light"] .tu-sheet-table tbody tr:hover{background:rgba(78,145,2
  .tu-dashboard-page .tu-empty-state p,
  .tu-dashboard-page .tu-agenda-empty p{font-size:12px}
 }
+
+/* Sticky in-page subnavigation: jump directly to major TU work areas. */
+.tu-dashboard-page .tu-section-nav{
+  position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:7px;
+  width:100%;margin:0 0 22px;padding:10px 12px;overflow-x:auto;
+  border:1px solid var(--tu-border,rgba(145,180,210,.18));border-radius:16px;
+  background:color-mix(in srgb,var(--tu-panel, #102238) 84%,transparent);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 8px 24px rgba(0,0,0,.08);scrollbar-width:none;
+}
+.tu-dashboard-page .tu-section-nav::-webkit-scrollbar{display:none}
+.tu-dashboard-page .tu-section-nav-label{flex:0 0 auto;padding:0 7px;color:var(--tu-subtle);font-size:12px;font-weight:700}
+.tu-dashboard-page .tu-section-nav a{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-height:36px;padding:7px 13px;border:1px solid transparent;border-radius:999px;
+  color:var(--tu-text);font-size:13px;font-weight:650;text-decoration:none;
+  background:rgba(130,170,205,.08);transition:background .18s,border-color .18s,transform .18s;
+}
+.tu-dashboard-page .tu-section-nav a:hover,
+.tu-dashboard-page .tu-section-nav a:focus-visible{
+  background:rgba(94,163,218,.18);border-color:rgba(112,180,235,.28);outline-offset:2px;
+}
+.tu-dashboard-page .tu-section-nav a:active{transform:scale(.98)}
+.tu-dashboard-page #tu-overview,
+.tu-dashboard-page #pusat-tugas,
+.tu-dashboard-page #layanan-tu,
+.tu-dashboard-page #tu-spreadsheet,
+.tu-dashboard-page #koordinasi-tu,
+.tu-dashboard-page #panduan{scroll-margin-top:86px}
+html[data-theme="light"] .tu-dashboard-page .tu-section-nav{background:rgba(248,251,255,.88);border-color:rgba(90,125,160,.2)}
+html[data-theme="light"] .tu-dashboard-page .tu-section-nav a{background:rgba(78,145,207,.08);color:#244563}
+@media(max-width:850px){
+ .tu-dashboard-page .tu-section-nav{top:4px;margin-bottom:18px;padding:8px;border-radius:14px}
+ .tu-dashboard-page .tu-section-nav-label{display:none}
+ .tu-dashboard-page .tu-section-nav a{min-height:40px;padding-inline:14px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.tu-dashboard-page .tu-section-nav a{transition:none}}
