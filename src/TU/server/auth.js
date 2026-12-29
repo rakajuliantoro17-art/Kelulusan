@@ -193,11 +193,13 @@ function publicSession(token, payload) {
   };
 }
 async function login(req, res, c) {
-  if (!c.sheetId || !c.email || !c.key || !c.secret) {
+  // Sesi wajib tersedia untuk semua jenis akun; Superadmin tidak bergantung
+  // pada Google Sheets sehingga tetap dapat masuk saat integrasi Sheets gagal.
+  if (!c.secret) {
     return send(res, 503, {
       success: false,
       code: "tu_auth_not_configured",
-      message: "Login TU belum dikonfigurasi. Administrator perlu memeriksa GOOGLE_SHEET_ID_TU, kredensial Service Account, dan TU_SESSION_SECRET."
+      message: "Login TU belum dikonfigurasi. Administrator perlu memeriksa TU_SESSION_SECRET."
     });
   }
   const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -216,6 +218,13 @@ async function login(req, res, c) {
     const nowSa = Math.floor(Date.now() / 1000);
     const payloadSa = { u: username, n: "Superadmin", r: "head_tu", iat: nowSa, exp: nowSa + TTL_SECONDS, sa: true };
     return send(res, 200, { success: true, session: publicSession(sign(payloadSa, c.secret), payloadSa) });
+  }
+  if (!c.sheetId || !c.email || !c.key) {
+    return send(res, 503, {
+      success: false,
+      code: "tu_auth_not_configured",
+      message: "Login pengguna TU belum dikonfigurasi. Administrator perlu memeriksa GOOGLE_SHEET_ID_TU dan kredensial Service Account."
+    });
   }
   try {
     const users = await loadUsers(c);

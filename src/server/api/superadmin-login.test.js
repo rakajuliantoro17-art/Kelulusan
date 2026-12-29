@@ -83,3 +83,15 @@ test("log login superadmin tidak memuat password", () => {
   assert.match(line, /superadmin_login/);
   assert.ok(!line.includes(SECRET_PASS));
 });
+
+
+test("tu: superadmin tetap dapat login tanpa konfigurasi Google Sheets", async () => {
+  setEnv({ ADMIN_USERNAME: "superadmin@pintuku.id", ADMIN_PASSWORD: SECRET_PASS });
+  delete process.env.GOOGLE_SHEET_ID_TU;
+  delete process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  delete process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
+  const r = await call("../../TU/server/auth.js", { username: "superadmin", password: SECRET_PASS });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.success, true);
+  assert.equal(r.body.session.role, "head_tu");
+});
