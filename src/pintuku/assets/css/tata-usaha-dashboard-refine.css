@@ -109,3 +109,74 @@ html[data-theme="light"] .tu-sheet-table tbody tr:hover{background:rgba(78,145,2
 @media(prefers-reduced-motion:reduce){
  .tu-sheet-table tbody tr,.tu-side-nav .tu-nav-link{transition:none!important}
 }
+
+
+/* TU readability pass — comfortable office-scale typography.
+   Scoped to the TU dashboard; no data, workflow, or authentication changes. */
+.tu-dashboard-page{
+  --tu-font-body:14px;
+  font-size:var(--tu-font-body);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.tu-dashboard-page .tu-sidebar-brand strong{font-size:15px}
+.tu-dashboard-page .tu-sidebar-brand span{font-size:12px;line-height:1.5}
+.tu-dashboard-page .tu-nav-caption{font-size:12px;letter-spacing:.12em}
+.tu-dashboard-page .tu-nav-link{font-size:13px;line-height:1.5;min-height:46px}
+.tu-dashboard-page .tu-help-card strong{font-size:13px}
+.tu-dashboard-page .tu-help-card div span,
+.tu-dashboard-page .tu-settings-hint{font-size:12px;line-height:1.55}
+.tu-dashboard-page .tu-breadcrumb{font-size:13px}
+.tu-dashboard-page .tu-system-state{font-size:12px}
+.tu-dashboard-page .tu-top-help{font-size:13px;min-height:38px}
+.tu-dashboard-page .tu-user-chip strong{font-size:13px}
+.tu-dashboard-page .tu-user-chip small{font-size:12px}
+.tu-dashboard-page .tu-eyebrow,
+.tu-dashboard-page .tu-section-kicker{font-size:12px;letter-spacing:.13em}
+.tu-dashboard-page .tu-welcome p{font-size:15px;line-height:1.75}
+.tu-dashboard-page .tu-date-line{font-size:13px}
+.tu-dashboard-page .tu-section-heading h2{font-size:22px}
+.tu-dashboard-page .tu-section-heading p{font-size:13px;line-height:1.65}
+.tu-dashboard-page .tu-data-state{font-size:12px}
+.tu-dashboard-page .tu-kpi-label{font-size:13px;line-height:1.45}
+.tu-dashboard-page .tu-kpi-card strong{font-size:29px}
+.tu-dashboard-page .tu-kpi-card small{font-size:12px;line-height:1.5}
+.tu-dashboard-page .tu-task-tabs button{font-size:13px;min-height:40px}
+.tu-dashboard-page .tu-demo-label,
+.tu-dashboard-page .tu-task-legend span{font-size:12px}
+.tu-dashboard-page .tu-empty-state strong{font-size:15px}
+.tu-dashboard-page .tu-empty-state p,
+.tu-dashboard-page .tu-agenda-empty p{font-size:13px;line-height:1.7}
+.tu-dashboard-page .tu-agenda-heading h3{font-size:16px}
+.tu-dashboard-page .tu-agenda-empty strong{font-size:14px}
+.tu-dashboard-page .tu-subtle-link{font-size:13px}
+.tu-dashboard-page .tu-service-tile strong{font-size:14px;line-height:1.4}
+.tu-dashboard-page .tu-service-tile small{font-size:12px;line-height:1.6}
+.tu-dashboard-page .tu-coordination-grid strong{font-size:13px}
+.tu-dashboard-page .tu-coordination-grid small{font-size:12px;line-height:1.6}
+.tu-dashboard-page .tu-coord-number{font-size:12px}
+.tu-dashboard-page .tu-guide summary strong{font-size:14px}
+.tu-dashboard-page .tu-guide summary small{font-size:12px;line-height:1.5}
+.tu-dashboard-page .tu-guide-content{font-size:13px;line-height:1.7}
+.tu-dashboard-page .tu-page-footer{font-size:12px;line-height:1.6}
+.tu-dashboard-page :is(input,select,textarea,button){font-size:13px}
+.tu-dashboard-page :is(th,td){font-size:13px;line-height:1.55}
+.tu-dashboard-page .tu-sheet-notice,
+.tu-dashboard-page .tu-sheet-summary,
+.tu-dashboard-page .tu-sheet-toolbar{font-size:13px;line-height:1.6}
+@media(max-width:850px){
+ .tu-dashboard-page .tu-nav-link{min-height:48px;font-size:14px}
+ .tu-dashboard-page .tu-welcome p{font-size:14px}
+}
+@media(max-width:560px){
+ .tu-dashboard-page .tu-section-heading h2{font-size:19px}
+ .tu-dashboard-page .tu-section-heading p{font-size:12px}
+ .tu-dashboard-page .tu-kpi-label{font-size:12px}
+ .tu-dashboard-page .tu-kpi-card strong{font-size:26px}
+ .tu-dashboard-page .tu-service-tile strong{font-size:13px}
+ .tu-dashboard-page .tu-service-tile small,
+ .tu-dashboard-page .tu-coordination-grid small{font-size:12px}
+ .tu-dashboard-page .tu-empty-state p,
+ .tu-dashboard-page .tu-agenda-empty p{font-size:12px}
+}
