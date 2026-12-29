@@ -269,6 +269,9 @@ jobs:
       - name: Run UI consistency guards (desktop/mobile)
         run: node --test src/pintuku/tests/ui-konsistensi.test.js
 
+      - name: Sarpras navigation guard
+        run: node --test src/pintuku/tests/sarpras-nav.test.js
+
       - name: Run PINTUKU integration contract tests
         run: node --test src/shared/integration/contract.test.js
 
