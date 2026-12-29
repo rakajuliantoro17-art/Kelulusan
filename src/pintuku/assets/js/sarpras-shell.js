@@ -55,7 +55,7 @@
   // sidebar
   const side=el("aside","sp-sidebar");side.id="spSidebar";side.setAttribute("aria-label","Navigasi Sarpras");
   const nav=el("nav","sp-nav");
-  NAV.filter(n=>!role||n.roles.includes(role)).forEach(n=>nav.append(link(n,path)));
+  (role?NAV.filter(n=>n.roles.includes(role)):[{href:"/sarpras/login",icon:"→",label:"Masuk",full:"Masuk ke Sarpras"}]).forEach(n=>nav.append(link(n,path)));
   const rule=el("div","sp-side-rule");
   const more=el("nav","sp-nav");more.setAttribute("aria-label","Menu lainnya");
   MORE.forEach(n=>more.append(link(n,path)));
