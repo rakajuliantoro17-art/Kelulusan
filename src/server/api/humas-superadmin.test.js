@@ -173,3 +173,12 @@ test("handler HUMAS end-to-end: login superadmin -> /me memakai peran akun terpe
     assert.notEqual(emailLogin.code, 200);
   } finally { global.fetch = realFetch; }
 });
+
+
+test("canonical username superadmin works in HUMAS when ADMIN_USERNAME is an email", async () => {
+  env({ ADMIN_USERNAME: "superadmin@pintuku.id" });
+  const result = await lib().login("superadmin", PASS, req("8.8.8.8"), C);
+  assert.equal(result.status, 200, JSON.stringify(result));
+  assert.equal(result.body.data.user.email, "superadmin");
+  assert.equal(lib().verify(result.body.data.access_token).id, UID);
+});
