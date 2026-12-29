@@ -83,12 +83,12 @@ html[data-theme="light"] .sa-mod:hover,html[data-theme="light"] .sa-group-head:h
 .sa-in-shell .sp-side-caption{margin-top:6px}
 /* Kontras tema terang pada halaman publik */
 html[data-theme="light"] .sarpras-public .sp-hero-kicker,
-html[data-theme="light"] .sarpras-public .sp-demo-eyebrow{color:#14602f;background:rgba(31,157,96,.16);border-color:rgba(31,157,96,.35)}
+html[data-theme="light"] .sarpras-public .sp-demo-eyebrow{color:#14602f!important;background:rgba(31,157,96,.16)!important;border-color:rgba(31,157,96,.35)!important}
 html[data-theme="light"] .sarpras-public .sp-demo-banner{background:rgba(255,165,70,.18);border-color:rgba(200,95,0,.4)}
-html[data-theme="light"] .sarpras-public .sp-demo-banner strong{color:#8a3f00}
-html[data-theme="light"] .sarpras-public .sp-demo-banner p{color:#4a3a2a}
+html[data-theme="light"] .sarpras-public .sp-demo-banner strong{color:#8a3f00!important}
+html[data-theme="light"] .sarpras-public .sp-demo-banner p{color:#4a3a2a!important}
 html[data-theme="light"] .sarpras-public .sp-demo-status,
-html[data-theme="light"] .sarpras-public .sp-demo-toolbar label{color:#3f5f4c}
-html[data-theme="light"] .sarpras-public .sp-demo-status b{color:#8a3f00}
+html[data-theme="light"] .sarpras-public .sp-demo-toolbar label{color:#3f5f4c!important}
+html[data-theme="light"] .sarpras-public .sp-demo-status b{color:#8a3f00!important}
 /* Nilai KPI "Belum tersedia" tidak terlalu besar */
 .sarpras-public .sp-public-kpi-grid strong{font-size:clamp(1.15rem,2.4vw,1.6rem);overflow-wrap:anywhere}
