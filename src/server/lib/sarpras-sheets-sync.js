@@ -69,10 +69,15 @@ async function sheetsRequest(path, options = {}) {
   if (!response.ok) {
     throw Object.assign(new Error("sarpras_sheets_write_failed"), {
       code: "sarpras_sheets_write_failed",
-      status: response.status
+      status: response.status,
+      reason: safeToken(data && data.error && data.error.status)
     });
   }
   return data;
+}
+
+function safeToken(v) {
+  return /^[A-Z][A-Z0-9_]{2,60}$/.test(String(v || "")) ? String(v) : "";
 }
 
 async function ensureSheet(title, headers) {

@@ -185,6 +185,10 @@ module.exports = async function sarprasSync(req, res) {
       : code === "firestore_permission_denied"
         ? "Service Account belum memiliki izin Firestore."
         : "Sinkronisasi tertunda. Data tetap tersimpan di Firestore dan akan dicoba kembali.";
-    return send(res, status, { success: false, code, runId, message });
+    const reason = /^[A-Z][A-Z0-9_]{2,60}$/.test(String(error.reason || "")) ? String(error.reason) : "";
+    console.error("[sarpras-sync] " + code + " http=" + (error.status || "") + " reason=" + (reason || "unknown"));
+    const body = { success: false, code, runId, message };
+    if (reason) body.reason = reason;
+    return send(res, status, body);
   }
 };
