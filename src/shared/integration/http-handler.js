@@ -109,7 +109,7 @@ function createIntegrationHttpHandler({
     if (String(request && request.method || "").toUpperCase() !== "POST") {
       return send(response, 405, { ok: false, error: "method_not_allowed" });
     }
-    if (!/^application\\/json(?:\\s*;|$)/i.test(readContentType(request))) {
+    if (!/^application\/json(?:\s*;|$)/i.test(readContentType(request))) {
       return send(response, 415, { ok: false, error: "content_type_must_be_json" });
     }
 
