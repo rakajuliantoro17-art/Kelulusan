@@ -64,6 +64,13 @@ for (const m of MODULES) {
     const r = await call(m.file, { username: "rakaadmin", password: SECRET_PASS });
     assert.notEqual(r.status, 200);
   });
+
+  test(`${m.nama}: username kanonis superadmin diterima meski ADMIN_USERNAME berupa email`, async () => {
+    setEnv({ ADMIN_USERNAME: "superadmin@pintuku.id", ADMIN_PASSWORD: SECRET_PASS });
+    const r = await call(m.file, { username: "superadmin", password: SECRET_PASS });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.session.role, m.role);
+  });
 }
 
 test("log login superadmin tidak memuat password", () => {
