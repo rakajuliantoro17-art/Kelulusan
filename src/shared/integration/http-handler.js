@@ -85,15 +85,23 @@ function send(response, status, body) {
 
 /**
  * Adapt the framework-neutral gateway to a Vercel/Node serverless request.
- * This is an injectable adapter only: it does not register or activate a route.
- * The platform must parse the request body before calling this handler.
+ * resolveTrustedIp, when supplied, must be backed by Vercel's ipAddress(request)
+ * helper. Its result replaces request.ip; there is deliberately no header
+ * fallback. This remains an injectable adapter and does not register a route.
  */
-function createIntegrationHttpHandler({ gateway, maxBodyBytes = 16 * 1024 } = {}) {
+function createIntegrationHttpHandler({
+  gateway,
+  maxBodyBytes = 16 * 1024,
+  resolveTrustedIp
+} = {}) {
   if (!gateway || typeof gateway.handle !== "function") {
     throw httpError("http_gateway_required", 500);
   }
   if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes < 1024 || maxBodyBytes > 1024 * 1024) {
     throw httpError("http_body_limit_invalid", 500);
+  }
+  if (resolveTrustedIp !== undefined && typeof resolveTrustedIp !== "function") {
+    throw httpError("http_trusted_ip_resolver_invalid", 500);
   }
 
   return async function integrationHttpHandler(request, response) {
@@ -116,14 +124,24 @@ function createIntegrationHttpHandler({ gateway, maxBodyBytes = 16 * 1024 } = {}
       return send(response, status, { ok: false, error: code });
     }
 
-    // Only trusted platform request metadata is passed to auth/rate-limit
-    // dependencies. The browser body is passed separately to the gateway.
+    // A configured platform resolver is authoritative. If it cannot resolve an
+    // address, pass undefined so the HMAC resolver fails closed; never fall back
+    // to request.ip or browser-controlled forwarding headers.
+    let trustedIp = request.ip;
+    if (resolveTrustedIp) {
+      try {
+        trustedIp = await resolveTrustedIp(request);
+      } catch (_) {
+        trustedIp = undefined;
+      }
+    }
+
     const trustedRequest = {
       method: request.method,
       headers: request.headers || {},
       cookies: request.cookies || {},
       url: request.url || "",
-      ip: request.ip,
+      ip: trustedIp,
       socket: request.socket
     };
 

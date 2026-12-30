@@ -43,6 +43,45 @@ test("adapts parsed JSON to the gateway and applies private response headers", a
   assert.equal(response.headers.vary, "Authorization, Cookie");
 });
 
+test("uses the configured trusted IP resolver instead of request.ip", async () => {
+  let captured;
+  let receivedRequest;
+  const request = makeRequest({ ip: "198.51.100.99", headers: {
+    "content-type": "application/json",
+    "x-forwarded-for": "198.51.100.100"
+  } });
+  const handler = createIntegrationHttpHandler({
+    gateway: { handle: async input => { captured = input; return { status: 200, body: { ok: true } }; } },
+    resolveTrustedIp: async input => { receivedRequest = input; return "203.0.113.10"; }
+  });
+  await handler(request, makeResponse());
+  assert.equal(receivedRequest, request);
+  assert.equal(captured.ip, "203.0.113.10");
+});
+
+test("does not fall back to request.ip or forwarding headers when trusted IP resolution fails", async () => {
+  let captured;
+  const handler = createIntegrationHttpHandler({
+    gateway: { handle: async input => { captured = input; return { status: 200, body: { ok: true } }; } },
+    resolveTrustedIp: async () => undefined
+  });
+  await handler(makeRequest({ ip: "198.51.100.99", headers: {
+    "content-type": "application/json",
+    "x-forwarded-for": "198.51.100.100"
+  } }), makeResponse());
+  assert.equal(captured.ip, undefined);
+});
+
+test("continues to fail closed when trusted IP resolver throws", async () => {
+  let captured;
+  const handler = createIntegrationHttpHandler({
+    gateway: { handle: async input => { captured = input; return { status: 200, body: { ok: true } }; } },
+    resolveTrustedIp: async () => { throw new Error("private platform detail"); }
+  });
+  await handler(makeRequest(), makeResponse());
+  assert.equal(captured.ip, undefined);
+});
+
 test("parses bounded JSON text and rejects malformed JSON", async () => {
   const calls = [];
   const handler = createIntegrationHttpHandler({
@@ -113,4 +152,7 @@ test("fails safely when the gateway throws or returns an invalid envelope", asyn
 test("validates adapter dependencies and body limit", () => {
   assert.throws(() => createIntegrationHttpHandler({}), { code: "http_gateway_required" });
   assert.throws(() => createIntegrationHttpHandler({ gateway: { handle() {} }, maxBodyBytes: 10 }), { code: "http_body_limit_invalid" });
+  assert.throws(() => createIntegrationHttpHandler({
+    gateway: { handle() {} }, resolveTrustedIp: "x"
+  }), { code: "http_trusted_ip_resolver_invalid" });
 });
