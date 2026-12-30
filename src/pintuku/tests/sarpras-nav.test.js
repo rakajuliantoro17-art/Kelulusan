@@ -59,3 +59,11 @@ test("peningkatan counter KPI, sparkline tooltip, dan rail dimuat di semua halam
   assert.match(js, /ArrowLeft/);
   assert.match(js, /sa-rail-toggle/);
 });
+
+test("menu gear Humas memuat akses Staf/Admin dan Wakasek/Kepsek", () => {
+  const js = read("pintuku", "assets", "js", "portal-settings.js");
+  assert.match(js, /portalModule === "humas"/);
+  assert.match(js, /AKSES PETUGAS HUMAS/);
+  assert.match(js, /"\/humas\/kemitraan"/);
+  assert.match(js, /"\/humas\/admin"/);
+});

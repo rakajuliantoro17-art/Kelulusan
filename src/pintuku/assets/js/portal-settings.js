@@ -70,6 +70,52 @@
       }
     }
 
+    if (document.body.dataset.portalModule === "humas") {
+      const body = document.getElementById("pintukuSettingsDrawer")?.querySelector(".ps-body");
+      if (body && !body.querySelector("[data-humas-access-entry]")) {
+        const groups = [
+          ["AKSES PETUGAS HUMAS", [
+            ["Masuk Staf / Admin Humas", "/humas/kemitraan"],
+            ["Masuk Wakasek / Kepsek (Review)", "/humas/admin"]
+          ]],
+          ["RUANG KERJA HUMAS", [
+            ["Kemitraan & MoU", "/humas/kemitraan"],
+            ["Proposal & Sponsorship", "/humas/proposal"],
+            ["Direktori Alumni", "/humas/alumni"],
+            ["Perizinan & Protokoler", "/humas/perizinan"],
+            ["Akun layanan HUMAS", "/humas/akun"]
+          ]]
+        ];
+        const here = location.pathname.replace(/\/+$/, "");
+        const nodes = [];
+        groups.forEach(([title, entries]) => {
+          const heading = document.createElement("div");
+          heading.className = "ps-sub";
+          heading.textContent = title;
+          nodes.push(heading);
+          entries.forEach(([label, href]) => {
+            const link = document.createElement("a");
+            link.className = "ps-link";
+            link.href = href;
+            link.dataset.humasAccessEntry = "true";
+            if (here === href) link.setAttribute("aria-current", "page");
+            const text = document.createElement("span");
+            text.textContent = label;
+            const arrow = document.createElement("span");
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "→";
+            link.append(text, arrow);
+            nodes.push(link);
+          });
+        });
+        const note = document.createElement("p");
+        note.className = "ps-note";
+        note.textContent = "Login dilakukan di halaman tujuan. Admin/superadmin masuk lewat jalur Staf; Wakasek dan Kepala Sekolah lewat jalur Review.";
+        nodes.push(note);
+        body.append(...nodes);
+      }
+    }
+
     if (document.body.dataset.portalModule === "sarpras") {
       const body = document.getElementById("pintukuSettingsDrawer")?.querySelector(".ps-body");
       if (body && document.querySelector(".sarpras-public") && !body.querySelector("[data-sarpras-section-nav]")) {
